@@ -1,0 +1,62 @@
+# Settings for the site's server side.
+#
+# Local Workers runtime:  copy this file to .dev.vars, fill in what you need, run `npm run preview:cf`.
+# Local Nuxt dev server:  copy the lines you need into .env, run `npm run dev`.
+# A deployed Worker:      npx wrangler secret put <NAME> --name <worker-name>
+#                         or all at once:  npx wrangler secret bulk .dev.vars --name <worker-name>
+# Vercel:                 Project Settings -> Environment Variables (same names).
+#
+# Every line is optional. With nothing set the site still runs: inquiries are
+# stored in the D1 database (Cloudflare) or, in development, in .data/inquiries.jsonl.
+# `GET /api/health` reports which features are switched on. It never shows a value.
+#
+# Each name is also accepted with a NUXT_ prefix. Never commit real values.
+
+# --- Inquiries: where project briefs, contact messages and applications go ------
+
+# Email to the team through Resend (https://resend.com). The sending domain must be verified in Resend.
+RESEND_API_KEY=
+# Who receives the email. Several addresses can be separated by commas. Default: hello@ybxlabs.com
+CONTACT_EMAIL_TO=
+# The sender shown on that email. Default: website@ybxlabs.com
+CONTACT_EMAIL_FROM=
+
+# The company backend. Every accepted inquiry is sent here as JSON (contract: AGENTS.md, "Inquiries").
+# Must be https, except for localhost during development.
+BACKEND_WEBHOOK_URL=
+# Shared secret for the X-YBX-Signature header (HMAC-SHA256 of the body). Use a long random value.
+BACKEND_WEBHOOK_SECRET=
+
+# --- Protection --------------------------------------------------------------------
+
+# Cloudflare Turnstile (https://dash.cloudflare.com -> Turnstile). Set both or neither.
+# The check is skipped on localhost. For testing, Cloudflare's always-pass pair is
+# 1x00000000000000000000AA (site key) and 1x0000000000000000000000000000000AA (secret key).
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# On production, /api/health lists the features only when the request header
+# x-health-token carries this value. Use a long random value.
+HEALTH_TOKEN=
+
+# --- Payments (the /payment pages). See PAYMENT_SETUP.md -----------------------------
+
+# Razorpay. Live keys by default; set RAZORPAY_IS_SANDBOX=true to use the test pair instead.
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_TEST_KEY_ID=
+RAZORPAY_TEST_KEY_SECRET=
+RAZORPAY_IS_SANDBOX=
+
+# PhonePe (INR).
+PHONEPE_CLIENT_ID=
+PHONEPE_API_KEY=
+
+# Zoho Payments (INR).
+ZOHO_ACCOUNT_ID=
+ZOHO_API_KEY=
+ZOHO_SIGN_KEY=
+ZOHO_CLIENT_ID=
+ZOHO_CLIENT_SECRET=
+ZOHO_REFRESH_TOKEN=
+ZOHO_IS_SANDBOX=

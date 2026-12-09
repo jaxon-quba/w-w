@@ -1,0 +1,62 @@
+# Runs on every pull request and on every push to master.
+# It needs no secrets: nothing here talks to Cloudflare, a payment gateway or an email service.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, unit tests, builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: The content audit is up to date
+        run: npm run content:audit -- --check
+      - name: Build for Cloudflare and let Wrangler validate it (uploads nothing)
+        run: npm run deploy -- --dry-run --skip-checks
+      - name: Build for Vercel, as the current hosting does
+        run: npm run build
+        env:
+          NITRO_PRESET: vercel
+
+  e2e:
+    name: Browser tests (desktop and phone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+          if-no-files-found: ignore

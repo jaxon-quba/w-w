@@ -1,0 +1,72 @@
+# One-click deployment to Cloudflare Workers.
+#
+# GitHub -> Actions -> "Deploy to Cloudflare" -> Run workflow -> choose staging or production.
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN   an API token with "Workers Scripts: Edit" and "D1: Edit" on the account
+#   CLOUDFLARE_ACCOUNT_ID  the account's ID (Cloudflare dashboard -> Workers & Pages, right-hand side)
+#
+# Optional:
+#   secret   HEALTH_TOKEN         lets the smoke test list features on production
+#   variable NUXT_SITE_URL        the public address of the deployment (default https://ybxlabs.com)
+#   variable TURNSTILE_SITE_KEY   builds the Turnstile site key into the pages (it can also be set on the Worker)
+#
+# Neither choice touches ybxlabs.com: staging is a workers.dev address, and the
+# production Worker serves the domain only after the cutover steps in AGENTS.md.
+name: Deploy to Cloudflare
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        required: true
+        default: staging
+        options:
+          - staging
+          - production
+      skip_checks:
+        description: Skip lint, type checks and unit tests
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Add required reviewers to the "production" environment in the repository
+    # settings to make production deployments wait for an approval.
+    environment: ${{ inputs.environment }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HEALTH_TOKEN: ${{ secrets.HEALTH_TOKEN }}
+      NUXT_SITE_URL: ${{ vars.NUXT_SITE_URL }}
+      TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+    steps:
+      - name: Check that the Cloudflare secrets are set
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (Settings -> Secrets and variables -> Actions), then run this workflow again."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Deploy
+        run: |
+          node scripts/deploy.mjs \
+            ${{ inputs.environment == 'production' && '--production' || '' }} \
+            ${{ inputs.skip_checks && '--skip-checks' || '' }}
