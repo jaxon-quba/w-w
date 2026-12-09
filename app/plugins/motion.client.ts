@@ -3,9 +3,13 @@ import type Lenis from 'lenis'
 /**
  * Motion that every page shares.
  *
- * 1. Reveals: any element with `data-reveal` or `data-split` gets the class
- *    `is-in` the first time it scrolls into view. The CSS in main.css does the
- *    rest. Elements are found automatically, including after page changes.
+ * 1. Reveals: any element with `data-reveal` or `data-split` gets the
+ *    attribute `data-in` the first time it scrolls into view. The CSS in
+ *    main.css does the rest. Elements are found automatically, including after
+ *    page changes. It is an attribute and not a class because Vue rewrites an
+ *    element's whole class list when a bound class changes, which would undo it.
+ *    An element that was jumped past (End key, a link to a section, a dragged
+ *    scrollbar) counts as seen, so nothing stays hidden above the reader.
  * 2. Smooth scrolling (Lenis) on devices with a mouse. Touch devices keep
  *    their native scrolling, and so does anyone who asks for reduced motion.
  *    The payment pages always scroll natively, so nothing stands between a
@@ -19,17 +23,19 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const SELECTOR = '[data-reveal], [data-split]'
 
+  // The observed area reaches far above the screen, so "in view" here means
+  // "at or above the line 12% up from the bottom of the screen".
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue
-      entry.target.classList.add('is-in')
+      entry.target.setAttribute('data-in', '')
       io.unobserve(entry.target)
     }
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 })
+  }, { rootMargin: '1000000px 0px -12% 0px', threshold: 0.01 })
 
   const observe = (root: ParentNode) => {
     for (const element of root.querySelectorAll(SELECTOR)) {
-      if (!element.classList.contains('is-in')) io.observe(element)
+      if (!element.hasAttribute('data-in')) io.observe(element)
     }
   }
 
@@ -39,7 +45,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       for (const mutation of mutations) {
         for (const node of mutation.addedNodes) {
           if (!(node instanceof Element)) continue
-          if (node.matches(SELECTOR) && !node.classList.contains('is-in')) io.observe(node)
+          if (node.matches(SELECTOR) && !node.hasAttribute('data-in')) io.observe(node)
           observe(node)
         }
       }

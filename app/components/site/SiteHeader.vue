@@ -148,10 +148,10 @@ nuxtApp.hook('page:finish', () => {
         </nav>
 
         <div class="header-actions">
-          <button type="button" class="palette-button" aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K" @click="openPalette()">
+          <button type="button" class="palette-button" aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" @click="openPalette()">
             <Icon name="ph:magnifying-glass" class="text-[1.05rem]" />
-            <span class="hidden xl:inline">Search</span>
-            <kbd class="hidden xl:inline-flex">Ctrl K</kbd>
+            <span class="max-xl:sr-only">Search</span>
+            <kbd class="hidden xl:inline-flex" aria-hidden="true">Ctrl K</kbd>
           </button>
           <Btn brief size="sm" class="max-sm:hidden">
             Start a project

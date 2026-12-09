@@ -32,8 +32,17 @@ export async function isRateLimited(key: string, limiter?: RateLimitLike): Promi
   return hits.length > LIMIT
 }
 
+/**
+ * The visitor's address. Cloudflare sets `CF-Connecting-IP` itself and
+ * replaces anything the visitor sent under that name, so it is preferred over
+ * `X-Forwarded-For`, which a visitor can add to.
+ */
+function visitorAddress(event: H3Event): string | undefined {
+  return getRequestHeader(event, 'cf-connecting-ip') || getRequestIP(event, { xForwardedFor: true })
+}
+
 export function clientKey(event: H3Event): string {
-  return getRequestIP(event, { xForwardedFor: true }) ?? 'unknown'
+  return visitorAddress(event) ?? 'unknown'
 }
 
 function isLocalRequest(event: H3Event): boolean {
@@ -51,7 +60,7 @@ export async function passesTurnstile(event: H3Event, token: string | undefined,
   if (!token) return false
 
   const body: Record<string, string> = { secret: secretKey, response: token }
-  const ip = getRequestIP(event, { xForwardedFor: true })
+  const ip = visitorAddress(event)
   if (ip) body.remoteip = ip
 
   try {

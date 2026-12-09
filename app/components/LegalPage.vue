@@ -20,7 +20,7 @@ usePageSeo(policy.seo)
 const anchor = (text: string) => plainText(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 const sections = body.flatMap(block =>
-  block.kind === 'heading' && block.level === 3 ? [{ id: anchor(block.text), title: plainText(block.text) }] : [],
+  block.kind === 'heading' && block.level === 2 ? [{ id: anchor(block.text), title: plainText(block.text) }] : [],
 )
 
 const others = legalLinks.filter(link => link.href !== `/${policy.slug}`)
@@ -149,7 +149,7 @@ const others = legalLinks.filter(link => link.href !== `/${policy.slug}`)
   max-width: 46rem;
 }
 
-.legal-body h3 {
+.legal-body h2 {
   scroll-margin-top: calc(var(--header-h) + 2rem);
 }
 </style>

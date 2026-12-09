@@ -142,14 +142,13 @@ onBeforeUnmount(() => {
           />
         </svg>
 
-        <ul class="router-models" aria-label="Connected models">
+        <ul class="router-models" aria-label="Connected models. Press one to pin it.">
           <li v-for="model in models" :key="model.id">
             <button
               type="button"
               class="router-model"
               :class="{ 'is-chosen': model.id === chosen.id }"
               :aria-pressed="pinned === model.id"
-              :aria-label="`${model.id} via ${model.provider}${pinned === model.id ? ', pinned' : ''}. Press to ${pinned === model.id ? 'unpin' : 'pin'}.`"
               @click="pin(model.id)"
             >
               <span class="router-model-dot" aria-hidden="true" />

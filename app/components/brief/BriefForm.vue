@@ -98,6 +98,8 @@ watch(() => props.preset, applyPreset)
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 watch(draft, () => {
   clearTimeout(saveTimer)
+  // A brief that has been sent is no longer a draft.
+  if (status.value === 'sent') return
   saveTimer = setTimeout(() => {
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
@@ -176,6 +178,7 @@ async function submit() {
   })
 
   if (ok) {
+    clearTimeout(saveTimer)
     try {
       localStorage.removeItem(DRAFT_KEY)
     }

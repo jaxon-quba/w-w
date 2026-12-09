@@ -51,14 +51,11 @@ export function useOverlay(
 
   useScrollLock(isOpen)
 
-  watch(isOpen, async (open) => {
+  watch(isOpen, (open) => {
     if (import.meta.server) return
     if (open) {
       returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
       document.addEventListener('keydown', onKeydown)
-      await nextTick()
-      const target = options.initialFocus?.() ?? focusable()[0] ?? container.value
-      target?.focus({ preventScroll: true })
     }
     else {
       document.removeEventListener('keydown', onKeydown)
@@ -67,6 +64,15 @@ export function useOverlay(
     }
     // `immediate` because an overlay's code is loaded the first time it opens,
     // so it can mount with `isOpen` already true.
+  }, { flush: 'post', immediate: true })
+
+  // Focus moves in once the overlay is on the page. Watching the element as
+  // well as `isOpen` covers the first opening, when the element appears a
+  // moment after the overlay's code has loaded.
+  watch([isOpen, container], ([open, element]) => {
+    if (import.meta.server || !open || !element || element.contains(document.activeElement)) return
+    const target = options.initialFocus?.() ?? focusable()[0] ?? element
+    target.focus({ preventScroll: true })
   }, { flush: 'post', immediate: true })
 
   onBeforeUnmount(() => {

@@ -6,9 +6,9 @@ import type { Block } from '../types'
  * content/legal/index.ts when it does.
  */
 export const body: Block[] = [
-  { kind: 'heading', level: 3, text: "1. Introduction" },
+  { kind: 'heading', level: 2, text: "1. Introduction" },
   { kind: 'paragraph', text: "Welcome to YBX Labs (formerly YesbhautikX). This Privacy Policy explains how we collect, use, and protect your information when you interact with our proprietary products, engage our enterprise engineering services, or visit our website. Because we build high-performance infrastructure across AI, Web3, and enterprise architecture, we treat data privacy and security as fundamental engineering requirements, not just legal obligations." },
-  { kind: 'heading', level: 3, text: "2. Information We Collect" },
+  { kind: 'heading', level: 2, text: "2. Information We Collect" },
   { kind: 'paragraph', text: "We collect only the information necessary to provide, secure, and improve our technology solutions." },
   {
     kind: 'list',
@@ -18,7 +18,7 @@ export const body: Block[] = [
       "**System and Usage Data:** Telemetry, server logs, crash reports, and performance metrics generated when you interact with our platforms.",
     ],
   },
-  { kind: 'heading', level: 3, text: "3. How We Use Your Information" },
+  { kind: 'heading', level: 2, text: "3. How We Use Your Information" },
   { kind: 'paragraph', text: "We use your information strictly to operate our business and deliver reliable technology:" },
   {
     kind: 'list',
@@ -30,7 +30,7 @@ export const body: Block[] = [
   },
   { kind: 'paragraph', text: "**A Note on Artificial Intelligence:** When you utilize our enterprise AI and ML solutions, your proprietary data, queries, and contextual workflows remain yours. We do not use private enterprise client data to train public foundational models." },
   { kind: 'paragraph', text: "**A Note on Web3:** If you utilize our Web3 and crypto-finance tooling, please be aware that data and transactions broadcasted to public blockchains are by design public, decentralized, and immutable. We cannot alter or delete data that has been permanently written to a public ledger." },
-  { kind: 'heading', level: 3, text: "4. Data Sharing and Disclosure" },
+  { kind: 'heading', level: 2, text: "4. Data Sharing and Disclosure" },
   { kind: 'paragraph', text: "We are in the business of engineering, not data brokering. We do not sell your personal or enterprise data. We only share information under the following conditions:" },
   {
     kind: 'list',
@@ -40,9 +40,9 @@ export const body: Block[] = [
       "**Business Transfers:** In connection with a merger, acquisition, or restructuring of YBX Labs.",
     ],
   },
-  { kind: 'heading', level: 3, text: "5. Data Security" },
+  { kind: 'heading', level: 2, text: "5. Data Security" },
   { kind: 'paragraph', text: "We implement rigorous, enterprise-grade security protocols. This includes encrypted data transit, secure isolated environments, automated threat scanning, and continuous architectural audits. While we engineer our systems to the highest standards, no internet-based service can guarantee absolute security." },
-  { kind: 'heading', level: 3, text: "6. Your Rights and Controls" },
+  { kind: 'heading', level: 2, text: "6. Your Rights and Controls" },
   { kind: 'paragraph', text: "Depending on your jurisdiction, you have the right to:" },
   {
     kind: 'list',
@@ -52,9 +52,9 @@ export const body: Block[] = [
       "Restrict or object to certain types of data processing.",
     ],
   },
-  { kind: 'heading', level: 3, text: "7. Changes to This Policy" },
+  { kind: 'heading', level: 2, text: "7. Changes to This Policy" },
   { kind: 'paragraph', text: "As our product lineup expands and global data regulations evolve, we may update this Privacy Policy. We will notify active enterprise clients of any material changes directly via email or our service dashboards." },
-  { kind: 'heading', level: 3, text: "8. Contact Us" },
+  { kind: 'heading', level: 2, text: "8. Contact Us" },
   { kind: 'paragraph', text: "For questions regarding this policy, security audits, or data management, please reach out to us:" },
   { kind: 'paragraph', text: "**Email:** [privacy@ybxlabs.com](mailto:privacy@ybxlabs.com)" },
 ]

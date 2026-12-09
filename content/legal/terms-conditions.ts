@@ -6,9 +6,9 @@ import type { Block } from '../types'
  * content/legal/index.ts when it does.
  */
 export const body: Block[] = [
-  { kind: 'heading', level: 3, text: "1. Introduction" },
+  { kind: 'heading', level: 2, text: "1. Introduction" },
   { kind: 'paragraph', text: "These Terms and Conditions govern your access to and use of the products, proprietary platforms, and custom engineering services provided by YBX Labs (formerly YesbhautikX). By engaging our services, subscribing to our software, or accessing our infrastructure, you agree to be bound by these terms. If you are accepting these terms on behalf of an enterprise or other legal entity, you represent that you have the authority to bind that entity to these conditions." },
-  { kind: 'heading', level: 3, text: "2. Scope of Services" },
+  { kind: 'heading', level: 2, text: "2. Scope of Services" },
   { kind: 'paragraph', text: "YBX Labs provides high-performance technological infrastructure, including but not limited to:" },
   {
     kind: 'list',
@@ -19,7 +19,7 @@ export const body: Block[] = [
     ],
   },
   { kind: 'paragraph', text: "Specific deliverables, timelines, and enterprise Service Level Agreements (SLAs) for custom services will be outlined in a separate Statement of Work (SOW) or Enterprise Agreement." },
-  { kind: 'heading', level: 3, text: "3. Intellectual Property Rights" },
+  { kind: 'heading', level: 2, text: "3. Intellectual Property Rights" },
   { kind: 'paragraph', text: "We respect ownership and clearly define boundaries regarding intellectual property:" },
   {
     kind: 'list',
@@ -29,7 +29,7 @@ export const body: Block[] = [
       "**Client Data:** You retain full ownership of all proprietary data, configurations, and assets you provide to us for processing or deployment.",
     ],
   },
-  { kind: 'heading', level: 3, text: "4. Artificial Intelligence & Machine Learning Use" },
+  { kind: 'heading', level: 2, text: "4. Artificial Intelligence & Machine Learning Use" },
   { kind: 'paragraph', text: "Our AI solutions are engineered for performance and reliability, but artificial intelligence is fundamentally probabilistic." },
   {
     kind: 'list',
@@ -38,7 +38,7 @@ export const body: Block[] = [
       "YBX Labs provides the infrastructure and orchestration; however, you are solely responsible for human oversight, output verification, and the consequences of deploying AI-generated decisions within your business operations.",
     ],
   },
-  { kind: 'heading', level: 3, text: "5. Web3 & Blockchain Infrastructure" },
+  { kind: 'heading', level: 2, text: "5. Web3 & Blockchain Infrastructure" },
   { kind: 'paragraph', text: "If your engagement involves Web3, decentralized applications (dApps), or crypto-finance tooling:" },
   {
     kind: 'list',
@@ -47,7 +47,7 @@ export const body: Block[] = [
       "YBX Labs is not responsible for losses caused by smart contract vulnerabilities on third-party protocols, irreversible blockchain transactions, private key mismanagement by your team, or sudden regulatory shifts affecting crypto assets.",
     ],
   },
-  { kind: 'heading', level: 3, text: "6. Client Responsibilities" },
+  { kind: 'heading', level: 2, text: "6. Client Responsibilities" },
   { kind: 'paragraph', text: "To ensure we can deliver enterprise-grade performance, you agree to:" },
   {
     kind: 'list',
@@ -57,7 +57,7 @@ export const body: Block[] = [
       "Use our infrastructure legally. You may not use YBX Labs products to deploy malicious code, conduct unauthorized penetration testing on our systems, or violate data privacy regulations.",
     ],
   },
-  { kind: 'heading', level: 3, text: "7. Warranties and Limitation of Liability" },
+  { kind: 'heading', level: 2, text: "7. Warranties and Limitation of Liability" },
   {
     kind: 'list',
     items: [
@@ -65,9 +65,9 @@ export const body: Block[] = [
       "**Liability Cap:** To the maximum extent permitted by law, YBX Labs shall not be liable for any indirect, incidental, or consequential damages (including lost profits, data loss, or business interruption) arising from the use of our services. Total liability shall not exceed the amount you paid to YBX Labs in the six (6) months preceding the claim.",
     ],
   },
-  { kind: 'heading', level: 3, text: "8. Governing Law and Jurisdiction" },
+  { kind: 'heading', level: 2, text: "8. Governing Law and Jurisdiction" },
   { kind: 'paragraph', text: "These Terms and Conditions shall be governed by and construed in accordance with the laws of India. Any disputes arising under these terms or your engagement with YBX Labs will be subject to the exclusive jurisdiction of the courts located in Ahmedabad, Gujarat, India." },
-  { kind: 'heading', level: 3, text: "9. Contact Information" },
+  { kind: 'heading', level: 2, text: "9. Contact Information" },
   { kind: 'paragraph', text: "For legal inquiries, contract reviews, or questions regarding these terms, please contact our administrative team:" },
   { kind: 'paragraph', text: "**Email:** [legal@ybxlabs.com](mailto:legal@ybxlabs.com)" },
 ]

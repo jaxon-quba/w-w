@@ -608,7 +608,7 @@
    moves for visitors who ask for reduced motion.
    ------------------------------------------------------------------------ */
 
-html.reveal-ready [data-reveal]:not(.is-in) {
+html.reveal-ready [data-reveal]:not([data-in]) {
   opacity: 0;
   transform: translate3d(0, 1.4rem, 0);
 }
@@ -620,11 +620,11 @@ html.reveal-ready [data-reveal] {
   transition-delay: calc(var(--reveal-i, 0) * 70ms);
 }
 
-html.reveal-ready [data-reveal="fade"]:not(.is-in) {
+html.reveal-ready [data-reveal="fade"]:not([data-in]) {
   transform: none;
 }
 
-html.reveal-ready [data-reveal="scale"]:not(.is-in) {
+html.reveal-ready [data-reveal="scale"]:not([data-in]) {
   transform: scale(0.965);
 }
 
@@ -639,10 +639,9 @@ html.reveal-ready [data-reveal="scale"]:not(.is-in) {
 
 .split-word > span {
   display: inline-block;
-  will-change: transform;
 }
 
-html.reveal-ready [data-split]:not(.is-in) .split-word > span {
+html.reveal-ready [data-split]:not([data-in]) .split-word > span {
   transform: translate3d(0, 112%, 0) rotate(4deg);
 }
 
@@ -739,8 +738,8 @@ html.scroll-locked {
     scroll-behavior: auto !important;
   }
 
-  html.reveal-ready [data-reveal]:not(.is-in),
-  html.reveal-ready [data-split]:not(.is-in) .split-word > span {
+  html.reveal-ready [data-reveal]:not([data-in]),
+  html.reveal-ready [data-split]:not([data-in]) .split-word > span {
     opacity: 1;
     transform: none;
   }

@@ -51,6 +51,10 @@ export function useDevice() {
   return { reducedMotion, finePointer }
 }
 
+// How many open overlays are holding the page still. Counted so that one
+// overlay closing does not release the page while another is still open.
+let scrollLocks = 0
+
 /**
  * Stops the page behind an overlay from scrolling while `locked` is true.
  * Works with native scrolling and with Lenis.
@@ -58,15 +62,18 @@ export function useDevice() {
 export function useScrollLock(locked: Ref<boolean>) {
   if (import.meta.server) return
   const { $smooth } = useNuxtApp()
+  let holding = false
 
   const apply = (on: boolean) => {
-    document.documentElement.classList.toggle('scroll-locked', on)
-    if (on) $smooth.lenis?.stop()
+    if (on === holding) return
+    holding = on
+    scrollLocks += on ? 1 : -1
+    const anyOpen = scrollLocks > 0
+    document.documentElement.classList.toggle('scroll-locked', anyOpen)
+    if (anyOpen) $smooth.lenis?.stop()
     else $smooth.lenis?.start()
   }
 
   watch(locked, apply, { immediate: true })
-  onBeforeUnmount(() => {
-    if (locked.value) apply(false)
-  })
+  onBeforeUnmount(() => apply(false))
 }

@@ -58,7 +58,7 @@ export const routerTasks: RouterTask[] = [
     id: 'batch',
     label: 'Tag 10,000 tickets',
     prompt: 'Classify each ticket as billing, bug, feature or other.',
-    weights: { quality: 0.5, speed: 1, economy: 3 },
+    weights: { quality: 1.5, speed: 0.2, economy: 3 },
     reason: 'High volume, simple task: routed for cost.',
   },
 ]
@@ -172,7 +172,7 @@ export const saysoStory = {
     { id: 'send', label: 'Send', caption: 'Linh picks the motorbike, types the price and sends a link.' },
     { id: 'scan', label: 'Scan', caption: 'Emma photographs her passport, and her details fill themselves in.' },
     { id: 'say', label: 'Say', caption: 'She says one sentence on video: her face, her voice, her words.' },
-    { id: 'sign', label: 'Sign', caption: 'She signs with her finger, and the agreement is sealed. Try it: draw below.' },
+    { id: 'sign', label: 'Sign', caption: 'She signs with her finger, and the agreement is sealed. Try it: draw on the phone.' },
     { id: 'done', label: 'Done', caption: 'It is on the board already. Linh plays the video and takes the money.' },
   ],
   leftBehind: [

@@ -9,6 +9,18 @@ const route = useRoute()
 const preset = computed(() => briefPresetFromQuery(route.query))
 const process = homePage.process
 
+// Shown only when scripts are switched off. A browser that runs scripts reads
+// the inside of <noscript> as plain text, so it is given as one fixed string
+// rather than as elements, which keeps the server's and the browser's versions
+// of this page identical.
+const noScriptNote = [
+  '<div class="prose-ybx mb-8"><p>',
+  'The brief needs scripts to run. With scripts switched off, write to us directly and tell us what you need, ',
+  'where your project stands, and your budget and timing: ',
+  `<a href="mailto:${site.contact.email}?subject=Project%20brief">${site.contact.email}</a>.`,
+  '</p></div>',
+].join('')
+
 usePageSeo({
   title: 'Start a project',
   description: 'Tell YBX Labs what you are building in four short steps. You get a tailored plan with scope, timeline and cost, and a reply within 24 hours on business days.',
@@ -28,15 +40,8 @@ usePageSeo({
         <div class="start-layout">
           <div class="start-form card">
             <SpineLabel label="Your brief" class="mb-8" />
-            <noscript>
-              <div class="prose-ybx mb-8">
-                <p>
-                  The brief needs scripts to run. With scripts switched off, write to us directly and tell us what you
-                  need, where your project stands, and your budget and timing:
-                  <a :href="`mailto:${site.contact.email}?subject=Project%20brief`">{{ site.contact.email }}</a>.
-                </p>
-              </div>
-            </noscript>
+            <!-- eslint-disable-next-line vue/no-v-html -- our own fixed text; see noScriptNote above -->
+            <noscript v-html="noScriptNote" />
             <BriefForm :preset="preset" page />
           </div>
 

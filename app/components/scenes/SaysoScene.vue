@@ -43,7 +43,6 @@ function go(next: number, auto = false) {
   // Leaving the Sign step without a drawing of our own: keep the demo fingerprint.
   if (steps[next]!.id === 'done' && !hasDrawn.value) fingerprint.value = DEMO_FINGERPRINT
   index.value = next
-  if (steps[next]!.id === 'sign') nextTick(preparePad)
   schedule()
 }
 
@@ -74,6 +73,18 @@ function preparePad() {
   context.strokeStyle = '#0f2a22'
   redraw()
 }
+
+// The pad exists only while the Sign step is showing, and appears after the
+// previous step has finished leaving, so it is prepared when it arrives and
+// again whenever its size changes.
+let padSize: ResizeObserver | null = null
+watch(pad, (canvas) => {
+  padSize?.disconnect()
+  padSize = null
+  if (!canvas) return
+  padSize = new ResizeObserver(preparePad)
+  padSize.observe(canvas)
+}, { flush: 'post' })
 
 function redraw() {
   const canvas = pad.value
@@ -163,6 +174,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearTimeout(timer)
   observer?.disconnect()
+  padSize?.disconnect()
 })
 </script>
 
@@ -995,12 +1007,13 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Readable from the start as what is about to happen; each item lights up at Done. */
 .sayso-left li {
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
-  opacity: 0.28;
-  transition: opacity 0.5s, transform 0.6s var(--ease-out-expo);
+  color: var(--faint);
+  transition: color 0.5s;
   transition-delay: calc(0.3s + var(--i) * 0.12s);
 }
 
@@ -1008,17 +1021,19 @@ onBeforeUnmount(() => {
   flex: none;
   margin-top: 0.2rem;
   color: var(--sayso-lime);
-  opacity: 0;
-  transition: opacity 0.4s;
+  opacity: 0.3;
+  transform: scale(0.8);
+  transition: opacity 0.4s, transform 0.5s var(--ease-out-expo);
   transition-delay: inherit;
 }
 
 .sayso-left.is-visible li {
-  opacity: 1;
+  color: var(--fg);
 }
 
 .sayso-left.is-visible li svg {
   opacity: 1;
+  transform: none;
 }
 
 .sayso-foot {
