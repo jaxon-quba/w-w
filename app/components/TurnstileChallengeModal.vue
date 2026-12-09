@@ -59,51 +59,58 @@ watch(modalOpen, (open) => {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
+  background: rgb(4 6 8 / 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .turnstile-modal {
   width: 100%;
   max-width: 420px;
-  background: #fff;
-  border-radius: 16px;
-  padding: 28px 24px 24px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  background: #fbf9f4;
+  color: #0d1114;
+  border-radius: 24px;
+  padding: 32px 24px 24px;
+  box-shadow: 0 50px 120px -30px rgb(0 0 0 / 0.7);
   text-align: center;
 }
 
 .turnstile-modal-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #111827;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #0d1114;
   margin-bottom: 8px;
 }
 
 .turnstile-modal-text {
   font-size: 0.95rem;
-  color: #6b7280;
+  color: #4d545c;
   margin-bottom: 20px;
 }
 
 .turnstile-modal-widget {
   display: flex;
   justify-content: center;
+  min-height: 65px;
   margin-bottom: 20px;
 }
 
 .turnstile-modal-cancel {
-  background: #f3f4f6;
-  color: #374151;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 0.875rem;
+  min-height: 44px;
+  background: transparent;
+  color: #0d1114;
+  border: 1px solid rgb(13 17 20 / 0.3);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
 }
 
 .turnstile-modal-cancel:hover {
-  background: #e5e7eb;
+  background: rgb(13 17 20 / 0.06);
+  border-color: #0d1114;
 }
 </style>

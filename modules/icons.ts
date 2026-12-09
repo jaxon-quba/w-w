@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { extname, join, relative } from 'node:path'
-import { addTemplate, addTypeTemplate, defineNuxtModule, updateTemplates } from '@nuxt/kit'
+import { addTemplate, addTypeTemplate, addVitePlugin, defineNuxtModule, updateTemplates } from '@nuxt/kit'
 
 /**
  * Icons.
@@ -97,17 +97,14 @@ export default defineNuxtModule({
 
     if (nuxt.options.dev) {
       // Regenerate when a saved file starts using an icon that is not bundled yet.
-      nuxt.hook('vite:extendConfig', (config) => {
-        config.plugins ||= []
-        config.plugins.push({
-          name: 'ybx-icons:watch',
-          async handleHotUpdate({ file, read }) {
-            if (!SCANNED_EXTENSIONS.has(extname(file)) || !scanDirs.some(dir => file.startsWith(dir))) return
-            const source = await read()
-            const hasNewIcon = [...source.matchAll(ICON_PATTERN)].some(match => !bundled.has(match[0]))
-            if (hasNewIcon) await updateTemplates({ filter: template => template.filename === 'ybx-icons.mjs' })
-          },
-        })
+      addVitePlugin({
+        name: 'ybx-icons:watch',
+        async handleHotUpdate({ file, read }) {
+          if (!SCANNED_EXTENSIONS.has(extname(file)) || !scanDirs.some(dir => file.startsWith(dir))) return
+          const source = await read()
+          const hasNewIcon = [...source.matchAll(ICON_PATTERN)].some(match => !bundled.has(match[0]))
+          if (hasNewIcon) await updateTemplates({ filter: template => template.filename === 'ybx-icons.mjs' })
+        },
       })
     }
   },

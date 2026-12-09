@@ -1,3 +1,4 @@
+import type { H3Event } from 'h3'
 import { fieldErrors, inquirySchema, type InquiryRecord, type InquiryResponse } from '#shared/inquiry'
 import { createEmailSink, createWebhookSink, deliverInquiry, isAllowedWebhookUrl, type InquirySinks } from '../utils/inquiry/deliver'
 import { clientKey, isRateLimited, passesTurnstile } from '../utils/inquiry/guard'
@@ -22,7 +23,7 @@ function log(entry: Record<string, unknown>) {
   console.log(JSON.stringify({ service: 'inquiries', ...entry }))
 }
 
-function respond(event: Parameters<typeof setResponseStatus>[0], status: number, body: InquiryResponse): InquiryResponse {
+function respond(event: H3Event, status: number, body: InquiryResponse): InquiryResponse {
   setResponseStatus(event, status)
   return body
 }

@@ -21,7 +21,7 @@ const form = reactive({
   note: '',
 })
 const website = ref('')
-const errors = reactive<Record<string, string>>({})
+const errors = ref<Record<string, string>>({})
 
 const { status, reference, message: serverMessage, fields, unavailable, send } = useInquiry()
 
@@ -37,15 +37,16 @@ const LINKS = [
 ] as const
 
 function validate(): boolean {
-  for (const key of Object.keys(errors)) delete errors[key]
-  if (form.name.trim().length < 2) errors.name = 'Tell us your name.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) errors.email = 'Enter a valid email address.'
+  const found: Record<string, string> = {}
+  if (form.name.trim().length < 2) found.name = 'Tell us your name.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) found.email = 'Enter a valid email address.'
   for (const link of LINKS) {
     const value = form[link.key].trim()
-    if (!value && link.required) errors[link.key] = `Add your ${link.label}.`
-    else if (value && !isLink(value)) errors[link.key] = 'Enter a full link, starting with https://'
+    if (!value && link.required) found[link.key] = `Add your ${link.label}.`
+    else if (value && !isLink(value)) found[link.key] = 'Enter a full link, starting with https://'
   }
-  return Object.keys(errors).length === 0
+  errors.value = found
+  return Object.keys(found).length === 0
 }
 
 async function submit() {
@@ -66,9 +67,7 @@ async function submit() {
     website: website.value || undefined,
   })
   if (!ok) {
-    for (const [path, text] of Object.entries(fields.value)) {
-      errors[path.split('.').pop()!] = text
-    }
+    errors.value = Object.fromEntries(Object.entries(fields.value).map(([path, text]) => [path.split('.').pop()!, text]))
   }
 }
 

@@ -52,13 +52,13 @@ export const inquirySchema = z.object({
       video: linkSchema.optional(),
       other: linkSchema.optional(),
     }).optional(),
-  }).default({}),
+  }).prefault({}),
 
   source: z.object({
     page: z.string().trim().max(300).default('/'),
     referrer: optionalText(500),
     utm: z.record(z.string().max(40), z.string().max(200)).optional(),
-  }).default({ page: '/' }),
+  }).prefault({ page: '/' }),
 
   /** Cloudflare Turnstile token, when the security check is switched on. */
   token: optionalText(4096),

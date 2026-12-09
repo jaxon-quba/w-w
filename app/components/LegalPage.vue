@@ -16,9 +16,9 @@ usePageSeo(policy.seo)
 // The same rule RichBlocks uses for heading ids, so the links here land on them.
 const anchor = (text: string) => plainText(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
-const sections = policy.body
-  .filter(block => block.kind === 'heading' && block.level === 3)
-  .map(block => ({ id: anchor(block.text), title: plainText(block.text) }))
+const sections = policy.body.flatMap(block =>
+  block.kind === 'heading' && block.level === 3 ? [{ id: anchor(block.text), title: plainText(block.text) }] : [],
+)
 
 const others = legalLinks.filter(link => link.href !== `/${policy.slug}`)
 </script>

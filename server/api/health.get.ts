@@ -3,6 +3,17 @@ import { isAllowedWebhookUrl } from '../utils/inquiry/deliver'
 import { safeEqual } from '../utils/inquiry/reference'
 import { getInquirySettings, readSetting } from '../utils/inquiry/settings'
 
+function hasRazorpay(config: Parameters<typeof getRazorpayCredentials>[0]): boolean {
+  try {
+    const credentials = getRazorpayCredentials(config)
+    return !!credentials.keyId && !!credentials.keySecret
+  }
+  catch {
+    // A key that does not match the sandbox setting counts as not configured.
+    return false
+  }
+}
+
 /**
  * GET /api/health
  *
@@ -28,15 +39,6 @@ export default defineEventHandler(async (event) => {
     || (token !== undefined && given !== undefined && await safeEqual(given, token))
   if (!allowed) return base
 
-  let razorpay = false
-  try {
-    const credentials = getRazorpayCredentials(config)
-    razorpay = !!credentials.keyId && !!credentials.keySecret
-  }
-  catch {
-    razorpay = false
-  }
-
   return {
     ...base,
     features: {
@@ -49,7 +51,7 @@ export default defineEventHandler(async (event) => {
         turnstile: !!settings.turnstileSecret,
       },
       payments: {
-        razorpay,
+        razorpay: hasRazorpay(config),
         phonepe: !!config.phonepeClientId && !!config.phonepeApiKey,
         zoho: !!config.zohoAccountId && !!config.zohoApiKey,
       },

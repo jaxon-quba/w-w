@@ -69,7 +69,7 @@ export function useInquiry() {
     fields.value = {}
     unavailable.value = false
 
-    let token = ''
+    let token: string
     try {
       token = await ensureTurnstileToken()
     }

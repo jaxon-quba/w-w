@@ -51,7 +51,7 @@ const draft = reactive<Draft>(emptyDraft())
 const website = ref('')
 const step = ref(0)
 const restored = ref(false)
-const errors = reactive<Record<string, string>>({})
+const errors = ref<Record<string, string>>({})
 const heading = ref<HTMLElement | null>(null)
 
 const { status, reference, message: serverMessage, fields, unavailable, send } = useInquiry()
@@ -126,17 +126,19 @@ function toggleInterest(slug: string) {
   const index = draft.interests.indexOf(slug)
   if (index >= 0) draft.interests.splice(index, 1)
   else draft.interests.push(slug)
-  delete errors.interests
+  const { interests: _cleared, ...rest } = errors.value
+  errors.value = rest
 }
 
 function validate(target: number): boolean {
-  for (const key of Object.keys(errors)) delete errors[key]
-  if (target === 0 && !draft.interests.length) errors.interests = 'Choose at least one, or "Not sure yet".'
+  const found: Record<string, string> = {}
+  if (target === 0 && !draft.interests.length) found.interests = 'Choose at least one, or "Not sure yet".'
   if (target === 3) {
-    if (draft.name.trim().length < 2) errors.name = 'Tell us your name.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(draft.email.trim())) errors.email = 'Enter a valid email address.'
+    if (draft.name.trim().length < 2) found.name = 'Tell us your name.'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(draft.email.trim())) found.email = 'Enter a valid email address.'
   }
-  return Object.keys(errors).length === 0
+  errors.value = found
+  return Object.keys(found).length === 0
 }
 
 async function focusHeading() {
@@ -185,12 +187,14 @@ async function submit() {
   }
   else {
     // Show the server's message next to the field it is about.
-    if (fields.value['contact.name']) errors.name = fields.value['contact.name']
-    if (fields.value['contact.email']) errors.email = fields.value['contact.email']
+    const found: Record<string, string> = {}
+    if (fields.value['contact.name']) found.name = fields.value['contact.name']
+    if (fields.value['contact.email']) found.email = fields.value['contact.email']
     if (fields.value['details.services']) {
-      errors.interests = fields.value['details.services']
+      found.interests = fields.value['details.services']
       step.value = 0
     }
+    errors.value = found
   }
 }
 

@@ -4,16 +4,17 @@ import { site } from '#content'
 /** The short contact form: a name, an address to reply to, and a message. */
 const form = reactive({ name: '', email: '', company: '', phone: '', message: '' })
 const website = ref('')
-const errors = reactive<Record<string, string>>({})
+const errors = ref<Record<string, string>>({})
 
 const { status, reference, message: serverMessage, fields, unavailable, send, reset } = useInquiry()
 
 function validate(): boolean {
-  for (const key of Object.keys(errors)) delete errors[key]
-  if (form.name.trim().length < 2) errors.name = 'Tell us your name.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) errors.email = 'Enter a valid email address.'
-  if (form.message.trim().length < 10) errors.message = 'Tell us a little more, at least a sentence.'
-  return Object.keys(errors).length === 0
+  const found: Record<string, string> = {}
+  if (form.name.trim().length < 2) found.name = 'Tell us your name.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) found.email = 'Enter a valid email address.'
+  if (form.message.trim().length < 10) found.message = 'Tell us a little more, at least a sentence.'
+  errors.value = found
+  return Object.keys(found).length === 0
 }
 
 async function submit() {
@@ -25,9 +26,11 @@ async function submit() {
     website: website.value || undefined,
   })
   if (!ok) {
-    if (fields.value['contact.name']) errors.name = fields.value['contact.name']
-    if (fields.value['contact.email']) errors.email = fields.value['contact.email']
-    if (fields.value['details.message']) errors.message = fields.value['details.message']
+    const found: Record<string, string> = {}
+    if (fields.value['contact.name']) found.name = fields.value['contact.name']
+    if (fields.value['contact.email']) found.email = fields.value['contact.email']
+    if (fields.value['details.message']) found.message = fields.value['details.message']
+    errors.value = found
   }
 }
 
