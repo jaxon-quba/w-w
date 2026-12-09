@@ -1,82 +1,176 @@
-import { repositoryName } from './slicemachine.config.json';
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 
-// https://nuxt.com/docs/api/configuration/nuxt-config
+/**
+ * Site environment. It decides three things at build time:
+ *   - whether search engines may index the build (production only),
+ *   - whether sample content is shown (everything except production),
+ *   - the name of the Cloudflare Worker (see `cloudflareName` below).
+ *
+ * A build is production only when it says so: NUXT_SITE_ENV=production, or a
+ * Vercel production deployment. Anything else is treated as staging so that a
+ * build nobody configured can never be mistaken for the live site.
+ */
+type SiteEnv = 'production' | 'staging' | 'development'
+
+function resolveSiteEnv(): SiteEnv {
+  const explicit = process.env.NUXT_SITE_ENV
+  if (explicit === 'production' || explicit === 'staging' || explicit === 'development') return explicit
+  if (process.env.NODE_ENV === 'development') return 'development'
+  if (process.env.VERCEL_ENV === 'production') return 'production'
+  return 'staging'
+}
+
+const siteEnv = resolveSiteEnv()
+
+const siteUrl = (
+  process.env.NUXT_SITE_URL
+  || process.env.NUXT_PUBLIC_APP_URL
+  || (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '')
+  || (siteEnv === 'development' ? 'http://localhost:3000' : 'https://ybxlabs.com')
+).replace(/\/+$/, '')
+
+const showSamples = process.env.NUXT_PUBLIC_SHOW_SAMPLES
+  ? process.env.NUXT_PUBLIC_SHOW_SAMPLES === 'true'
+  : siteEnv !== 'production'
+
+// Cloudflare Workers Builds (the "Deploy to Cloudflare" button and Git
+// integration) runs `npm run build` without a preset, so pick it for them.
+const nitroPreset = process.env.NITRO_PRESET || (process.env.WORKERS_CI ? 'cloudflare_module' : undefined)
+
+// Staging and production are two separate Workers, each with its own D1
+// database. Workers Builds deploys to the Worker named in wrangler.jsonc, so
+// the name is only overridden for staging builds made by `npm run deploy`.
+const cloudflareName = siteEnv === 'production' || process.env.WORKERS_CI ? undefined : 'ybxlabs-website-staging'
+
+// Nuxt adds every redirect to the router, where the prerender crawler would
+// find it and write a meta-refresh HTML file. A static host would then answer
+// 200 with that file in place of the redirect, so redirects are never prerendered.
+const redirect = (to: string, statusCode: 301 | 302 = 301) => ({
+  redirect: { to, statusCode },
+  prerender: false as const,
+})
+
+const securityHeaders = {
+  // The value the site has always sent. Browsers that have seen it refuse plain HTTP for two years.
+  'Strict-Transport-Security': 'max-age=63072000',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+}
+
 export default defineNuxtConfig({
-  future: {
-    compatibilityVersion: 4
-  },
+  compatibilityDate: '2026-12-09',
 
-  devtools: { enabled: true },
+  modules: ['@nuxt/eslint', '@nuxt/fonts', '@nuxt/scripts', '@nuxtjs/turnstile'],
 
-  app: {
-    head: {
-      title: 'YBX Labs',
-      htmlAttrs: {
-        lang: 'en',
-      },
-      meta: [
-        { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: '' },
-        { name: 'format-detection', content: 'telephone=no' },
-      ],
-      link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
-    }
-  },
+  devtools: { enabled: false },
+  telemetry: false,
 
   css: ['~/assets/css/main.css'],
 
-  modules: [
-    '@nuxt/eslint',
-    '@nuxtjs/prismic',
-    '@nuxtjs/tailwindcss',
-    '@nuxt/fonts',
-    '@nuxt/icon',
-    '@nuxt/scripts',
-    '@nuxtjs/turnstile',
-  ],
+  alias: {
+    '#content': fileURLToPath(new URL('./content', import.meta.url)),
+  },
+
+  vite: {
+    plugins: [tailwindcss()],
+  },
+
+  app: {
+    head: {
+      htmlAttrs: { lang: 'en' },
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'format-detection', content: 'telephone=no' },
+        { name: 'theme-color', content: '#07090c' },
+      ],
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
+    },
+    pageTransition: { name: 'page', mode: 'out-in' },
+  },
+
+  fonts: {
+    defaults: { subsets: ['latin'] },
+    families: [
+      { name: 'Instrument Sans', provider: 'google', weights: ['400 700'], styles: ['normal'] },
+      { name: 'Instrument Serif', provider: 'google', weights: [400], styles: ['italic'] },
+      { name: 'JetBrains Mono', provider: 'google', weights: ['400 600'], styles: ['normal'] },
+    ],
+  },
 
   turnstile: {
     siteKey: process.env.NUXT_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || '',
   },
 
-  prismic: {
-    endpoint: repositoryName,
-    preview: '/api/preview',
-    clientConfig: {
-      routes: [
-        {
-          type: 'case_study',
-          path: '/services/:uid',
-        },
-        {
-          type: 'page',
-          path: '/:uid',
-        },
-        {
-          type: 'page',
-          uid: 'home',
-          path: '/',
-        },
-      ]
-    }
+  experimental: {
+    // Pages read their content from typed modules, not from fetched data, so
+    // there is no payload worth a second request per page.
+    payloadExtraction: false,
   },
 
-  compatibilityDate: '2025-01-06',
-  
-  // Add runtime config for head management
+  nitro: {
+    ...(nitroPreset ? { preset: nitroPreset } : {}),
+    cloudflare: {
+      deployConfig: true,
+      nodeCompat: true,
+      wrangler: cloudflareName ? { name: cloudflareName } : {},
+    },
+    prerender: {
+      // Emit /about-us.html (served at /about-us), not /about-us/index.html,
+      // so page addresses keep having no trailing slash on every host.
+      autoSubfolderIndex: false,
+      crawlLinks: true,
+      failOnError: true,
+      routes: ['/', '/sitemap.xml', '/robots.txt', '/llms.txt'],
+    },
+  },
+
+  routeRules: {
+    '/**': { headers: securityHeaders },
+
+    // Payment pages read their amount and gateway from the address, load the
+    // gateways' scripts and stay out of search results. They are rendered in
+    // the browser; the payment API routes do the work that must be trusted.
+    '/payment': { ssr: false, prerender: false, headers: { 'X-Robots-Tag': 'noindex' } },
+    '/payment/**': { ssr: false, prerender: false, headers: { 'X-Robots-Tag': 'noindex' } },
+    '/pay': redirect('/payment', 302),
+    '/api/**': { headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
+
+    // The Apple Pay domain file has no extension, so a static host would send
+    // it without a content type. This is the type the site has always sent.
+    '/.well-known/apple-developer-merchantid-domain-association': {
+      headers: { 'Content-Type': 'application/octet-stream' },
+    },
+
+    // Addresses of the previous site that moved.
+    '/services/flavorai': redirect('/products/flavorai'),
+    '/services/flavorai-api': redirect('/products/flavorai-api'),
+    '/services/web3.0': redirect('/services/web3'),
+
+    // Addresses people guess.
+    '/contact': redirect('/contact-us'),
+    '/about': redirect('/about-us'),
+    '/privacy': redirect('/privacy-policy'),
+    '/terms': redirect('/terms-conditions'),
+    '/security': redirect('/trust'),
+  },
+
   runtimeConfig: {
-    // Private keys (only available on the server-side)
-    // Empty defaults: server reads RAZORPAY_* / NUXT_RAZORPAY_* from process.env at runtime (Cloudflare/NuxtHub)
+    // Server only. Razorpay keys are read from the environment at request time
+    // (RAZORPAY_* or NUXT_RAZORPAY_*), so the defaults stay empty.
     razorpayKeyId: '',
     razorpayKeySecret: '',
     razorpayTestKeyId: '',
     razorpayTestKeySecret: '',
     razorpayIsSandbox: false,
-    // PhonePe credentials
     phonepeClientId: process.env.PHONEPE_CLIENT_ID || process.env.NUXT_PHONEPE_CLIENT_ID,
     phonepeApiKey: process.env.PHONEPE_API_KEY || process.env.NUXT_PHONEPE_API_KEY,
-    // Zoho Payments credentials
     zohoAccountId: process.env.ZOHO_ACCOUNT_ID || process.env.NUXT_ZOHO_ACCOUNT_ID,
     zohoApiKey: process.env.ZOHO_API_KEY || process.env.NUXT_ZOHO_API_KEY,
     zohoSigningKey: process.env.ZOHO_SIGN_KEY || process.env.NUXT_ZOHO_SIGN_KEY,
@@ -84,27 +178,22 @@ export default defineNuxtConfig({
     zohoClientSecret: process.env.ZOHO_CLIENT_SECRET || process.env.NUXT_ZOHO_CLIENT_SECRET,
     zohoRefreshToken: process.env.ZOHO_REFRESH_TOKEN || process.env.NUXT_ZOHO_REFRESH_TOKEN,
     zohoIsSandbox: process.env.ZOHO_IS_SANDBOX === 'true',
-    // Resend
-    resendApiKey: process.env.RESEND_API_KEY,
-    contactEmailTo: process.env.CONTACT_EMAIL_TO || 'hello@ybxlabs.com',
-    contactEmailFrom: process.env.CONTACT_EMAIL_FROM || 'website@ybxlabs.com',
-    // Turnstile secret (server-side only)
     turnstile: {
-      secretKey:
-        process.env.NUXT_TURNSTILE_SECRET_KEY
-        || process.env.TURNSTILE_SECRET_KEY
-        || ''
+      secretKey: process.env.NUXT_TURNSTILE_SECRET_KEY || process.env.TURNSTILE_SECRET_KEY || '',
     },
-    // Public keys (exposed to the client-side)
     public: {
-      turnstileSiteKey:
-        process.env.NUXT_TURNSTILE_SITE_KEY
-        || process.env.TURNSTILE_SITE_KEY
-        || '',
-      siteUrl: process.env.NUXT_PUBLIC_APP_URL || 
-               process.env.NODE_ENV === 'production' 
-                 ? 'https://ybxlabs.com'  // Replace with your actual domain
-                 : 'http://localhost:3000'
-    }
-  }
-}) 
+      siteUrl,
+      siteEnv,
+      showSamples,
+      turnstileSiteKey: process.env.NUXT_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || '',
+    },
+  },
+
+  typescript: {
+    strict: true,
+  },
+
+  eslint: {
+    config: { stylistic: false },
+  },
+})
