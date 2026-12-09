@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   aboutPage, careers, homePage, listCaseSnapshots, listLegalDocuments, listPages, listProducts, listQuotes,
@@ -120,5 +120,33 @@ describe('sample content', () => {
 
   it('is never mixed into products, services or page copy', () => {
     expect(JSON.stringify([products, services, homePage, aboutPage, pricingPage, trustPage])).not.toContain('"sample":true')
+  })
+})
+
+describe('share images', () => {
+  it('exist for every page (run `npm run og` after adding a page)', () => {
+    const missing = pages
+      .map(page => `public/og/${page.path.replace(/^\/+|\/+$/g, '').replace(/\//g, '-') || 'home'}.png`)
+      .filter(file => !existsSync(new URL(`../../${file}`, import.meta.url)))
+    expect(missing).toEqual([])
+  })
+})
+
+describe('picture sources', () => {
+  it('are recorded for every picture (content/images/sources.json)', () => {
+    const { pictures } = JSON.parse(readFileSync(new URL('sources.json', imagesDir), 'utf8')) as { pictures: Record<string, { origin: string, source: string }> }
+    const masters: string[] = []
+    const walk = (dir: URL, prefix: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isDirectory()) walk(new URL(`${entry.name}/`, dir), `${prefix}${entry.name}/`)
+        else if (/\.(png|jpe?g|webp)$/i.test(entry.name)) masters.push(`${prefix}${entry.name.replace(/\.[^.]+$/, '')}`)
+      }
+    }
+    walk(imagesDir, '')
+    expect(Object.keys(pictures).sort()).toEqual(masters.sort())
+    for (const picture of Object.values(pictures)) {
+      expect(['screenshot', 'generated', 'photo']).toContain(picture.origin)
+      expect(picture.source.length).toBeGreaterThan(10)
+    }
   })
 })
