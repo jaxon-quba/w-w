@@ -1,0 +1,83 @@
+import Lenis from 'lenis'
+
+/**
+ * Motion that every page shares.
+ *
+ * 1. Reveals: any element with `data-reveal` or `data-split` gets the class
+ *    `is-in` the first time it scrolls into view. The CSS in main.css does the
+ *    rest. Elements are found automatically, including after page changes.
+ * 2. Smooth scrolling (Lenis) on devices with a mouse. Touch devices keep
+ *    their native scrolling, and so does anyone who asks for reduced motion.
+ *    The payment pages always scroll natively, so nothing stands between a
+ *    visitor and a payment gateway's own window.
+ */
+export default defineNuxtPlugin((nuxtApp) => {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+  /* Reveals ---------------------------------------------------------------- */
+
+  const SELECTOR = '[data-reveal], [data-split]'
+
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add('is-in')
+      io.unobserve(entry.target)
+    }
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 })
+
+  const observe = (root: ParentNode) => {
+    for (const element of root.querySelectorAll(SELECTOR)) {
+      if (!element.classList.contains('is-in')) io.observe(element)
+    }
+  }
+
+  nuxtApp.hook('app:mounted', () => {
+    observe(document)
+    new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (!(node instanceof Element)) continue
+          if (node.matches(SELECTOR) && !node.classList.contains('is-in')) io.observe(node)
+          observe(node)
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true })
+
+    document.documentElement.classList.add('reveal-ready')
+  })
+
+  /* Smooth scrolling -------------------------------------------------------- */
+
+  const smooth = reactive<{ lenis: Lenis | null }>({ lenis: null })
+  const wantsSmooth = finePointer && !reducedMotion
+  const isPaymentPath = (path: string) => path === '/pay' || path.startsWith('/payment')
+
+  function syncSmoothScroll(path: string) {
+    const enable = wantsSmooth && !isPaymentPath(path)
+    if (enable && !smooth.lenis) {
+      smooth.lenis = markRaw(new Lenis({
+        autoRaf: true,
+        lerp: 0.11,
+        // Overlays and anything marked data-lenis-prevent scroll natively.
+        prevent: node => node.closest('[data-lenis-prevent]') !== null,
+      }))
+    }
+    else if (!enable && smooth.lenis) {
+      smooth.lenis.destroy()
+      smooth.lenis = null
+    }
+  }
+
+  const router = useRouter()
+  syncSmoothScroll(router.currentRoute.value.path)
+  router.afterEach(to => syncSmoothScroll(to.path))
+
+  return {
+    provide: {
+      smooth,
+      motion: { reducedMotion, finePointer },
+    },
+  }
+})

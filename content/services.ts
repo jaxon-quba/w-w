@@ -20,7 +20,7 @@ export const services: Service[] = [
       'The same engineering that runs FlavorAI and FlavorGPT, applied to your systems. We connect models to the data and tools you already have, check what they produce, and leave you with something your team can operate.',
     icon: 'ph:brain',
     image: 'services/ai-ml',
-    imageAlt: 'Glowing optical fibres passing through a lattice of clear glass nodes on a dark background.',
+    imageAlt: 'Glowing fibres joining a lattice of clear glass spheres, like nodes in a network.',
     capabilitiesTitle: 'From a first model to a _fleet_ of them.',
     capabilities: [
       {
@@ -84,7 +84,7 @@ export const services: Service[] = [
       'Our Web3 development services focus strictly on security, immutability and high-throughput architecture. We build robust blockchain foundations for financial institutions, decentralized platforms and modern enterprise ecosystems.',
     icon: 'ph:cube',
     image: 'services/web3',
-    imageAlt: 'A chain of clear glass links lit from the edge in teal against a dark background.',
+    imageAlt: 'A chain of clear glass links, edge-lit in teal, against a dark background.',
     capabilitiesTitle: 'Decentralized systems that perform at _enterprise scale_.',
     capabilities: [
       {
@@ -138,7 +138,7 @@ export const services: Service[] = [
       'Your software is only as good as the infrastructure it sits on. We architect backend systems and deployment pipelines engineered for high concurrency, security and reliability. We don\'t just plan systems; we build the blueprints that let your enterprise grow without technical friction.',
     icon: 'ph:blueprint',
     image: 'services/architecture',
-    imageAlt: 'Steel suspension cables converging on a single anchor point, seen from below against a dark sky.',
+    imageAlt: 'Dozens of steel cables converging on a single hub, seen from below against a dusk sky.',
     capabilitiesTitle: 'Our _approach_.',
     capabilities: [
       {
@@ -182,7 +182,7 @@ export const services: Service[] = [
       'Open-source software accelerates development, but bringing it into an enterprise environment requires strict governance, security auditing and long-term maintenance planning. We act as your architectural partner to do it safely.',
     icon: 'ph:git-branch',
     image: 'services/open-source',
-    imageAlt: 'Many coloured threads woven tightly into one fabric, photographed close up.',
+    imageAlt: 'Loose threads in many colours woven into one dense teal fabric, photographed close up.',
     capabilitiesTitle: 'What we _do_.',
     capabilities: [
       {
@@ -226,7 +226,7 @@ export const services: Service[] = [
       'We handle the entire lifecycle of your project, from brainstorming to deployment and ongoing support, using your preferred modern tech stack. Whether you need a new app, a system upgrade or a complex platform, we streamline the process so you can focus on your business goals.',
     icon: 'ph:code',
     image: 'services/development',
-    imageAlt: 'Fine threads being drawn through the heddles of a loom, lit in warm and teal light.',
+    imageAlt: 'Fine threads drawn through the metal heddles of a loom, lit in warm amber and teal.',
     capabilitiesTitle: 'What we _offer_.',
     capabilities: [
       {
@@ -320,7 +320,7 @@ export const services: Service[] = [
       'Our goal is to share our expertise and domain knowledge with your team, tackling tough issues right by your side and collaborating on many levels.',
     icon: 'ph:compass',
     image: 'services/consulting',
-    imageAlt: 'A single teal thread pinned across an engineering drawing on warm paper.',
+    imageAlt: 'A teal thread pinned in a zigzag route across a sheet of pencil construction lines.',
     capabilitiesTitle: 'Where we _help_.',
     capabilities: [
       {
@@ -371,7 +371,7 @@ export const services: Service[] = [
       'Get your team up to speed with our experts in modern technologies. Our goal is to change the way we approach knowledge, learning and education through hands-on training tailored to your needs.',
     icon: 'ph:chalkboard-teacher',
     image: 'services/workshops',
-    imageAlt: 'A tidy row of thread spools in graded colours on a pale wooden shelf.',
+    imageAlt: 'Seven thread spools in graded colours standing in a row on a pale wooden shelf.',
     capabilitiesTitle: 'How a workshop _runs_.',
     capabilities: [
       {
