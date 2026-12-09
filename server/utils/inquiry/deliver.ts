@@ -163,7 +163,9 @@ export function createWebhookSink(options: { url: string, secret?: string }) {
     }
     if (options.secret) headers['X-YBX-Signature'] = `sha256=${await signBody(body, options.secret)}`
 
-    const response = await fetch(options.url, { method: 'POST', headers, body, redirect: 'error' })
+    // A redirect is never followed: the signed body must not be sent on to
+    // another address. ("manual" rather than "error", which Workers rejects.)
+    const response = await fetch(options.url, { method: 'POST', headers, body, redirect: 'manual' })
     if (!response.ok) throw new Error(`Webhook answered ${response.status}`)
   }
 }

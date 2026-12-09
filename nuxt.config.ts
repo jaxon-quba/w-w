@@ -60,6 +60,9 @@ const securityHeaders = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
 }
 
+/** Loaded before the rest of the server, so settings are accepted under their plain names. */
+const envNamesFile = fileURLToPath(new URL('./server/boot/env-names.ts', import.meta.url))
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-09',
 
@@ -119,6 +122,8 @@ export default defineNuxtConfig({
 
   nitro: {
     ...(nitroPreset ? { preset: nitroPreset } : {}),
+    // `server/boot/env-names.ts` only has side effects, so the bundler must be told to keep it.
+    moduleSideEffects: [envNamesFile],
     cloudflare: {
       deployConfig: true,
       nodeCompat: true,
@@ -189,6 +194,14 @@ export default defineNuxtConfig({
       siteEnv,
       showSamples,
       turnstileSiteKey: process.env.NUXT_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || '',
+    },
+  },
+
+  hooks: {
+    // Adds `server/boot/env-names.ts` to the files Nitro loads first. It is
+    // added here, not under `nitro.unenv`, so the host preset's own list stays.
+    'nitro:init'(nitro) {
+      nitro.options.unenv.push({ meta: { name: 'ybx-env-names' }, polyfill: [envNamesFile] })
     },
   },
 

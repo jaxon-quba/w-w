@@ -71,6 +71,7 @@ export function useInquiry() {
 
     let token: string
     try {
+      await ensurePublicConfig()
       token = await ensureTurnstileToken()
     }
     catch {

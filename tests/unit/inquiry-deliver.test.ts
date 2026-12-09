@@ -93,6 +93,15 @@ describe('the backend webhook', () => {
     expect(init.headers).not.toHaveProperty('X-YBX-Signature')
   })
 
+  it('does not follow a redirect, and counts it as a failure', async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 302, headers: { Location: 'https://elsewhere.example/' } }))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(createWebhookSink({ url: 'https://backend.example/hook', secret: 's' })(record)).rejects.toThrow('302')
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    // "error" is not accepted by the Workers runtime; "manual" is accepted everywhere.
+    expect(init.redirect).toBe('manual')
+  })
+
   it('only goes to HTTPS, or to this machine', () => {
     expect(isAllowedWebhookUrl('https://backend.example/hook')).toBe(true)
     expect(isAllowedWebhookUrl('http://localhost:4010/hook')).toBe(true)
