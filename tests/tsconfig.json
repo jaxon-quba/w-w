@@ -1,0 +1,19 @@
+{
+  // Type-checks the tests and the two test runner configs. It builds on the
+  // server project Nuxt generates, so the server code the unit tests import
+  // is checked with the same settings and the same auto-imports. "DOM" is
+  // added for the code the browser tests run inside the page.
+  "extends": "../.nuxt/tsconfig.server.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+  },
+  "include": [
+    "./**/*.ts",
+    "../playwright.config.ts",
+    "../vitest.config.ts",
+    "../.nuxt/types/nitro-nuxt.d.ts",
+    "../.nuxt/types/nitro.d.ts"
+  ]
+}

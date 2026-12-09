@@ -40,7 +40,7 @@ function fakeD1(options: { tableExists: boolean }) {
   const database: D1Like = {
     prepare,
     async batch(statements) {
-      batches.push((statements as { query: string }[]).map(statement => statement.query))
+      batches.push((statements as unknown as { query: string }[]).map(statement => statement.query))
       tableExists = true
       return []
     },

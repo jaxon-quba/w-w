@@ -17,13 +17,14 @@
     "deploy:production": "node scripts/deploy.mjs --production",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt typecheck && vue-tsc --noEmit -p tests/tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "npm run build:e2e && playwright test",
     "check": "npm run lint && npm run typecheck && npm run test",
     "smoke": "node scripts/smoke.mjs",
     "og": "node scripts/og.mjs",
-    "content:audit": "node scripts/content-audit.mjs"
+    "content:audit": "node scripts/content-audit.mjs",
+    "build:e2e": "NITRO_PRESET=node-server NUXT_SITE_ENV=staging nuxt build"
   },
   "dependencies": {
     "@nuxt/fonts": "^1.2.2",
