@@ -1,4 +1,4 @@
-import Lenis from 'lenis'
+import type Lenis from 'lenis'
 
 /**
  * Motion that every page shares.
@@ -54,10 +54,16 @@ export default defineNuxtPlugin((nuxtApp) => {
   const wantsSmooth = finePointer && !reducedMotion
   const isPaymentPath = (path: string) => path === '/pay' || path.startsWith('/payment')
 
-  function syncSmoothScroll(path: string) {
+  const router = useRouter()
+
+  async function syncSmoothScroll(path: string) {
     const enable = wantsSmooth && !isPaymentPath(path)
     if (enable && !smooth.lenis) {
-      smooth.lenis = markRaw(new Lenis({
+      // Loaded on demand: phones never download it.
+      const { default: LenisClass } = await import('lenis')
+      // The visitor may have moved on while it loaded.
+      if (smooth.lenis || isPaymentPath(router.currentRoute.value.path)) return
+      smooth.lenis = markRaw(new LenisClass({
         autoRaf: true,
         lerp: 0.11,
         // Overlays and anything marked data-lenis-prevent scroll natively.
@@ -70,9 +76,12 @@ export default defineNuxtPlugin((nuxtApp) => {
     }
   }
 
-  const router = useRouter()
-  syncSmoothScroll(router.currentRoute.value.path)
-  router.afterEach(to => syncSmoothScroll(to.path))
+  nuxtApp.hook('app:mounted', () => {
+    const start = () => { syncSmoothScroll(router.currentRoute.value.path) }
+    if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 1500 })
+    else setTimeout(start, 300)
+  })
+  router.afterEach((to) => { syncSmoothScroll(to.path) })
 
   return {
     provide: {

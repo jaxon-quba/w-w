@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { listServices, pages } from '#content'
+import { homePage, listServices } from '#content'
 
 /** The seven services as an editorial list, with a picture for the one in focus, and how work runs. */
-const copy = pages.home.services
-const process = pages.home.process
+const copy = homePage.services
+const process = homePage.process
 const services = listServices()
 
 const activeSlug = ref(services[0]!.slug)

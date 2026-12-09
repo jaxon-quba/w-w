@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { pages } from '#content'
+import { homePage } from '#content'
 
-const home = pages.home
+const home = homePage
 
 usePageSeo(home.seo)
 </script>

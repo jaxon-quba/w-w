@@ -65,7 +65,9 @@ export function useOverlay(
       returnTo?.focus({ preventScroll: true })
       returnTo = null
     }
-  }, { flush: 'post' })
+    // `immediate` because an overlay's code is loaded the first time it opens,
+    // so it can mount with `isOpen` already true.
+  }, { flush: 'post', immediate: true })
 
   onBeforeUnmount(() => {
     if (import.meta.client) document.removeEventListener('keydown', onKeydown)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { pages, site } from '#content'
+import { homePage, site } from '#content'
 
 /**
  * The project brief as a page. Buttons across the site open the same form as
@@ -7,7 +7,7 @@ import { pages, site } from '#content'
  */
 const route = useRoute()
 const preset = computed(() => briefPresetFromQuery(route.query))
-const process = pages.home.process
+const process = homePage.process
 
 usePageSeo({
   title: 'Start a project',

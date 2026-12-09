@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { findProduct, pages } from '#content'
+import { findProduct, pricingPage } from '#content'
 
-const pricing = pages.pricing
+const pricing = pricingPage
 const sayso = findProduct('sayso')!
 
 usePageSeo(pricing.seo)

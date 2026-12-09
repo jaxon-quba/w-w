@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { listProducts, pages } from '#content'
+import { homePage, listProducts } from '#content'
 
 /** The four products, each with a scene the visitor can use. */
-const copy = pages.home.products
+const copy = homePage.products
 const products = listProducts()
 </script>
 
@@ -48,7 +48,7 @@ const products = listProducts()
         </div>
 
         <div class="product-stage-scene" data-reveal="scale">
-          <ProductScene :name="product.scene" />
+          <LazyProductScene :name="product.scene" hydrate-on-visible />
         </div>
       </article>
     </div>

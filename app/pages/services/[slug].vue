@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { findProduct, findService, pages, site } from '#content'
+import { findProduct, findService, homePage, site } from '#content'
 
 const route = useRoute()
 const service = findService(String(route.params.slug))
@@ -12,7 +12,7 @@ const { canonical } = usePageSeo(service.seo)
 const config = useRuntimeConfig().public
 
 // Every engagement follows the same four steps unless a service describes its own.
-const process = service.process ?? { title: pages.home.process.title, items: pages.home.process.steps }
+const process = service.process ?? { title: homePage.process.title, items: homePage.process.steps }
 
 const related = service.related
   .map(slug => findProduct(slug))
@@ -101,7 +101,7 @@ useStructuredData([
 
     <section data-theme="ink" class="section-y grain">
       <div class="wrap">
-        <SectionHead index="02" label="How we work" :title="process.title" :intro="pages.home.process.intro" />
+        <SectionHead index="02" label="How we work" :title="process.title" :intro="homePage.process.intro" />
         <StepLine :items="process.items" class="mt-[clamp(2.5rem,2rem+3vw,4.5rem)]" />
 
         <div v-if="service.reasons" class="mt-[clamp(4rem,3rem+5vw,7rem)]">

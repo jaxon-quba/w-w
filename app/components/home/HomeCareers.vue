@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { listRoles, pages } from '#content'
+import { homePage, listRoles } from '#content'
 
 /** A short invitation to the careers page, with the open roles. */
-const copy = pages.home.careers
+const copy = homePage.careers
 const roles = listRoles()
 </script>
 

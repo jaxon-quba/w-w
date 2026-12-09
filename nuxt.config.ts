@@ -130,7 +130,7 @@ export default defineNuxtConfig({
       autoSubfolderIndex: false,
       crawlLinks: true,
       failOnError: true,
-      routes: ['/', '/sitemap.xml', '/robots.txt', '/llms.txt'],
+      routes: ['/', '/sitemap.xml', '/robots.txt', '/llms.txt', '/.well-known/security.txt'],
     },
   },
 

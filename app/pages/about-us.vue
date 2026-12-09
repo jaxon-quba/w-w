@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { formatAddress, listProducts, pages, site } from '#content'
+import { aboutPage, formatAddress, listProducts, site } from '#content'
 
-const about = pages.about
+const about = aboutPage
 const products = listProducts()
 const address = formatAddress()
 

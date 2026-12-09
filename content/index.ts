@@ -5,11 +5,12 @@
  * exported here. Today they return the typed files in this folder. To serve
  * content from a backend or a CMS later, keep these signatures and change what
  * they return; nothing else in the app needs to know.
+ *
+ * Long texts that only one kind of page needs (policy texts, job descriptions)
+ * are read through content/bodies.ts instead, so other pages do not load them.
  */
 import { careers, roles } from './careers'
-import { privacyPolicy } from './legal/privacy-policy'
-import { refundPolicy } from './legal/refund-policy'
-import { termsConditions } from './legal/terms-conditions'
+import { legalDocuments } from './legal'
 import { about } from './pages/about'
 import { home } from './pages/home'
 import { pricing } from './pages/pricing'
@@ -24,9 +25,10 @@ import type { CaseSnapshot, LegalDocument, NavGroup, Product, Quote, Role, Sampl
 export type * from './types'
 export { careers, companyLinks, formatAddress, legalLinks, site }
 
-/* Pages -------------------------------------------------------------------- */
+/* Pages --------------------------------------------------------------------
+   Exported one by one, so a page only downloads its own copy. */
 
-export const pages = { home, about, pricing, trust }
+export { about as aboutPage, home as homePage, pricing as pricingPage, trust as trustPage }
 
 /* Products ----------------------------------------------------------------- */
 
@@ -59,8 +61,6 @@ export function findRole(slug: string): Role | undefined {
 }
 
 /* Legal -------------------------------------------------------------------- */
-
-const legalDocuments: LegalDocument[] = [privacyPolicy, termsConditions, refundPolicy]
 
 export function listLegalDocuments(): LegalDocument[] {
   return legalDocuments

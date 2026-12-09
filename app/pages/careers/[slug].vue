@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { careers, findRole, listRoles, site } from '#content'
+import { findRoleBody } from '#content/bodies'
 
 const route = useRoute()
 const role = findRole(String(route.params.slug))
@@ -14,6 +15,7 @@ const { canonical } = usePageSeo({
 })
 
 const config = useRuntimeConfig().public
+const body = findRoleBody(role.slug) ?? []
 const roleCount = listRoles().length
 const others = listRoles().filter(item => item.slug !== role.slug).slice(0, 3)
 
@@ -65,7 +67,7 @@ useStructuredData({
         <div class="role-layout">
           <article>
             <SpineLabel index="01" label="The role" class="mb-8" />
-            <RichBlocks :blocks="role.body" />
+            <RichBlocks :blocks="body" />
           </article>
 
           <aside class="role-aside">

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { pages, site } from '#content'
+import { homePage, site } from '#content'
 
 /** Why an enterprise can trust us with the hard parts: four commitments, each written into the policies. */
-const copy = pages.home.trust
+const copy = homePage.trust
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { findService, listCaseSnapshots, listQuotes, pages } from '#content'
+import { findService, homePage, listCaseSnapshots, listQuotes } from '#content'
 
 /**
  * Case snapshots and client quotes. Today every item is a placeholder
@@ -7,7 +7,7 @@ import { findService, listCaseSnapshots, listQuotes, pages } from '#content'
  * shown: in development and staging. It appears in production once real
  * items are added to content/samples.ts.
  */
-const copy = pages.home.proof
+const copy = homePage.proof
 const { showSamples } = useSamples()
 
 const snapshots = listCaseSnapshots(showSamples)

@@ -1,0 +1,124 @@
+import { existsSync, readdirSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import {
+  aboutPage, careers, homePage, listCaseSnapshots, listLegalDocuments, listPages, listProducts, listQuotes,
+  listRoles, listServices, navigation, pricingPage, scenes, site, trustPage,
+} from '#content'
+import { findLegalBody, findRoleBody } from '#content/bodies'
+import { parseInline } from '#shared/inline'
+
+const products = listProducts()
+const services = listServices()
+const roles = listRoles()
+const pages = listPages()
+const paths = new Set(pages.map(page => page.path))
+
+const imagesDir = new URL('../../content/images/', import.meta.url)
+const hasImage = (name: string) => ['.png', '.jpg', '.jpeg', '.webp'].some(extension => existsSync(new URL(`${name}${extension}`, imagesDir)))
+
+/** Every string anywhere inside a content object. */
+function strings(value: unknown, found: string[] = []): string[] {
+  if (typeof value === 'string') found.push(value)
+  else if (Array.isArray(value)) value.forEach(item => strings(item, found))
+  else if (value && typeof value === 'object') Object.values(value).forEach(item => strings(item, found))
+  return found
+}
+
+describe('content', () => {
+  it('gives every product, service and role a unique slug made of safe characters', () => {
+    for (const list of [products, services, roles]) {
+      const slugs = list.map(item => item.slug)
+      expect(new Set(slugs).size).toBe(slugs.length)
+      for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    }
+  })
+
+  it('lists every page once, under an address that starts with a slash', () => {
+    expect(paths.size).toBe(pages.length)
+    for (const page of pages) {
+      expect(page.path).toMatch(/^\/[a-z0-9/-]*$/)
+      expect(page.title.length).toBeGreaterThan(1)
+      expect(page.description.length).toBeGreaterThan(20)
+    }
+  })
+
+  it('writes titles and descriptions that fit a search result', () => {
+    for (const item of [...products, ...services, homePage, aboutPage, pricingPage, trustPage]) {
+      expect(item.seo.title.length, item.seo.title).toBeLessThanOrEqual(75)
+      expect(item.seo.description.length, item.seo.title).toBeGreaterThanOrEqual(50)
+      expect(item.seo.description.length, item.seo.title).toBeLessThanOrEqual(200)
+    }
+  })
+
+  it('only relates products and services that exist', () => {
+    const productSlugs = new Set(products.map(product => product.slug))
+    const serviceSlugs = new Set(services.map(service => service.slug))
+    for (const product of products) for (const slug of product.related) expect(serviceSlugs, product.slug).toContain(slug)
+    for (const service of services) for (const slug of service.related) expect(productSlugs, service.slug).toContain(slug)
+    for (const slug of homePage.disciplines.slugs) expect(serviceSlugs).toContain(slug)
+    for (const item of aboutPage.help.items) expect(serviceSlugs).toContain(item.slug)
+    for (const item of trustPage.products.items) expect(productSlugs).toContain(item.slug)
+  })
+
+  it('only links to pages that exist', () => {
+    const everything = [products, services, roles, homePage, aboutPage, pricingPage, trustPage, careers, navigation()]
+    const internal = strings(everything)
+      .flatMap(text => parseInline(text))
+      .flatMap(token => (token.type === 'link' && token.href.startsWith('/') ? [token.href.split('#')[0]!] : []))
+    const known = new Set([...paths, '/payment'])
+    for (const href of internal) expect(known, href).toContain(href)
+    for (const group of navigation()) {
+      for (const link of group.links) expect(known, link.href).toContain(link.href)
+    }
+  })
+
+  it('has a picture file for every picture it names', () => {
+    for (const service of services) {
+      expect(hasImage(service.image), service.image).toBe(true)
+      expect(service.imageAlt.length, service.slug).toBeGreaterThan(15)
+    }
+    for (const shot of scenes.workspaceShots) {
+      expect(hasImage(shot.image), shot.image).toBe(true)
+      expect(shot.alt.length, shot.id).toBeGreaterThan(15)
+    }
+    expect(readdirSync(new URL('brand/', imagesDir)).length).toBeGreaterThan(0)
+  })
+
+  it('has the text of every policy and the description of every role', () => {
+    for (const document of listLegalDocuments()) {
+      const body = findLegalBody(document.slug)
+      expect(body?.length, document.slug).toBeGreaterThan(10)
+      expect(document.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    }
+    for (const role of roles) expect(findRoleBody(role.slug)?.length, role.slug).toBeGreaterThan(3)
+  })
+
+  it('carries the policies word for word', () => {
+    const text = (slug: string) => JSON.stringify(findLegalBody(slug))
+    expect(text('privacy-policy')).toContain('We are in the business of engineering, not data brokering.')
+    expect(text('terms-conditions')).toContain('exclusive jurisdiction of the courts located in Ahmedabad, Gujarat, India')
+    expect(text('refund-policy')).toContain('Invoices past due may accrue a late fee of 1.5% per month')
+  })
+
+  it('states the company facts', () => {
+    expect(site.registration.number).toBe('UDYAM-GJ-30-0012290')
+    expect(site.contact.phoneHref).toBe(`tel:${site.contact.phone.replace(/\s/g, '')}`)
+    expect(site.contact.email).toContain('@')
+  })
+})
+
+describe('sample content', () => {
+  it('is all marked as sample, so none of it can reach production', () => {
+    for (const item of [...listCaseSnapshots(true), ...listQuotes(true)]) expect(item.sample).toBe(true)
+  })
+
+  it('is hidden when samples are switched off', () => {
+    expect(listCaseSnapshots(false)).toHaveLength(0)
+    expect(listQuotes(false)).toHaveLength(0)
+    expect(listCaseSnapshots(true).length).toBeGreaterThan(0)
+  })
+
+  it('is never mixed into products, services or page copy', () => {
+    expect(JSON.stringify([products, services, homePage, aboutPage, pricingPage, trustPage])).not.toContain('"sample":true')
+  })
+})

@@ -50,7 +50,30 @@ useStructuredData([
   },
 ])
 
-onMounted(rememberSource)
+// The overlays are loaded the first time they are opened, and stay mounted
+// afterwards so their closing transitions can play.
+const { isOpen: briefOpen } = useBrief()
+const { isOpen: paletteOpen, toggle: togglePalette } = usePalette()
+const { isOpen: menuOpen } = useMobileNav()
+const used = reactive({ brief: false, palette: false, menu: false })
+
+watch(briefOpen, (open) => { if (open) used.brief = true }, { immediate: true })
+watch(paletteOpen, (open) => { if (open) used.palette = true }, { immediate: true })
+watch(menuOpen, (open) => { if (open) used.menu = true }, { immediate: true })
+
+function onKeydown(event: KeyboardEvent) {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    togglePalette()
+  }
+}
+
+onMounted(() => {
+  rememberSource()
+  document.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
@@ -64,11 +87,11 @@ onMounted(rememberSource)
       <SpineLine />
     </div>
     <SiteFooter />
-    <MobileNav />
-    <MobileActionBar />
-    <BriefModal />
-    <CommandPalette />
-    <ExitPrompt />
+    <LazyMobileNav v-if="used.menu" />
+    <LazyBriefModal v-if="used.brief" />
+    <LazyCommandPalette v-if="used.palette" />
+    <LazyMobileActionBar hydrate-on-idle />
+    <LazyExitPrompt hydrate-on-idle />
   </div>
 </template>
 

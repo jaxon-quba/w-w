@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { listServices, pages } from '#content'
+import { homePage, listServices } from '#content'
 
 const services = listServices()
-const process = pages.home.process
+const process = homePage.process
 
 usePageSeo({
   title: 'Services: AI, Web3, architecture, open source, development and consulting',

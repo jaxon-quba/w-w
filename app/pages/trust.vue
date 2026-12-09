@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { formatAddress, legalLinks, pages, site } from '#content'
+import { formatAddress, legalLinks, site, trustPage } from '#content'
 
-const trust = pages.trust
+const trust = trustPage
 const address = formatAddress()
 
 usePageSeo(trust.seo)

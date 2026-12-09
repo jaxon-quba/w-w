@@ -151,7 +151,6 @@ export interface Role {
   employmentType: string
   experience: string
   summary: string
-  body: Block[]
 }
 
 export interface LegalDocument {
@@ -162,7 +161,6 @@ export interface LegalDocument {
   /** ISO date of the last change, for the sitemap. */
   updatedAt: string
   contactEmail: string
-  body: Block[]
   seo: Seo
 }
 

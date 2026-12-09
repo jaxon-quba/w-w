@@ -75,7 +75,7 @@ useStructuredData([
       <div class="wrap">
         <SpineLabel index="01" :label="product.scene === 'workspace' ? 'See it' : 'Try it'" />
         <div class="mt-8" data-reveal="scale">
-          <ProductScene :name="product.scene" />
+          <LazyProductScene :name="product.scene" hydrate-on-visible />
         </div>
       </div>
     </section>

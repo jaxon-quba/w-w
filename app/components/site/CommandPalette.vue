@@ -3,9 +3,10 @@ import { listPages, site } from '#content'
 
 /**
  * The command palette: Ctrl or Cmd + K (or the search button) opens a box
- * that finds any page and offers the main actions.
+ * that finds any page and offers the main actions. The shortcut itself is
+ * registered by the layout, so this component is only loaded when first used.
  */
-const { isOpen, close, toggle } = usePalette()
+const { isOpen, close } = usePalette()
 const { open: openBrief } = useBrief()
 const router = useRouter()
 const route = useRoute()
@@ -124,15 +125,6 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-function onGlobalKeydown(event: KeyboardEvent) {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-    event.preventDefault()
-    toggle()
-  }
-}
-
-onMounted(() => document.addEventListener('keydown', onGlobalKeydown))
-onBeforeUnmount(() => document.removeEventListener('keydown', onGlobalKeydown))
 </script>
 
 <template>

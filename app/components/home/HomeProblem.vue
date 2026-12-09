@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { findService, pages } from '#content'
+import { findService, homePage } from '#content'
 import { splitWords } from '#shared/inline'
 
 /**
  * The problem, stated in one paragraph that lights up as it is read, and the
  * four disciplines that converge into the line.
  */
-const { problem, disciplines } = pages.home
+const { problem, disciplines } = homePage
 
 const words = splitWords(problem.text)
 

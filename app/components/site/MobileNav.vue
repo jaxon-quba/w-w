@@ -18,7 +18,7 @@ watch(isOpen, (open) => {
   // Open the group the visitor is currently in.
   const current = groups.find(group => group.links.some(link => route.path === link.href || route.path.startsWith(`${link.href}/`)))
   expanded.value = current?.label ?? 'Products'
-})
+}, { immediate: true })
 
 function toggle(label: string) {
   expanded.value = expanded.value === label ? '' : label

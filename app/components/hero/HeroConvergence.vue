@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { pages } from '#content'
+import { homePage } from '#content'
 import { createThreadScene, type ThreadScene } from '~/utils/thread-scene'
 import { createThreads, LINE_HEX, threadPath } from '~/utils/threads'
 
@@ -11,7 +11,7 @@ import { createThreads, LINE_HEX, threadPath } from '~/utils/threads'
  * server. When WebGL2 is available, motion is welcome and the device keeps
  * up, the live scene fades in over it. Otherwise the poster stays.
  */
-const hero = pages.home.hero
+const hero = homePage.hero
 
 const layouts = { wide: createThreads('wide'), tall: createThreads('tall') }
 
