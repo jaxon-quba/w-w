@@ -94,7 +94,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <ScenesSceneFrame
+  <SceneFrame
     title="flavorai-api · one endpoint"
     note="Simulation"
     label="Simulation of FlavorAI API routing one request to one of eight AI models."
@@ -127,7 +127,7 @@ onBeforeUnmount(() => {
 
         <div class="router-endpoint">
           <span class="router-endpoint-ring" aria-hidden="true" />
-          <BrandLogoMark class="w-7 text-line-300" />
+          <LogoMark class="w-7 text-line-300" />
           <code>POST /v1/chat/completions</code>
         </div>
 
@@ -180,7 +180,7 @@ onBeforeUnmount(() => {
         <pre tabindex="0" aria-label="Example request in the OpenAI API format"><code>{{ snippet }}</code></pre>
       </div>
     </div>
-  </ScenesSceneFrame>
+  </SceneFrame>
 </template>
 
 <style>

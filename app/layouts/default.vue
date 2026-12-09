@@ -1,10 +1,56 @@
 <script setup lang="ts">
+import { site } from '#content'
+
 /**
  * The layout of every page except the payment pages.
  *
  * `SpineLine` draws the line over `<main>`; pages only place its markers
  * (see components/spine/SpineLine.vue).
  */
+const config = useRuntimeConfig().public
+
+// Who the site belongs to, for search engines. Pages refer to these by @id.
+useStructuredData([
+  {
+    '@type': 'Organization',
+    '@id': `${config.siteUrl}/#organization`,
+    'name': site.name,
+    'alternateName': site.formerName,
+    'url': `${config.siteUrl}/`,
+    'logo': `${config.siteUrl}/apple-touch-icon.png`,
+    'slogan': site.tagline,
+    'description': site.description,
+    'email': site.contact.email,
+    'telephone': site.contact.phone,
+    'identifier': site.registration.number,
+    'address': {
+      '@type': 'PostalAddress',
+      'streetAddress': `C/O ${site.address.careOf}, ${site.address.street}, ${site.address.locality}`,
+      'addressLocality': site.address.district,
+      'addressRegion': site.address.region,
+      'postalCode': site.address.postalCode,
+      'addressCountry': site.address.countryCode,
+    },
+    'contactPoint': {
+      '@type': 'ContactPoint',
+      'contactType': 'sales',
+      'email': site.contact.email,
+      'telephone': site.contact.phone,
+      'availableLanguage': ['English'],
+    },
+    'sameAs': site.social.map(social => social.url),
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${config.siteUrl}/#website`,
+    'url': `${config.siteUrl}/`,
+    'name': site.name,
+    'publisher': { '@id': `${config.siteUrl}/#organization` },
+    'inLanguage': 'en',
+  },
+])
+
+onMounted(rememberSource)
 </script>
 
 <template>
@@ -18,7 +64,11 @@
       <SpineLine />
     </div>
     <SiteFooter />
-    <SiteMobileNav />
+    <MobileNav />
+    <MobileActionBar />
+    <BriefModal />
+    <CommandPalette />
+    <ExitPrompt />
   </div>
 </template>
 

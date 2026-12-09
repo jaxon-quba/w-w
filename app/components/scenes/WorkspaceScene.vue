@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <ScenesSceneFrame
+  <SceneFrame
     title="flavor-ai.tech"
     note="Real screenshots"
     label="Screenshots of the FlavorGPT workspace, switched with the tabs below."
@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
         <span>{{ active.caption }}</span>
       </p>
     </div>
-  </ScenesSceneFrame>
+  </SceneFrame>
 </template>
 
 <style>

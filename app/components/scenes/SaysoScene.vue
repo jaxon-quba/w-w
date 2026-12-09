@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <ScenesSceneFrame
+  <SceneFrame
     title="sayso · one agreement, acted out"
     note="Demo"
     label="Demonstration of Sayso: a rental agreement is sent, the passport scanned, consent spoken, the agreement signed and sealed."
@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
-  </ScenesSceneFrame>
+  </SceneFrame>
 </template>
 
 <style>

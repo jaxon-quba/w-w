@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
       <div class="hero-focus" data-spine-start aria-hidden="true">
         <span class="hero-focus-ring" />
         <span class="hero-focus-pulse" />
-        <BrandLogoMark class="hero-focus-mark" />
+        <LogoMark class="hero-focus-mark" />
       </div>
     </div>
 

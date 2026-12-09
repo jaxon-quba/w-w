@@ -435,6 +435,80 @@
     border-color: var(--color-signal-bad);
   }
 
+  /* A grid whose cells are separated by hairlines, inside one rounded frame.
+     Cells left empty at the end of the last row stay empty, not grey. */
+  .ruled {
+    display: grid;
+    border: 1px solid var(--rule);
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+
+  .ruled > * {
+    margin: 0 -1px -1px 0;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* A small rounded tile that holds an icon. */
+  .icon-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.8rem;
+    border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
+    background: color-mix(in oklab, var(--accent) 9%, transparent);
+    color: var(--accent);
+    font-size: 1.3rem;
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .form-error {
+    margin-top: 0.45rem;
+    font-size: 0.875rem;
+    color: var(--color-signal-bad);
+  }
+
+  [data-theme="paper"] .form-error {
+    color: #b42318;
+  }
+
+  /* A field people never see. Bots fill it in; then the form is dropped. */
+  .form-trap {
+    position: absolute;
+    left: -200vw;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-failed {
+    padding: 1rem 1.1rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in oklab, var(--color-signal-bad) 55%, transparent);
+    background: color-mix(in oklab, var(--color-signal-bad) 10%, transparent);
+  }
+
+  .sent-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1.6rem;
+    animation: rise 0.7s var(--ease-out-expo) both;
+  }
+
   /* Long-form text: legal pages, job descriptions. */
   .prose-ybx {
     font-size: 1.0625rem;

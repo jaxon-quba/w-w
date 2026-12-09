@@ -120,7 +120,7 @@ nuxtApp.hook('page:finish', () => {
     <div class="wrap-flush">
       <div class="header-bar">
         <NuxtLink to="/" class="header-logo" aria-label="YBX Labs home">
-          <BrandLogoFull class="h-[1.55rem] w-auto" />
+          <LogoFull class="h-[1.55rem] w-auto" />
         </NuxtLink>
 
         <nav class="header-nav" aria-label="Main">

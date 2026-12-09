@@ -61,20 +61,7 @@ const activeIndex = computed(() => services.indexOf(active.value))
 
       <div class="mt-[clamp(5rem,3rem+7vw,9rem)]">
         <SectionHead index="05" :label="process.label" :title="process.title" :intro="process.intro" />
-        <ol class="process">
-          <li v-for="(step, index) in process.steps" :key="step.title" data-reveal :style="{ '--reveal-i': index }">
-            <span class="process-node" aria-hidden="true" />
-            <p class="t-label text-accent">
-              Step 0{{ index + 1 }}
-            </p>
-            <h3 class="t-h4 mt-3">
-              {{ step.title }}
-            </h3>
-            <p class="mt-2 text-muted">
-              {{ step.body }}
-            </p>
-          </li>
-        </ol>
+        <StepLine :items="process.steps" class="mt-[clamp(2.5rem,2rem+3vw,4rem)]" />
       </div>
     </div>
   </section>
@@ -240,62 +227,5 @@ const activeIndex = computed(() => services.indexOf(active.value))
   gap: 1rem;
   margin-top: 1rem;
   color: var(--muted);
-}
-
-/* How we work: four stations on one line. */
-.process {
-  position: relative;
-  display: grid;
-  gap: 2.25rem;
-  margin-top: clamp(2.5rem, 2rem + 3vw, 4rem);
-  padding-left: 1.75rem;
-}
-
-.process::before {
-  content: "";
-  position: absolute;
-  left: 4px;
-  top: 0.4rem;
-  bottom: 0.4rem;
-  width: 1px;
-  background: var(--rule-strong);
-}
-
-.process > li {
-  position: relative;
-}
-
-.process-node {
-  position: absolute;
-  left: -1.75rem;
-  top: 0.15rem;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 16%, transparent);
-}
-
-@media (min-width: 64rem) {
-  .process {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2.5rem;
-    padding-left: 0;
-    padding-top: 2.25rem;
-  }
-
-  .process::before {
-    left: 0;
-    right: 0;
-    top: 4px;
-    bottom: auto;
-    width: auto;
-    height: 1px;
-  }
-
-  .process-node {
-    left: 0;
-    top: -2.25rem;
-  }
 }
 </style>

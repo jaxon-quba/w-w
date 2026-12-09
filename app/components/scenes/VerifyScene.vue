@@ -50,7 +50,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <ScenesSceneFrame
+  <SceneFrame
     title="flavorai · cross-verification"
     note="Simulation"
     label="Simulation of FlavorAI checking three model answers against each other and passing on the one they agree on."
@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </div>
-  </ScenesSceneFrame>
+  </SceneFrame>
 </template>
 
 <style>

@@ -51,17 +51,18 @@ function onBriefClick(event: MouseEvent) {
 </script>
 
 <template>
-  <NuxtLink
+  <!-- A plain link on purpose: the click is ours to handle, and /start is where it goes without scripts. -->
+  <a
     v-if="brief"
     v-magnetic="variant === 'primary' ? 0.22 : 0"
-    :to="briefHref(preset)"
+    :href="briefHref(preset)"
     :class="classes"
     data-brief-open
     @click="onBriefClick"
   >
     <slot />
     <Icon v-if="arrow" name="ph:arrow-right" class="btn-arrow" />
-  </NuxtLink>
+  </a>
 
   <a
     v-else-if="to && isExternal"

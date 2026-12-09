@@ -18,7 +18,7 @@ const copy = pages.home.trust
 
       <ul class="trust-grid">
         <li v-for="(item, index) in copy.items" :key="item.title" class="trust-card" data-reveal :style="{ '--reveal-i': index }">
-          <span class="trust-icon" aria-hidden="true"><Icon :name="item.icon" /></span>
+          <span class="icon-tile" aria-hidden="true"><Icon :name="item.icon" /></span>
           <h3 class="t-h4 mt-6">
             {{ item.title }}
           </h3>
@@ -84,18 +84,6 @@ const copy = pages.home.trust
 .trust-card:hover {
   border-color: rgb(45 212 191 / 0.4);
   background: rgb(45 212 191 / 0.05);
-}
-
-.trust-icon {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.9rem;
-  border: 1px solid rgb(45 212 191 / 0.35);
-  background: rgb(45 212 191 / 0.08);
-  color: var(--accent);
-  font-size: 1.4rem;
 }
 
 .trust-facts {

@@ -12,7 +12,7 @@ const address = formatAddress()
       <div class="footer-top">
         <div class="footer-brand">
           <NuxtLink to="/" aria-label="YBX Labs home" class="inline-flex min-h-11 items-center">
-            <BrandLogoFull class="h-8 w-auto" />
+            <LogoFull class="h-8 w-auto" />
           </NuxtLink>
           <p class="mt-5 max-w-xs text-[0.95rem] leading-relaxed text-muted">
             {{ site.tagline }}
@@ -56,7 +56,7 @@ const address = formatAddress()
       </div>
 
       <div class="footer-word" aria-hidden="true">
-        <BrandLogoMark class="footer-word-mark" />
+        <LogoMark class="footer-word-mark" />
         <span>YBX Labs</span>
       </div>
 

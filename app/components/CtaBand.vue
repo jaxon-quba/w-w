@@ -15,12 +15,18 @@ withDefaults(defineProps<{
   action?: string
   /** What the brief opens with. */
   preset?: BriefPreset | null
+  /** Make the main button a link to this page instead of opening the brief. */
+  to?: string
+  /** Show the second button, "Talk to a person". */
+  talk?: boolean
 }>(), {
   label: 'Start',
   title: 'Always at _your side_.',
   body: 'Tell us what you are building. A person reads it and replies within 24 hours on business days.',
   action: 'Start a project',
   preset: null,
+  to: undefined,
+  talk: true,
 })
 </script>
 
@@ -37,11 +43,14 @@ withDefaults(defineProps<{
       <div class="mt-10 flex flex-wrap items-center gap-x-4 gap-y-4" data-reveal style="--reveal-i: 1">
         <span class="relative inline-flex">
           <span class="cta-end" data-spine-end aria-hidden="true" />
-          <Btn :brief="preset ?? true" size="lg">
+          <Btn v-if="to" :to="to" size="lg">
+            {{ action }}
+          </Btn>
+          <Btn v-else :brief="preset ?? true" size="lg">
             {{ action }}
           </Btn>
         </span>
-        <Btn to="/contact-us" variant="secondary" size="lg" :arrow="false">
+        <Btn v-if="talk && to !== '/contact-us'" to="/contact-us" variant="secondary" size="lg" :arrow="false">
           Talk to a person
         </Btn>
       </div>

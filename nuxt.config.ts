@@ -70,6 +70,9 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // A component's name is its file name, whatever folder it is in.
+  components: [{ path: '~/components', pathPrefix: false }],
+
   alias: {
     '#content': fileURLToPath(new URL('./content', import.meta.url)),
   },

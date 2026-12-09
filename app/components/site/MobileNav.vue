@@ -41,7 +41,7 @@ function toggle(label: string) {
       >
         <div class="mobile-nav-top">
           <NuxtLink to="/" aria-label="YBX Labs home" class="inline-flex min-h-11 items-center" @click="close()">
-            <BrandLogoFull class="h-[1.55rem] w-auto" />
+            <LogoFull class="h-[1.55rem] w-auto" />
           </NuxtLink>
           <button type="button" class="mobile-nav-close" aria-label="Close menu" @click="close()">
             <Icon name="ph:x" class="text-[1.35rem]" />
