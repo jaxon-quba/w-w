@@ -11,7 +11,7 @@ if (!role) {
 
 const { canonical } = usePageSeo({
   title: `${role.title}: careers at YBX Labs`,
-  description: `${role.summary} ${role.location}, ${role.employmentType.toLowerCase()}, ${role.experience} of experience.`.slice(0, 300),
+  description: `${role.location}, ${role.employmentType.toLowerCase()}, ${role.experience} of experience. ${role.summary}`,
 })
 
 const config = useRuntimeConfig().public

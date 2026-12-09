@@ -17,7 +17,7 @@ export const home = {
   seo: {
     title: 'YBX Labs: scattered technology, unified',
     description:
-      'YBX Labs builds AI platforms, Web3 systems and high-concurrency backends, and unifies them behind products and one accountable team. Makers of FlavorAI, FlavorGPT and Sayso.',
+      'YBX Labs builds AI platforms, Web3 systems and high-concurrency backends, and unifies them behind one accountable team. Makers of FlavorAI, FlavorGPT and Sayso.',
   } satisfies Seo,
 
   hero: {

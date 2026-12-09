@@ -160,7 +160,7 @@ export const products: Product[] = [
     ],
     related: ['ai-ml', 'architectural-planning', 'development'],
     seo: {
-      title: 'FlavorAI API: 200+ AI models behind one OpenAI-compatible endpoint',
+      title: 'FlavorAI API: 200+ AI models behind one endpoint',
       description:
         'FlavorAI API puts your AI providers behind a single OpenAI-compatible endpoint that you host yourself. Connect OpenAI, AWS Bedrock, Claude, OpenRouter and more.',
     },
@@ -267,7 +267,7 @@ export const products: Product[] = [
     ],
     related: ['ai-ml', 'development', 'open-source'],
     seo: {
-      title: 'FlavorGPT: AI that works with your tools, not just your prompts',
+      title: 'FlavorGPT: AI that works with your tools',
       description:
         'FlavorGPT is an AI workspace with 100+ LLMs, autonomous agents, MCP tools, a private knowledge base and one-click code deployment. Also available white-label.',
     },
@@ -391,9 +391,9 @@ export const products: Product[] = [
     ],
     related: ['development', 'ai-ml', 'architectural-planning'],
     seo: {
-      title: 'Sayso: rental agreements signed on the customer\'s own phone',
+      title: 'Sayso: rental agreements signed on a phone',
       description:
-        'Sayso replaces the paper rental agreement. Customers photograph their passport, say "I agree" on video and sign with a finger in about three minutes. By YBX Labs.',
+        'Sayso replaces the paper rental agreement. Customers photograph their passport, say "I agree" on video and sign with a finger, in about three minutes.',
     },
     provenance,
   },

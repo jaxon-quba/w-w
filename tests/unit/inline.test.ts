@@ -37,3 +37,26 @@ describe('inline markup', () => {
     expect(isSafeHref('data:text/html,hi')).toBe(false)
   })
 })
+
+describe('shortening text for search results', () => {
+  it('leaves short text alone', async () => {
+    const { clampText } = await import('#shared/text')
+    expect(clampText('  A short   description. ', 160)).toBe('A short description.')
+  })
+
+  it('keeps whole sentences while they fit', async () => {
+    const { clampText } = await import('#shared/text')
+    const text = 'Remote, contract, 4-7 years of experience. As our manager, you will serve as the critical bridge between engineering and enterprise clients. A third sentence that does not fit any more at all.'
+    const short = clampText(text, 160)
+    expect(short).toBe('Remote, contract, 4-7 years of experience. As our manager, you will serve as the critical bridge between engineering and enterprise clients.')
+    expect(short.length).toBeLessThanOrEqual(160)
+  })
+
+  it('cuts at a word, with an ellipsis, when one sentence is too long', async () => {
+    const { clampText } = await import('#shared/text')
+    const short = clampText('This single sentence goes on and on without any full stop for a very long time so it must be cut somewhere sensible', 60)
+    expect(short.length).toBeLessThanOrEqual(60)
+    expect(short.endsWith('…')).toBe(true)
+    expect(short).not.toMatch(/\s…$/)
+  })
+})

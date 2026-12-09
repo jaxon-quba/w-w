@@ -43,10 +43,12 @@ describe('content', () => {
   })
 
   it('writes titles and descriptions that fit a search result', () => {
-    for (const item of [...products, ...services, homePage, aboutPage, pricingPage, trustPage]) {
-      expect(item.seo.title.length, item.seo.title).toBeLessThanOrEqual(75)
+    for (const item of [...products, ...services, homePage, aboutPage, pricingPage, trustPage, ...listLegalDocuments()]) {
+      // The page adds " | YBX Labs" to a title that does not already name the company.
+      const shown = item.seo.title.includes(site.name) ? item.seo.title : `${item.seo.title} | ${site.name}`
+      expect(shown.length, shown).toBeLessThanOrEqual(65)
       expect(item.seo.description.length, item.seo.title).toBeGreaterThanOrEqual(50)
-      expect(item.seo.description.length, item.seo.title).toBeLessThanOrEqual(200)
+      expect(item.seo.description.length, item.seo.title).toBeLessThanOrEqual(165)
     }
   })
 

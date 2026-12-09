@@ -5,7 +5,7 @@ const services = listServices()
 const process = homePage.process
 
 usePageSeo({
-  title: 'Services: AI, Web3, architecture, open source, development and consulting',
+  title: 'Engineering services: AI, Web3 and architecture',
   description: 'Engineering services from YBX Labs: AI and machine learning, Web3 and blockchain, architecture planning, open source, development, consulting and workshops.',
 })
 
