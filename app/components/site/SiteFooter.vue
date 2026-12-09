@@ -64,7 +64,7 @@ const address = formatAddress()
         <p>
           © {{ year }} {{ site.name }}. All rights reserved.
           <span class="footer-dot" />
-          {{ site.registration.number }}
+          <span class="whitespace-nowrap">{{ site.registration.number }}</span>
         </p>
         <address class="not-italic">
           {{ address }}
@@ -160,14 +160,23 @@ const address = formatAddress()
   align-items: center;
   gap: 0.18em;
   margin: clamp(3rem, 2rem + 6vw, 7rem) 0 clamp(1.5rem, 1rem + 2vw, 3rem);
-  font-size: clamp(3.6rem, 17.5vw, 17rem);
+  font-size: clamp(3.4rem, 16.6vw, 16.5rem);
   line-height: 0.8;
-  letter-spacing: -0.06em;
+  /* Loose enough that the outlines of neighbouring letters do not cross. */
+  letter-spacing: -0.025em;
   font-weight: 600;
   white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(255 255 255 / 0.16);
   user-select: none;
+}
+
+/* Outlined, with a faint fill that fades towards the baseline. */
+.footer-word span {
+  padding-right: 0.06em;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.03) 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.2);
 }
 
 .footer-word-mark {

@@ -6,7 +6,14 @@ import { LINE_RGB, type ThreadLayout } from './threads'
  * the vertex shader bends the strip along the thread's curve, lets it drift,
  * and pushes it away from the pointer.
  *
- * Returns null when WebGL2 is not available; the caller keeps the SVG poster.
+ * Resolves to null when WebGL2 is not available; the caller keeps the SVG
+ * poster.
+ *
+ * This file touches no DOM, so it runs in a worker: the page hands its canvas
+ * over (see `thread-scene-client.ts` and `workers/thread-scene.worker.ts`) and
+ * creating the WebGL context, compiling the shaders and drawing every frame
+ * all happen off the main thread. Creating a context alone can take hundreds
+ * of milliseconds on a machine without a graphics chip.
  */
 
 const SEGMENTS = 110
@@ -118,24 +125,51 @@ export interface ThreadScene {
   destroy: () => void
 }
 
-function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
-  const shader = gl.createShader(type)!
-  gl.shaderSource(shader, source)
-  gl.compileShader(shader)
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    const message = gl.getShaderInfoLog(shader) ?? 'unknown error'
-    gl.deleteShader(shader)
-    throw new Error(`Shader failed to compile: ${message}`)
-  }
-  return shader
+function shader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
+  const created = gl.createShader(type)!
+  gl.shaderSource(created, source)
+  gl.compileShader(created)
+  return created
 }
 
-export function createThreadScene(
-  canvas: HTMLCanvasElement,
+const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+
+/**
+ * Compiles and links the program without holding up the page. Where the
+ * browser can compile in the background (KHR_parallel_shader_compile, which
+ * nearly all do), this waits for it a frame at a time; asking for the result
+ * any earlier would block until the compiler is done.
+ */
+async function buildProgram(gl: WebGL2RenderingContext): Promise<WebGLProgram> {
+  const vertex = shader(gl, gl.VERTEX_SHADER, VERTEX)
+  const fragment = shader(gl, gl.FRAGMENT_SHADER, FRAGMENT)
+  const program = gl.createProgram()!
+  gl.attachShader(program, vertex)
+  gl.attachShader(program, fragment)
+  gl.linkProgram(program)
+
+  const parallel = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null
+  if (parallel) {
+    // Give up waiting after about ten seconds; the check below then reports what happened.
+    for (let frames = 0; frames < 600 && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR); frames++) {
+      await nextFrame()
+      if (gl.isContextLost()) throw new Error('context lost')
+    }
+  }
+
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const message = gl.getProgramInfoLog(program) || gl.getShaderInfoLog(vertex) || gl.getShaderInfoLog(fragment) || 'link failed'
+    throw new Error(`Shaders failed to build: ${message}`)
+  }
+  return program
+}
+
+export async function createThreadScene(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
   layout: ThreadLayout,
   options: { onSlow?: () => void } = {},
-): ThreadScene | null {
-  const gl = canvas.getContext('webgl2', {
+): Promise<ThreadScene | null> {
+  const gl = (canvas as HTMLCanvasElement).getContext('webgl2', {
     alpha: false,
     // The ribbons fade out softly at their edges, so multisampling would only cost time.
     antialias: false,
@@ -148,11 +182,7 @@ export function createThreadScene(
 
   let program: WebGLProgram
   try {
-    program = gl.createProgram()!
-    gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX))
-    gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT))
-    gl.linkProgram(program)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? 'link failed')
+    program = await buildProgram(gl)
   }
   catch (error) {
     console.warn('[hero] WebGL scene unavailable, keeping the poster.', error)
@@ -315,6 +345,8 @@ export function createThreadScene(
       gl.deleteBuffer(instanceBuffer)
       gl.deleteVertexArray(vao)
       gl.deleteProgram(program)
+      // Hand the context back now, rather than whenever the canvas is collected.
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
   }
 }

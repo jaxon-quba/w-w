@@ -200,3 +200,21 @@ test.describe('starting a project', () => {
     expect(html).toMatch(/<a[^>]+href="\/start\?type=project&amp;interest=ai-ml"[^>]+data-brief-open/)
   })
 })
+
+test('on a phone, the action bar stays out of the way of a form', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only')
+  await visit(page, '/contact-us')
+  const bar = page.locator('.action-bar')
+
+  await page.getByRole('textbox', { name: 'Message' }).scrollIntoViewIfNeeded()
+  await page.getByRole('button', { name: 'Send message' }).scrollIntoViewIfNeeded()
+  await expect(bar).not.toHaveClass(/is-visible/)
+
+  // Nothing covers the button that sends the form.
+  const covered = await page.getByRole('button', { name: 'Send message' }).evaluate((button) => {
+    const box = button.getBoundingClientRect()
+    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    return !(top === button || button.contains(top))
+  })
+  expect(covered).toBe(false)
+})

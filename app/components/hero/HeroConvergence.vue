@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { homePage } from '#content'
-import { createThreadScene, type ThreadScene } from '~/utils/thread-scene'
+import type { ThreadScene } from '~/utils/thread-scene'
+import { createWorkerThreadScene } from '~/utils/thread-scene-client'
 import { createThreads, LINE_HEX, threadPath } from '~/utils/threads'
 
 /**
@@ -9,7 +10,8 @@ import { createThreads, LINE_HEX, threadPath } from '~/utils/threads'
  *
  * What is painted first is an SVG poster of the threads, rendered on the
  * server. When WebGL2 is available, motion is welcome and the device keeps
- * up, the live scene fades in over it. Otherwise the poster stays.
+ * up, the live scene fades in over it. Otherwise the poster stays. The live
+ * scene is drawn by a worker, so it costs the page itself nothing.
  */
 const hero = homePage.hero
 
@@ -48,21 +50,38 @@ function onLayoutChange() {
   threadScene?.setLayout(layouts[variant()])
 }
 
-onMounted(() => {
+let disposed = false
+let sceneReady = false
+let posterDone = false
+
+/** The live scene replaces the poster once it is ready and the poster has finished drawing itself. */
+function revealWhenReady() {
+  if (disposed || !threadScene || !sceneReady || !posterDone) return
+  live.value = true
+  sync()
+}
+
+/** Goes back to the poster for good: the scene failed, or the device cannot keep up. */
+function dropLiveScene() {
+  live.value = false
+  threadScene?.destroy()
+  threadScene = null
+}
+
+/** Sets up the live scene. Runs once the page is idle, so it never competes with the page starting up. */
+function startLiveScene() {
   const element = scene.value
   const target = canvas.value
-  if (!element || !target) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
+  if (disposed || !element || !target) return
 
   wideQuery = window.matchMedia('(min-width: 64rem)')
-  threadScene = createThreadScene(target, layouts[variant()], {
-    onSlow: () => {
-      // The device cannot keep up: go back to the poster for good.
-      live.value = false
-      threadScene?.destroy()
-      threadScene = null
+  threadScene = createWorkerThreadScene(target, layouts[variant()], {
+    ready: () => {
+      sceneReady = true
+      revealWhenReady()
     },
+    failed: dropLiveScene,
+    slow: dropLiveScene,
   })
   if (!threadScene) return
 
@@ -82,14 +101,28 @@ onMounted(() => {
   wideQuery.addEventListener('change', onLayoutChange)
   document.addEventListener('visibilitychange', sync)
 
-  // Let the poster finish drawing itself, then bring the live scene in over it.
+  // Let the poster finish drawing itself before the live scene comes in over it.
   revealTimer = setTimeout(() => {
-    live.value = true
-    sync()
-  }, 1700)
+    posterDone = true
+    revealWhenReady()
+  }, Math.max(0, 1700 - (performance.now() - mountedAt)))
+}
+
+let mountedAt = 0
+let idleHandle: number | undefined
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
+
+  mountedAt = performance.now()
+  if ('requestIdleCallback' in window) idleHandle = window.requestIdleCallback(() => { startLiveScene() }, { timeout: 1200 })
+  else revealTimer = setTimeout(startLiveScene, 300)
 })
 
 onBeforeUnmount(() => {
+  disposed = true
+  if (idleHandle !== undefined) window.cancelIdleCallback(idleHandle)
   clearTimeout(revealTimer)
   resizeObserver?.disconnect()
   visibility?.disconnect()

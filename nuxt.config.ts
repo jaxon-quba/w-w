@@ -124,6 +124,9 @@ export default defineNuxtConfig({
     ...(nitroPreset ? { preset: nitroPreset } : {}),
     // `server/boot/env-names.ts` only has side effects, so the bundler must be told to keep it.
     moduleSideEffects: [envNamesFile],
+    // Cloudflare and Vercel compress responses themselves. A plain Node server
+    // does not, so for that build the files are compressed ahead of time.
+    compressPublicAssets: nitroPreset === 'node-server' ? { gzip: true, brotli: true } : false,
     cloudflare: {
       deployConfig: true,
       nodeCompat: true,

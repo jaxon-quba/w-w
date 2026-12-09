@@ -4,7 +4,8 @@ import { site } from '#content'
 /**
  * On phones, the main action stays within reach of the thumb: a bar at the
  * bottom of the screen that appears once the visitor has scrolled past the
- * first screen, and steps aside wherever the page shows the same button itself.
+ * first screen, and steps aside wherever the page shows the same button
+ * itself or a form is on screen.
  */
 const route = useRoute()
 const { isOpen: briefOpen } = useBrief()
@@ -45,8 +46,9 @@ function watchPageButtons() {
     }
     pageButtonVisible.value = inView.size > 0
   }, { threshold: [0, 0.2, 0.6, 1] })
-  // The page's own brief buttons, and the footer, make the bar redundant.
-  for (const element of document.querySelectorAll('main [data-brief-open], .site-footer')) observer.observe(element)
+  // The page's own brief buttons and the footer make the bar redundant, and
+  // it must never sit on top of a form someone is filling in.
+  for (const element of document.querySelectorAll('main [data-brief-open], main form, .site-footer')) observer.observe(element)
 }
 
 onMounted(() => {
