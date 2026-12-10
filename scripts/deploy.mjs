@@ -258,6 +258,10 @@ applySchema()
  * Applies migrations/0001_inquiries.sql to the Worker's D1 database. Every
  * statement in it is "IF NOT EXISTS", so repeating it changes nothing. The
  * database is looked up by the name Wrangler gives it when it creates it.
+ *
+ * The statements are sent as ordinary queries, not as a file import: an
+ * import takes the database offline for a moment, and on production the site
+ * may be storing an inquiry at that moment.
  */
 function applySchema() {
   const expectedName = `${workerName}-db`
@@ -268,8 +272,16 @@ function applySchema() {
     console.log('To apply the schema by hand: npx wrangler d1 execute <database-name> --remote --file migrations/0001_inquiries.sql')
     return
   }
-  const applied = run('npx', ['wrangler', 'd1', 'execute', database.name, '--remote', '--yes', '--file', 'migrations/0001_inquiries.sql'])
-  if (!applied) console.log('The schema could not be applied from here. That is fine: the Worker creates its table the first time an inquiry arrives.')
+  const statements = readFileSync(resolve(root, 'migrations/0001_inquiries.sql'), 'utf8')
+    .split('\n')
+    .filter(line => !line.trim().startsWith('--'))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const applied = read('npx', ['wrangler', 'd1', 'execute', database.name, '--remote', '--yes', '--json', '--command', statements])
+  console.log(applied === null
+    ? 'The schema could not be applied from here. That is fine: the Worker creates its table the first time an inquiry arrives.'
+    : `The schema is in place in "${database.name}".`)
 }
 
 /* 6. Smoke test --------------------------------------------------------------- */
