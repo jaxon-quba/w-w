@@ -13,7 +13,7 @@ export const careersPage = {
   } satisfies Seo,
   label: 'Careers',
   title: 'Work with us at YBX Labs.',
-  lead: 'Some of us build the models behind FlavorGPT. Others design the screens people use or help clients decide what to build. We’re a remote-first team, and open-source work is part of the job.',
+  lead: 'Some of us evaluate the models FlavorGPT uses. Others design the screens people work with or help clients decide what to build. We’re a remote-first team, and open-source work is part of the job.',
   applyTitle: 'What to send',
   applyGuide: 'Apply on the page for the role you want. Include your LinkedIn and X profiles. If there’s a piece of work that shows how you think, a link to it is more useful than a long introduction.',
   optionalGuide: 'You can also share a resume, GitHub profile or a video under three minutes. Make sure the reviewer can open the links without requesting access.',

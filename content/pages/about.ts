@@ -25,7 +25,7 @@ export const aboutPage = {
     },
     {
       name: 'Sayso',
-      description: 'At a rental counter, the hard part is getting an agreement signed while the customer is standing there. Sayso lets them verify their identity and sign from their phone.',
+      description: 'At a rental counter, a signature alone doesn’t identify the customer. Sayso collects a passport photo, a short video and a signature on the customer’s phone and keeps them with the agreement.',
       href: '/products/sayso',
     },
   ],
@@ -41,13 +41,13 @@ export const aboutPage = {
     },
     {
       title: 'Know what you own',
-      description: 'On full payment, you own the custom deliverables named in your agreement. Our existing products and frameworks are licensed separately.',
+      description: 'On full payment, you own the custom deliverables named in your agreement. We retain our existing products and frameworks; your license describes how you can use them.',
       link: 'Intellectual property terms',
       href: '/terms-conditions#3-intellectual-property-rights',
     },
     {
       title: 'Keep control of your data',
-      description: 'You keep ownership of the data you bring to a project. We don’t sell personal or enterprise data, or use private client data to train public models.',
+      description: 'You own the data you bring to a project. We don’t sell personal or enterprise data, and we don’t use private enterprise data to train public models.',
       link: 'How we use your information',
       href: '/privacy-policy#3-how-we-use-your-information',
     },
