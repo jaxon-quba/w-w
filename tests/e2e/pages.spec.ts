@@ -1,151 +1,121 @@
-import { listPages } from '../../content'
-import { expect, expectNoSidewaysScroll, scrollThrough, test, visit, watchForProblems } from './support/helpers'
+import { listLegalDocuments, listPages } from '../../content'
+import { expect, expectNoSidewaysScroll, test, visit, watchForProblems } from './support/helpers'
 
-/**
- * Every page of the site, on a desktop and on a phone: it loads, it is
- * described for search engines, nothing fails behind the scenes, nothing
- * overflows sideways, and everything that arrives has arrived by the time a
- * reader has scrolled past it.
- */
-for (const entry of listPages()) {
-  test(`${entry.path} loads cleanly`, async ({ page }) => {
+const policies = new Set(listLegalDocuments().map(policy => `/${policy.slug}`))
+
+for (const { path } of listPages()) {
+  test(`${path} loads cleanly and publishes its own canonical and share JPEG in the HTML`, async ({ page }) => {
     const problems = watchForProblems(page)
-    const response = await visit(page, entry.path)
+    const response = await visit(page, path)
     expect(response?.status()).toBe(200)
-
-    await expect(page.locator('h1')).toHaveCount(1)
-    await expect(page.locator('h1')).toBeVisible()
-    await expect(page.locator('main')).toHaveCount(1)
-    await expect(page.locator('header.top')).toBeVisible()
-
+    await expect(page.getByRole('main')).toHaveCount(1)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('banner')).toBeVisible()
+    await expect(page.getByRole('contentinfo')).toBeVisible()
     await expect(page).toHaveTitle(/YBX Labs/)
-    const description = await page.locator('meta[name="description"]').getAttribute('content')
-    expect(description?.length ?? 0).toBeGreaterThan(50)
-    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
-    expect(canonical).toMatch(new RegExp(`^https?://[^/]+${entry.path === '/' ? '/' : entry.path}$`))
-    // Only the production site may be indexed; this is a staging build.
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    expect(await page.locator('script[type="application/ld+json"]').count()).toBeGreaterThan(0)
-    // The share image named by the page exists.
-    const image = await page.locator('meta[property="og:image"]').getAttribute('content')
-    const shared = await page.request.get(new URL(image!).pathname)
-    expect(shared.status(), image!).toBe(200)
+
+    // Crawlers and link previews see the response, not the hydrated head or
+    // the serialized Nuxt payload. Inspect that HTML even in the JS-on tests.
+    const html = await response!.text()
+    const published = await page.evaluate(({ html, path, policy }) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const meta = (selector: string) => doc.querySelector(`meta[${selector}]`)?.getAttribute('content')
+      const head = {
+        title: doc.title,
+        canonical: Array.from(doc.querySelectorAll('link[rel="canonical"]'), link => link.getAttribute('href')),
+        description: meta('name="description"'),
+        robots: meta('name="robots"'),
+        ogUrl: meta('property="og:url"'),
+        image: meta('property="og:image"'),
+        imageType: meta('property="og:image:type"'),
+        twitterImage: meta('name="twitter:image"'),
+        structured: Array.from(doc.querySelectorAll('script[type="application/ld+json"]'), node => JSON.parse(node.textContent!)),
+      }
+      if (path === '/contact-us') doc.querySelector('#company')?.remove()
+      if (policy) doc.querySelector('.legal-body')?.remove()
+      doc.querySelectorAll('style, script:not([type="application/ld+json"])').forEach(node => node.remove())
+      const copy = [doc.documentElement.textContent]
+      for (const [selector, attribute] of [['a[href]', 'href'], ['meta[content]', 'content'], ['[aria-label]', 'aria-label'], ['img[alt]', 'alt'], ['[title]', 'title']] as const) {
+        copy.push(...Array.from(doc.querySelectorAll(selector), el => el.getAttribute(attribute) ?? ''))
+      }
+      return { head, copy: copy.join('\n') }
+    }, { html, path, policy: policies.has(path) })
+
+    const { head } = published
+    expect(head.title).toMatch(/YBX Labs/)
+    expect(head.description?.length).toBeGreaterThanOrEqual(50)
+    expect(head.description?.length).toBeLessThanOrEqual(160)
+    expect(head.canonical).toHaveLength(1)
+    const canonical = new URL(head.canonical[0]!)
+    expect(canonical.protocol).toMatch(/^https?:$/)
+    expect(canonical.href).toBe(`${canonical.origin}${path}`)
+    expect(head.ogUrl).toBe(canonical.href)
+    expect(head.robots).toMatch(/noindex/) // The browser suite uses the staging build.
+    expect(head.structured.length).toBeGreaterThan(0)
+    const imagePath = `/og/${path.slice(1).replaceAll('/', '-') || 'home'}.jpg`
+    expect(head.image).toBe(`${canonical.origin}${imagePath}`)
+    expect(head.twitterImage).toBe(head.image)
+    expect(head.imageType).toBe('image/jpeg')
+    const shared = await page.request.get(imagePath)
+    expect(shared.status(), imagePath).toBe(200)
+    expect(shared.headers()['content-type']).toMatch(/^image\/jpeg\b/)
+    expect([...(await shared.body()).subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
+
+    // Other than the policy text and Contact's registered-office block,
+    // neither the displayed copy nor its structured data publish prices or
+    // local-market details.
+    expect(published.copy).not.toMatch(/UDYAM|MSME|₹|\bINR\b|\+91|Gujarat|Ahmedabad|\.co\.in\b/i)
+    expect(published.copy).not.toMatch(/[$₹€£]\s?\d/)
 
     await expectNoSidewaysScroll(page)
-    await scrollThrough(page)
+    for (const image of await page.locator('img').all()) {
+      await expect(image).toHaveAttribute('alt', /.*/)
+      if (!await image.isVisible()) continue // The alternate workspace screen is exercised open separately.
+      await image.scrollIntoViewIfNeeded()
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+    }
+    await page.getByRole('contentinfo').scrollIntoViewIfNeeded()
     await expectNoSidewaysScroll(page)
-
-    await expect.poll(
-      () => page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('main [data-rise]')]
-          .filter(element => element.offsetParent !== null && !element.hasAttribute('data-in')).length),
-      { message: 'everything that arrives should have arrived' },
-    ).toBe(0)
-
-    await expect(page.locator('footer.foot')).toBeVisible()
-
-    // The site speaks to a global audience: no prices and no local-market
-    // details, in the text or in the data for search engines. Two places must
-    // carry them and are left out: the registered office in the small print of
-    // the contact page, and the policies, which are word for word.
-    const published = await page.evaluate(() => {
-      const copy = document.documentElement.cloneNode(true) as HTMLElement
-      copy.querySelectorAll('#company, .legal-body, style, script:not([type="application/ld+json"])').forEach(node => node.remove())
-      return copy.outerHTML
-    })
-    expect(published).not.toMatch(/UDYAM|MSME|₹|\bINR\b|\+91|Gujarat|Ahmedabad|\.co\.in\b/)
-    expect(published.replace(/<[^>]+>/g, ' ')).not.toMatch(/[$₹€£]\s?\d/)
-
     expect(problems).toEqual([])
   })
 }
 
-test('every picture loads, and says what it shows or that it is decoration', async ({ page }) => {
-  for (const path of ['/', '/products/flavorgpt', '/services/web3', '/about-us', '/start']) {
-    await visit(page, path)
-    await scrollThrough(page)
-    await page.waitForLoadState('networkidle')
-    const pictures = await page.evaluate(() => [...document.querySelectorAll('img')].map(image => ({
-      source: image.currentSrc || image.src,
-      described: image.hasAttribute('alt'),
-      loaded: image.complete && image.naturalWidth > 0,
-    })))
-    expect(pictures.length, path).toBeGreaterThan(0)
-    for (const picture of pictures) {
-      expect(picture.described, `${path}: ${picture.source}`).toBe(true)
-      expect(picture.loaded, `${path}: ${picture.source}`).toBe(true)
-    }
-  }
-})
+for (const path of ['/this-page-does-not-exist', '/products/not-a-product', '/services/not-a-service', '/careers/not-a-role']) {
+  test(`${path} is a real 404 with a usable route home`, async ({ page }) => {
+    expect((await page.goto(path))?.status()).toBe(404)
+    const main = page.getByRole('main')
+    await expect(main.getByRole('heading', { level: 1 })).toHaveAccessibleName(/not found|couldn.t find|does not exist/i)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    const home = main.locator('a[href="/"]').first()
+    await expect(home).toBeVisible()
+    await expect(home).toHaveAccessibleName(/\S/)
+    await home.click()
+    await expect(page).toHaveURL(url => url.pathname === '/' && !url.search && !url.hash)
+    await expect(page.locator('main [data-section="services"]')).toBeVisible()
+  })
+}
 
-test('a page that does not exist says "No." and offers the way back', async ({ page }) => {
-  const response = await page.goto('/this-page-does-not-exist')
-  expect(response?.status()).toBe(404)
-  await expect(page.locator('.yes')).toHaveText('No.')
-  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeAttached()
-  await page.getByRole('link', { name: 'Back to the start' }).click()
-  await expect(page).toHaveURL(/\/$/)
-  await expect(page.locator('h1')).toContainText('Can one team')
-})
-
-test('fits every width from 320 to 1920 pixels', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'the widths are set by hand here')
-  test.setTimeout(120_000)
-  for (const width of [320, 360, 414, 600, 768, 1024, 1280, 1920]) {
+for (const width of [320, 360, 414, 600, 768, 1024, 1280, 1920]) {
+  test(`reading and controls fit at ${width}px`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Explicit viewport matrix; phone emulation also runs every route above.')
     await page.setViewportSize({ width, height: width < 700 ? 640 : 800 })
-    for (const path of ['/', '/products/flavorai-api', '/services/web3', '/careers', '/start']) {
-      await visit(page, path)
-      const where = `${path} at ${width} px`
-      await expectNoSidewaysScroll(page)
-      // The header's two controls are on screen.
-      for (const control of [page.locator('header.top [data-start]'), page.getByRole('button', { name: 'Menu' })]) {
-        const box = (await control.boundingBox())!
-        expect(box.x, where).toBeGreaterThanOrEqual(0)
-        expect(box.x + box.width, where).toBeLessThanOrEqual(width)
-      }
-      // Nothing a reader needs reaches past either edge of the window.
-      const reach = await page.evaluate(() => {
-        const boxes = [...document.querySelectorAll('main h1, main h2, main p, main a, main button, main .sheet, footer a')]
-          .filter(element => (element as HTMLElement).offsetParent !== null && !element.closest('.sr-only'))
-          .map(element => element.getBoundingClientRect())
-        return { left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)) }
-      })
-      expect(reach.left, where).toBeGreaterThanOrEqual(0)
-      expect(reach.right, where).toBeLessThanOrEqual(width + 1)
-    }
-  }
-})
-
-test('a product or a service is one screen on a laptop: nothing of it is under the fold', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'a phone scrolls')
-  for (const size of [{ width: 1366, height: 643 }, { width: 1536, height: 739 }, { width: 1920, height: 955 }]) {
-    await page.setViewportSize(size)
-    for (const path of ['/products/flavorai', '/products/flavorai-api', '/products/flavorgpt', '/products/sayso', '/services/ai-ml', '/services/web3']) {
+    for (const path of ['/', '/products/flavorgpt', '/products/flavorai-api', '/services/web3', '/careers', '/start']) {
       await visit(page, path)
       await page.evaluate(() => document.fonts.ready)
-      await expect.poll(
-        () => page.locator('.one-screen').evaluate(element => Math.round(element.getBoundingClientRect().height)),
-        { message: `${path} at ${size.width} by ${size.height}` },
-      ).toBeLessThanOrEqual(size.height + 1)
-      // The buttons are on that screen, and so is the thing to touch where there is one (a product).
-      const parts = page.locator('.one-more, .one-aside')
-      expect(await parts.count(), path).toBe(path.startsWith('/products/') ? 2 : 1)
-      for (const box of await parts.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().bottom))) {
-        expect(box, `${path} at ${size.width} by ${size.height}`).toBeLessThanOrEqual(size.height)
-      }
+      await expectNoSidewaysScroll(page)
+      const clipped = await page.evaluate(() => {
+        const viewport = document.documentElement.clientWidth
+        const selector = 'header a, header summary, main :is(h1,h2,h3,p,a,button,summary,input,textarea,img), footer a'
+        return Array.from(document.querySelectorAll<HTMLElement>(selector)).flatMap((element) => {
+          if (!element.checkVisibility() || element.closest('[aria-hidden="true"], .sr-only')) return []
+          const box = element.getBoundingClientRect()
+          return box.width && (box.left < -1 || box.right > viewport + 1)
+            ? [`${element.tagName}: ${(element.innerText || element.id).slice(0, 70)} [${Math.round(box.left)}, ${Math.round(box.right)}]`]
+            : []
+        })
+      })
+      expect(clipped, `${path} at ${width}px`).toEqual([])
     }
-  }
-})
-
-test('every page keeps to one answer: "Yes." appears once per question', async ({ page }) => {
-  await visit(page, '/')
-  // Seven chapters; the last answer is the visitor's, given by sending the brief.
-  await expect(page.locator('.chapter')).toHaveCount(7)
-  await expect(page.locator('.chapter .yes')).toHaveCount(7)
-  for (const path of ['/products/sayso', '/services/open-source', '/about-us', '/careers', '/contact-us']) {
-    await visit(page, path)
-    await expect(page.locator('main .yes')).toHaveCount(1)
-    await expect(page.locator('main .yes')).toHaveText('Yes.')
-    await expect(page.locator('h1')).toContainText('?')
-  }
-})
+  })
+}

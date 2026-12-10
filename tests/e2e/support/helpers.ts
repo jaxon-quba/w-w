@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { test as base, expect } from '@playwright/test'
 
 export { expect }
@@ -7,6 +7,18 @@ export { expect }
 export const BACKEND = 'http://127.0.0.1:4010'
 export const WEBHOOK_SECRET = 'e2e-webhook-secret'
 export const REFERENCE = /^YBX-[2-9A-HJKMNP-Z]{6}$/
+
+/** Match the receipt a person sees to the reference delivered to the team. */
+export async function confirmedReference(page: Page, form: 'brief' | 'contact' | 'application') {
+  const number = page.getByTestId(`${form}-reference`)
+  await expect(number).toBeVisible()
+  await expect(number).toHaveText(REFERENCE)
+  const id = (await number.innerText()).trim()
+  const receipt = page.getByRole('status').filter({ hasText: id })
+  await expect(receipt.getByText('Your reference', { exact: true })).toBeVisible()
+  await expect(receipt).toBeFocused()
+  return id
+}
 
 const part = () => 1 + Math.floor(Math.random() * 250)
 
@@ -36,44 +48,25 @@ export function watchForProblems(page: Page): string[] {
   return problems
 }
 
-/**
- * Opens a page and waits until the app has started, so clicks are handled by it.
- *
- * `world` chooses how much of the three-dimensional world runs. Most tests
- * ask for none (0): pages then show their still frames and lay out as plain
- * sections, which is also what a visitor with reduced motion gets, and is
- * the same on every machine. Tests of the world itself ask for it (1).
- */
-export async function visit(page: Page, path: string, options: { world?: 0 | 1 } = {}) {
-  const separator = path.includes('?') ? '&' : '?'
-  const [before, hash] = path.split('#')
-  const address = `${before}${separator}world=${options.world ?? 0}${hash ? `#${hash}` : ''}`
-  const response = await page.goto(address)
-  await appStarted(page)
+/** Visit the actual address, including any query/fragment, and wait for hydration. */
+export async function visit(page: Page, path: string) {
+  const response = await page.goto(path)
+  await expect(page.locator('html[data-app-ready]')).toBeAttached()
   return response
 }
 
-/** Waits until the app has taken over the page it was sent, so clicks are handled by it. */
-export async function appStarted(page: Page) {
-  await page.waitForFunction(() => (window as Window & { __ybxStarted?: boolean }).__ybxStarted === true)
+/** Reach a control using the document's tab order, not a programmatic focus(). */
+export async function tabTo(page: Page, target: Locator) {
+  for (let stop = 0; stop < 80; stop++) {
+    if (await target.evaluate(element => element === document.activeElement)) return
+    await page.keyboard.press('Tab')
+  }
+  await expect(target, 'reachable with Tab').toBeFocused()
 }
 
 export async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow, 'the page should not scroll sideways').toBeLessThanOrEqual(1)
-}
-
-/** Scrolls from the top of the page to the bottom, one screen at a time, as a reader would. */
-export async function scrollThrough(page: Page) {
-  await page.evaluate(async () => {
-    const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
-    for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(window.innerHeight * 0.8)) {
-      window.scrollTo({ top: y, behavior: 'instant' })
-      await pause(60)
-    }
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
-    await pause(120)
-  })
 }
 
 /**

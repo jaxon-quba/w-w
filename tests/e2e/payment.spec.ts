@@ -1,4 +1,4 @@
-import { expect, test, watchForProblems } from './support/helpers'
+import { expect, expectNoSidewaysScroll, test, visit, watchForProblems } from './support/helpers'
 
 /**
  * The payment pages keep the logic they had on the previous site; only their
@@ -8,24 +8,25 @@ import { expect, test, watchForProblems } from './support/helpers'
 test.describe('the payment pages', () => {
   test('the payment page loads with the amount form, and is kept out of search', async ({ page }) => {
     const problems = watchForProblems(page)
-    const response = await page.goto('/payment')
+    const response = await visit(page, '/payment')
     expect(response?.status()).toBe(200)
     expect(response?.headers()['x-robots-tag']).toContain('noindex')
 
     await expect(page.getByRole('heading', { name: 'Create Payment' })).toBeVisible()
-    const amount = page.getByPlaceholder('0.00')
+    const amount = page.getByRole('spinbutton', { name: 'Amount' })
     await expect(amount).toBeVisible()
+    const proceed = page.getByRole('button', { name: 'Proceed to Payment' })
+    await expect(proceed).toBeDisabled()
     await amount.fill('1500')
     await expect(amount).toHaveValue('1500')
+    await expect(proceed).toBeEnabled()
 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await expect(page.getByRole('link', { name: /Refund/ }).first()).toBeVisible()
     // The form opens in US dollars, and offers no shortcut amounts.
     await expect(page.locator('.currency-symbol').first()).toHaveText('$')
     await expect(page.locator('.quick-amounts')).toBeHidden()
-    // The world is not drawn behind a payment.
-    await expect(page.locator('.world')).toHaveCount(0)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
+    await expectNoSidewaysScroll(page)
     expect(problems.filter(problem => !problem.includes('challenges.cloudflare.com'))).toEqual([])
   })
 

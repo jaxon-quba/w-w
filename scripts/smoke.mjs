@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Smoke test: asks a running copy of the site the questions that tell whether
- * a deployment worked. It reads only; the one POST it makes is an invalid
- * inquiry that the server must refuse, so nothing is stored or sent.
+ * Smoke test for a running copy of this checkout. GET requests only: it
+ * never submits a form, starts a checkout or follows links to other hosts.
  *
  *   node scripts/smoke.mjs https://ybxlabs-website-staging.example.workers.dev
  *   node scripts/smoke.mjs https://ybxlabs.com --expect=production
@@ -16,6 +15,10 @@
  *
  * Exit code 0 when every check passes, 1 otherwise.
  */
+import { createJiti } from 'jiti'
+import sharp from 'sharp'
+import { productPaths, servicePaths } from '../tests/catalog.ts'
+
 const args = process.argv.slice(2)
 const base = (args.find(arg => !arg.startsWith('--')) ?? '').replace(/\/+$/, '')
 const option = (name, fallback) => args.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback
@@ -51,7 +54,56 @@ function expect(condition, message) {
   if (!condition) throw new Error(message)
 }
 
-const get = (path, init = {}) => fetch(`${base}${path}`, { redirect: 'manual', ...init })
+const get = (path, headers) => fetch(`${base}${path}`, { headers, redirect: 'manual' })
+
+const { home, listPages } = await createJiti(import.meta.url).import('../content/index.ts')
+const titles = new Map(listPages().map(page => [page.path, page.title]))
+const editorialPaths = [...productPaths, ...servicePaths]
+// Keep the eight public offerings in the smoke test even if one is dropped
+// from the registry; pick up careers and other changing pages automatically.
+const pagePaths = new Set(['/', ...editorialPaths, '/about-us', '/careers', '/contact-us', '/start', '/privacy-policy', '/terms-conditions', '/refund-policy', ...titles.keys()])
+const redirects = [
+  ['/services/flavorai', '/products/flavorai', 301],
+  ['/services/flavorai-api', '/products/flavorai-api', 301],
+  ['/services/web3.0', '/services/web3', 301],
+  ['/pricing', '/start', 301],
+  ['/engagement-models', '/start', 301],
+  ['/trust', '/about-us', 301],
+  ['/security', '/about-us', 301],
+  ['/products', '/#flavorai', 301],
+  ['/services', '/#build', 301],
+  ['/services/development', '/#build', 301],
+  ['/services/consulting', '/#build', 301],
+  ['/services/corporate-workshops-and-trainings', '/#build', 301],
+  ['/contact', '/contact-us', 301],
+  ['/about', '/about-us', 301],
+  ['/privacy', '/privacy-policy', 301],
+  ['/terms', '/terms-conditions', 301],
+  ['/pay', '/payment', 302],
+]
+
+function attribute(tag, name) {
+  const match = tag?.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'))
+  return match?.[1] ?? match?.[2]
+}
+
+function headValue(head, tagName, key, value, attr) {
+  const tags = head.match(new RegExp(`<${tagName}\\b[^>]*>`, 'gi')) ?? []
+  return attribute(tags.find(tag => attribute(tag, key) === value), attr)
+}
+
+const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: ' ' }
+const plainText = html => html.replace(/<br\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, '')
+  .replace(/&(amp|lt|gt|quot|apos|#39|nbsp);/g, (_, name) => entities[name]).replace(/\s+/g, ' ').trim()
+
+async function servedImage(path, format, width, height) {
+  const response = await get(path)
+  expect(response.status === 200, `HTTP ${response.status} for ${path}`)
+  expect(response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() === `image/${format}`, `${path} is not served as image/${format}`)
+  const image = await sharp(Buffer.from(await response.arrayBuffer())).metadata()
+  expect(image.format === format && image.width === width && image.height === height,
+    `${path}: expected ${width} × ${height} ${format}, got ${image.width} × ${image.height} ${image.format}`)
+}
 
 /**
  * A fresh deployment can take a few seconds to answer everywhere, and for a moment the
@@ -100,7 +152,7 @@ catch (error) {
 
 let health = null
 await check('/api/health answers', async () => {
-  const response = await get('/api/health', { headers: healthToken ? { 'x-health-token': healthToken } : {} })
+  const response = await get('/api/health', healthToken ? { 'x-health-token': healthToken } : undefined)
   expect(response.status === 200, `HTTP ${response.status}`)
   health = await response.json()
   expect(health.ok === true && health.service === 'ybxlabs-website', 'unexpected answer')
@@ -108,49 +160,59 @@ await check('/api/health answers', async () => {
   return health.environment
 })
 
-await check('the inquiry API refuses an invalid message', async () => {
-  const response = await get('/api/inquiries', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'contact', contact: { email: 'not-an-address' } }),
-  })
-  expect(response.status === 400, `HTTP ${response.status}, expected 400`)
-  const body = await response.json()
-  expect(body.error === 'validation' && body.fields?.['contact.email'], 'no validation details in the answer')
+await check('the public form configuration is readable', async () => {
+  const response = await get('/api/public-config')
+  expect(response.status === 200, `HTTP ${response.status}`)
+  expect(typeof (await response.json()).turnstileSiteKey === 'string', 'no public site key setting')
 })
 
 /* Pages ---------------------------------------------------------------------- */
 
 let homeHtml = ''
-await check('the home page loads with security headers', async () => {
-  const response = await get('/')
-  expect(response.status === 200, `HTTP ${response.status}`)
-  homeHtml = await response.text()
-  expect(/<title>[^<]*YBX Labs/.test(homeHtml), 'no YBX Labs title')
-  expect(homeHtml.includes('id="main"'), 'no main content')
-  for (const header of ['strict-transport-security', 'x-content-type-options', 'x-frame-options', 'referrer-policy']) {
-    expect(response.headers.get(header), `missing header ${header}`)
-  }
-})
-
-await check('the share image the home page names is served', async () => {
-  const image = homeHtml.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
-  expect(image, 'the home page names no share image')
-  const { origin, pathname } = new URL(image, base)
-  const response = await get(pathname)
-  expect(response.status === 200, `HTTP ${response.status} for ${pathname}`)
-  expect((response.headers.get('content-type') ?? '').startsWith('image/'), `${pathname} is not an image`)
-  // Link previews fetch the address as written, so say so when it is another copy's.
-  return origin === new URL(base).origin ? 'links to this copy' : `the page links to ${origin}`
-})
-
-for (const path of ['/products/flavorai', '/products/sayso', '/services/ai-ml', '/services/open-source', '/about-us', '/careers', '/contact-us', '/start', '/privacy-policy']) {
-  await check(`${path} loads`, async () => {
+for (const path of pagePaths) {
+  await check(`${path} serves its page and share image`, async () => {
     const response = await get(path)
     expect(response.status === 200, `HTTP ${response.status}`)
     const html = await response.text()
-    expect(/<h1[\s>]/.test(html), 'no heading')
-    expect(/rel="canonical"/.test(html), 'no canonical address')
+    if (path === '/') homeHtml = html
+    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? ''
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? ''
+    expect(/<title>[^<]*YBX Labs/i.test(head), 'no YBX Labs title')
+    const headings = [...main.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)]
+    const heading = plainText(headings[0]?.[1] ?? '')
+    expect(headings.length === 1 && heading, 'expected one server-rendered main heading')
+    if (editorialPaths.includes(path)) {
+      expect(heading === titles.get(path), `unexpected article heading: ${heading}`)
+      expect(/<article\b/i.test(main) && /<h2\b/i.test(main), 'no server-rendered article sections')
+    }
+
+    const canonical = headValue(head, 'link', 'rel', 'canonical', 'href')
+    expect(canonical && /^https?:\/\//i.test(canonical), 'no absolute canonical address')
+    const { origin } = new URL(canonical)
+    expect(canonical === `${origin}${path}`, `unexpected canonical address: ${canonical}`)
+    const imagePath = `/og/${path.slice(1).replaceAll('/', '-') || 'home'}.jpg`
+    const og = property => headValue(head, 'meta', 'property', property, 'content')
+    expect(og('og:image') === `${origin}${imagePath}`, `expected share image ${origin}${imagePath}`)
+    expect(headValue(head, 'meta', 'name', 'twitter:image', 'content') === og('og:image'), 'Twitter and Open Graph images differ')
+    expect(og('og:image:width') === '1200' && og('og:image:height') === '630', 'share image size must be 1200 × 630')
+    await servedImage(imagePath, 'jpeg', 1200, 630)
+
+    if (path === '/') {
+      expect(heading === home.title, `unexpected home headline: ${heading}`)
+      for (const header of ['strict-transport-security', 'x-content-type-options', 'x-frame-options', 'referrer-policy']) {
+        expect(response.headers.get(header), `missing header ${header}`)
+      }
+      expect(/<main\b[^>]*\sid=["']main["']/i.test(html), 'missing skip-link destination #main')
+      const ids = new Set([...main.matchAll(/\sid=["']([^"']+)["']/g)].map(match => match[1]))
+      for (const id of ['arrival', ...productPaths.map(path => path.split('/').pop()), 'build', 'start']) {
+        expect(ids.has(id), `missing bookmark destination #${id}`)
+      }
+      const links = (main.match(/<a\b[^>]*>/gi) ?? []).map(tag => attribute(tag, 'href'))
+      for (const url of editorialPaths) expect(links.includes(url), `no home-page link to ${url}`)
+      // Canonicals can intentionally point at the public domain while testing
+      // a production build on its workers.dev address.
+      if (origin !== new URL(base).origin) return `canonical and share links point to ${origin}`
+    }
   })
 }
 
@@ -160,12 +222,19 @@ await check('/payment loads and is kept out of search', async () => {
   expect((response.headers.get('x-robots-tag') ?? '').includes('noindex'), 'missing X-Robots-Tag: noindex')
 })
 
-await check('the world\'s still frames and typeface are served', async () => {
-  for (const file of ['/world/arrival-wide.avif', '/world/arrival-tall.webp', '/fonts/archivo-latin.woff2']) {
-    const response = await get(file)
-    expect(response.status === 200, `HTTP ${response.status} for ${file}`)
-  }
-})
+await check('the payment backdrop is served', () => servedImage('/assets/payment-bg.png', 'png', 1200, 750))
+
+for (const tag of homeHtml.match(/<link\b[^>]*>/gi) ?? []) {
+  if (attribute(tag, 'rel') !== 'preload' || attribute(tag, 'as') !== 'font') continue
+  const href = attribute(tag, 'href')
+  await check(`preloaded font ${href} is served`, async () => {
+    expect(href, 'font preload has no href')
+    const { pathname, search } = new URL(href, base)
+    const response = await get(pathname + search)
+    expect(response.status === 200, `HTTP ${response.status}`)
+    expect(!response.headers.get('content-type')?.startsWith('text/html'), 'got HTML instead of a font')
+  })
+}
 
 await check('a script file is served with a long cache life', async () => {
   const asset = homeHtml.match(/\/_nuxt\/[\w.-]+\.js/)?.[0]
@@ -177,14 +246,7 @@ await check('a script file is served with a long cache life', async () => {
 
 /* Addresses ------------------------------------------------------------------ */
 
-for (const [from, to, status] of [
-  ['/services/flavorai', '/products/flavorai', 301],
-  ['/services/web3.0', '/services/web3', 301],
-  ['/pricing', '/start', 301],
-  ['/services/consulting', '/#build', 301],
-  ['/trust', '/about-us', 301],
-  ['/pay', '/payment', 302],
-]) {
+for (const [from, to, status] of redirects) {
   await check(`${from} moves to ${to}`, async () => {
     const response = await get(from)
     expect(response.status === status, `HTTP ${response.status}, expected ${status}`)
@@ -194,7 +256,7 @@ for (const [from, to, status] of [
 }
 
 await check('an unknown address gets the 404 page', async () => {
-  const response = await get('/this-page-does-not-exist', { headers: { Accept: 'text/html' } })
+  const response = await get('/this-page-does-not-exist', { Accept: 'text/html' })
   expect(response.status === 404, `HTTP ${response.status}`)
   expect((await response.text()).includes('Page not found'), 'not the 404 page')
 })
@@ -202,14 +264,22 @@ await check('an unknown address gets the 404 page', async () => {
 /* Discovery ------------------------------------------------------------------ */
 
 await check('/sitemap.xml lists the pages', async () => {
-  const xml = await (await get('/sitemap.xml')).text()
-  const count = xml.match(/<url>/g)?.length ?? 0
-  expect(xml.includes('<urlset') && count >= 20, `${count} pages listed`)
-  return `${count} pages`
+  const response = await get('/sitemap.xml')
+  expect(response.status === 200, `HTTP ${response.status}`)
+  const xml = await response.text()
+  expect(xml.includes('<urlset'), 'not a sitemap')
+  const paths = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1].trim()).pathname))
+  for (const path of pagePaths) expect(paths.has(path), `sitemap omits ${path}`)
+  for (const path of paths) {
+    expect(!/^\/payment(?:\/|$)/.test(path) && !redirects.some(([from]) => from === path), `sitemap lists ${path}`)
+  }
+  return `${paths.size} pages`
 })
 
 await check('/robots.txt matches the environment', async () => {
-  const text = await (await get('/robots.txt')).text()
+  const response = await get('/robots.txt')
+  expect(response.status === 200, `HTTP ${response.status}`)
+  const text = await response.text()
   const blocksAll = /^Disallow: \/\s*$/m.test(text)
   const environment = health?.environment
   if (environment === 'production') {
@@ -221,8 +291,11 @@ await check('/robots.txt matches the environment', async () => {
 })
 
 await check('/llms.txt describes the site for AI agents', async () => {
-  const text = await (await get('/llms.txt')).text()
+  const response = await get('/llms.txt')
+  expect(response.status === 200, `HTTP ${response.status}`)
+  const text = await response.text()
   expect(text.startsWith('# YBX Labs'), 'unexpected content')
+  for (const path of editorialPaths) expect(text.includes(`${path})`), `guide omits ${path}`)
 })
 
 /* What is switched on ---------------------------------------------------------- */
