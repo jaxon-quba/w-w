@@ -246,10 +246,15 @@ html.film .chapter-held {
   height: calc(var(--length) * 100svh);
 }
 
+/*
+ * The stage is as high as the window is right now (dvh): on a phone that is taller once the
+ * address bar has slid away, and the world behind fills the same height. The chapter's own
+ * length stays in svh, so the page does not change length under the visitor's thumb.
+ */
 html.film .chapter-held .chapter-stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100dvh;
   min-height: 0;
   overflow: clip;
 }
@@ -312,6 +317,11 @@ html.film .chapter-held[data-leaving]:not(:focus-within) .chapter-frame > * {
 @media (max-aspect-ratio: 4/5), (max-width: 47.99rem) {
   html.film .chapter-held {
     height: calc(var(--length) * 86svh);
+  }
+
+  /* The formation's share of the screen is a share of the same height. */
+  html.film .chapter-held .chapter-stage {
+    padding-top: max(var(--header-h) + 1.5rem, var(--reserve, 0.3) * 100dvh);
   }
 
   /* A phone's width is short enough a line already. */
