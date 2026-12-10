@@ -140,6 +140,8 @@ To remove a role that has been filled, delete it from both `careers.ts` and `rol
 
 A section is: `<section data-theme="paper" class="section-y"><div class="wrap"> ... </div></section>`. Alternate `ink` and `paper` down the page.
 
+The header takes the colours of the surface under it as the page scrolls. A page whose first section is on paper (the policies) says so with `definePageMeta({ headerSurface: 'paper' })`, so the header is right from the first paint, before any script runs.
+
 Classes from `main.css`: layout `wrap`, `wrap-flush`, `section-y`, `section-y-sm`; type `t-hero`, `t-h1` to `t-h4`, `t-lead`, `t-label`; parts `btn btn-primary|btn-secondary`, `card`, `field`, `link`, `ruled`, `prose-ybx`, `icon-tile`, `form-label`, `form-error`.
 
 ### The line
@@ -165,7 +167,7 @@ So: use `<SectionHead>` or `<SpineLabel>` at the top of each section and end the
 ## 7. Winning the enquiry
 
 - **The brief** (`BriefForm.vue`): four steps (need, scope, budget and timing, contact). The draft is kept in the visitor's browser (`localStorage`, key `ybx:brief:v1`). It opens as an overlay from any `<Btn brief>` and is a page at `/start`, which is where those buttons link when scripts are off.
-- **Always within reach:** the header button, the phone action bar (`MobileActionBar.vue`, hidden wherever the page shows its own button or a form), the band that closes every page, and the command palette (Ctrl or Cmd + K).
+- **Always within reach:** the header button, the phone action bar (`MobileActionBar.vue`, hidden wherever the page shows its own button or a form), the band that closes every page, and the command palette (Ctrl or Cmd + K). On a service or product page these site-wide buttons open the brief with that service or product already chosen (`usePageBriefPreset()`).
 - **One polite prompt** (`ExitPrompt.vue`): once per visitor, desktop only, after 20 seconds, never on payment, legal, contact or brief pages.
 - **Never lose a lead:** if the server cannot take an inquiry, the form keeps what was typed and offers email, Telegram and phone with the text filled in.
 
@@ -343,6 +345,8 @@ The browser tests run against a real build with a stand-in for the backend. They
 - **Building for Vercel after building for Cloudflare in the same folder** would serve stale pages while rendering; `nuxt.config.ts` removes `.output` first. Do not remove that hook.
 - **`node_modules/.cache/ybx-images`** holds encoded pictures. Deleting it only costs build time.
 - **The first WebGL context is slow on machines without a graphics chip** (hundreds of milliseconds). That is why the hero runs in a worker; keep WebGL off the main thread.
+- **During a page transition the old page is still in the document.** Code that measures or observes the page (the header's surface, the phone action bar) must wait until the page inside `<main>` has actually been replaced, not just for the route to change.
+- **A mouse reaches a menu button before it clicks it.** The header menu opens on hover, so a click that follows must not close it, and a pointer crossing other buttons on its way into the open menu must not switch menus (`SiteHeader.vue`).
 
 ## 14. Not verified from the development environment
 
