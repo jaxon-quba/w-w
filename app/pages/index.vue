@@ -26,8 +26,24 @@ useStructuredData({
         <template v-for="(line, i) in home.titleLines" :key="line"><span>{{ line }}</span>{{ i + 1 < home.titleLines.length ? ' ' : '' }}</template>
       </h1>
       <div class="intro-body">
-        <p class="lead">{{ home.lead }}</p>
-        <NuxtLink to="/start" class="btn">{{ home.action }} <Icon name="ph:arrow-right" /></NuxtLink>
+        <div class="intro-main">
+          <p class="lead">{{ home.lead }}</p>
+          <NuxtLink to="/start" class="btn">{{ home.action }} <Icon name="ph:arrow-right" /></NuxtLink>
+        </div>
+        <dl class="intro-facts">
+          <div>
+            <dt>Services</dt>
+            <dd>{{ services.map(service => service.short).join(' · ') }}</dd>
+          </div>
+          <div>
+            <dt>Products</dt>
+            <dd>{{ products.map(product => product.name).join(' · ') }}</dd>
+          </div>
+          <div>
+            <dt>Working model</dt>
+            <dd>{{ site.workingModel }}</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
@@ -118,10 +134,50 @@ useStructuredData({
 
 .intro-body {
   display: grid;
+  gap: 2.5rem clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(1.5rem, 2.6vw, 2.5rem);
+}
+
+.intro-main {
+  display: grid;
   justify-items: start;
   gap: clamp(1.5rem, 2.4vw, 2rem);
   max-width: 46rem;
-  margin-top: clamp(1.5rem, 2.6vw, 2.5rem);
+}
+
+/* What the firm is, at a glance. Plain text: the one action stays the button. */
+.intro-facts {
+  align-self: end;
+  margin: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.intro-facts div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.intro-facts dt {
+  color: var(--muted);
+  font: 560 0.78rem/1.4 var(--sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.intro-facts dd {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 60rem) {
+  .intro-body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
 }
 
 /* Shared by the two directories ------------------------------------------- */

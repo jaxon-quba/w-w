@@ -193,7 +193,7 @@ async function openArticle(page: Page, path: string, article: { name: string, si
   // The page leads with the situation, in the reader's terms, before any engineering.
   await expect(main.getByText(article.situation, { exact: true })).toBeVisible()
   await expect(main.getByText(article.lead, { exact: true })).toBeVisible()
-  const order = await main.evaluate((node, texts) => texts.map(text => node.innerText.indexOf(text)), [article.name, article.situation, article.lead])
+  const order = await main.evaluate((node, texts) => texts.map(text => (node as HTMLElement).innerText.indexOf(text)), [article.name, article.situation, article.lead])
   expect(order).toEqual([...order].sort((a, b) => a - b))
   return main
 }
