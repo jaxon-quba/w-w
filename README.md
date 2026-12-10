@@ -1,10 +1,10 @@
 # YBX Labs website
 
-The website of [YBX Labs](https://ybxlabs.com): four products, four services, a one-sheet project brief, careers and the payment pages.
+The website of [YBX Labs](https://ybxlabs.com): engineering services, product articles, careers, project inquiries and payments.
 
-Every page asks one question a buyer has and answers "Yes." Behind the pages is one real-time 3D scene: a white studio floor painted as an airfield, where a flock of folded-paper darts flies loose while a question is open and locks into a formation when it is answered. Where that scene cannot or should not run, pages show still frames of it.
+The homepage pairs a real FlavorGPT workspace detail with its corresponding administrator view. Service articles explain when to engage, a technical decision and what the operating team takes over; product articles separate public products from those available by inquiry.
 
-Built with Nuxt 4, Vue 3, Tailwind CSS 4, TypeScript and three.js, and hosted on Cloudflare Workers. Pages are rendered ahead of time and served as static files; a small Worker runs the API and keeps inquiries in a D1 database. Content is typed files in `content/`, with no CMS.
+Built with Nuxt 4, Vue 3, Tailwind CSS 4 and TypeScript. Pages are rendered ahead of time and served as static files; a Cloudflare Worker runs the API and keeps inquiries in D1. Content is typed files in `content/`, with no CMS.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/jaxon-quba/w-w)
 
@@ -25,7 +25,7 @@ npm run deploy               # staging, on a workers.dev address
 npm run deploy:production    # the production Worker
 ```
 
-One command checks the code, builds, deploys, prepares the database and smoke tests the result. Staging and production are separate Workers with separate databases. Neither command touches `ybxlabs.com`: going live is a third, deliberate command, described with the way back in [AGENTS.md](AGENTS.md#going-live-once-and-only-on-the-owners-word).
+One command checks the code, builds, deploys, prepares the database and smoke tests the result. [Staging](https://ybxlabs-website-staging.us-cf.workers.dev) and production are separate Workers with separate databases. Neither command attaches `ybxlabs.com`: going live is a third, deliberate command, described with the way back in [AGENTS.md](AGENTS.md#going-live-once-and-only-on-the-owners-word).
 
 It can also be run from GitHub (Actions, "Deploy to Cloudflare", Run workflow) or with the button above.
 
@@ -34,10 +34,8 @@ It can also be run from GitHub (Actions, "Deploy to Cloudflare", Run workflow) o
 ```bash
 npm run check        # lint, types, unit tests, content audit
 npm run test:e2e     # browser tests on a desktop and a phone, with accessibility checks
-npm run stills       # redraws the still frames and share images, after the look of the world changes
+npm run share-images # regenerate page share images and the payment backdrop
 ```
-
-Add `?world=0` to any address to see a page without the 3D scene.
 
 ## Where things are
 
