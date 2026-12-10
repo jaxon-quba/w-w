@@ -220,3 +220,27 @@ test('on a phone, the action bar stays out of the way of a form', async ({ page,
   })
   expect(covered).toBe(false)
 })
+
+test('on a phone, the action bar starts afresh on each page', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only')
+  await visit(page, '/')
+  const bar = page.locator('.action-bar')
+
+  // Leave the home page while one of its own brief buttons is on screen (so the bar is hidden).
+  await page.locator('main [data-brief-open]').nth(1).scrollIntoViewIfNeeded()
+  await expect(bar).not.toHaveClass(/is-visible/)
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  const menu = page.getByRole('dialog', { name: 'Menu' })
+  await menu.getByRole('button', { name: /Services/ }).click()
+  await menu.getByRole('link', { name: /^Web3/ }).click()
+  await expect(page).toHaveURL(/\/services\/web3$/)
+  // The address changes before the page does; wait for the new page itself.
+  await expect(page.locator('.service-figure')).toBeVisible()
+  await expect(menu).toBeHidden()
+
+  // On the new page, well below its own buttons, the bar is back.
+  await expect.poll(async () => {
+    await page.evaluate(() => window.scrollTo({ top: 1400, behavior: 'instant' }))
+    return bar.getAttribute('class')
+  }).toMatch(/is-visible/)
+})

@@ -21,7 +21,17 @@ const visible = computed(() =>
 )
 
 let observer: IntersectionObserver | null = null
+let pageChanges: MutationObserver | null = null
+let inView = new Set<Element>()
 let ticking = false
+
+/** An element that has left the page no longer counts, whether or not the observer said so. */
+function updatePageButtonVisible() {
+  for (const element of inView) {
+    if (!element.isConnected) inView.delete(element)
+  }
+  pageButtonVisible.value = inView.size > 0
+}
 
 function onScroll() {
   if (ticking) return
@@ -29,22 +39,25 @@ function onScroll() {
   requestAnimationFrame(() => {
     ticking = false
     scrolledPast.value = window.scrollY > window.innerHeight * 0.7
+    updatePageButtonVisible()
   })
 }
 
 function watchPageButtons() {
   observer?.disconnect()
+  inView = new Set()
   pageButtonVisible.value = false
-  const inView = new Set<Element>()
   observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       // "Visible" means mostly on screen, or filling most of the screen (the footer).
-      const shown = entry.intersectionRatio >= 0.6
+      const shown = entry.target.isConnected && (
+        entry.intersectionRatio >= 0.6
         || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.5
+      )
       if (shown) inView.add(entry.target)
       else inView.delete(entry.target)
     }
-    pageButtonVisible.value = inView.size > 0
+    updatePageButtonVisible()
   }, { threshold: [0, 0.2, 0.6, 1] })
   // The page's own brief buttons and the footer make the bar redundant, and
   // it must never sit on top of a form someone is filling in.
@@ -55,15 +68,21 @@ onMounted(() => {
   onScroll()
   watchPageButtons()
   window.addEventListener('scroll', onScroll, { passive: true })
-})
 
-const nuxtApp = useNuxtApp()
-const stop = nuxtApp.hook('page:finish', () => nextTick(watchPageButtons))
+  // Start again whenever the page inside <main> is replaced. Waiting for the
+  // element itself to change, rather than for the route, matters: during a
+  // page transition the old page is still there for a moment.
+  const main = document.getElementById('main')
+  if (main) {
+    pageChanges = new MutationObserver(() => requestAnimationFrame(watchPageButtons))
+    pageChanges.observe(main, { childList: true })
+  }
+})
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   observer?.disconnect()
-  stop()
+  pageChanges?.disconnect()
 })
 </script>
 
