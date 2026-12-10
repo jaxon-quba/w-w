@@ -44,3 +44,16 @@ export function briefPresetFromQuery(query: Record<string, unknown>): BriefPrese
     interests: interests.length ? interests : undefined,
   }
 }
+
+/**
+ * What the site-wide brief buttons (header, phone action bar, menu) open
+ * with: on a service or product page, that service or product is already
+ * chosen, so the visitor does not have to say again what they were reading.
+ */
+export function usePageBriefPreset() {
+  const route = useRoute()
+  return computed<BriefPreset | true>(() => {
+    const match = route.path.match(/^\/(?:services|products)\/([a-z0-9-]+)$/)
+    return match ? { type: 'project', interests: [match[1]!] } : true
+  })
+}

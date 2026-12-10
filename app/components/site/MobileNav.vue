@@ -5,6 +5,7 @@ import { navigation, site } from '#content'
 const groups = navigation()
 const route = useRoute()
 const { isOpen, close } = useMobileNav()
+const briefPreset = usePageBriefPreset()
 
 const panel = ref<HTMLElement | null>(null)
 const expanded = ref<string>('Products')
@@ -86,7 +87,7 @@ function toggle(label: string) {
         </nav>
 
         <div class="mobile-nav-foot">
-          <Btn brief size="lg" class="w-full" @click="close()">
+          <Btn :brief="briefPreset" size="lg" class="w-full" @click="close()">
             Start a project
           </Btn>
           <div class="mt-4 flex items-center justify-between gap-3 text-sm text-muted">

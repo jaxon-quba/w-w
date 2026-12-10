@@ -11,6 +11,7 @@ const route = useRoute()
 const { isOpen: briefOpen } = useBrief()
 const { isOpen: menuOpen } = useMobileNav()
 const { isOpen: paletteOpen } = usePalette()
+const briefPreset = usePageBriefPreset()
 
 const scrolledPast = ref(false)
 const pageButtonVisible = ref(false)
@@ -88,7 +89,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="action-bar" :class="{ 'is-visible': visible }" :inert="!visible">
-    <Btn brief class="flex-1">
+    <Btn :brief="briefPreset" class="flex-1">
       Start a project
     </Btn>
     <a :href="site.contact.telegram.url" target="_blank" rel="noopener" class="action-bar-icon" aria-label="Message us on Telegram (opens in a new tab)">

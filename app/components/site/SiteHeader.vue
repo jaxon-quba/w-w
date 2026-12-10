@@ -9,6 +9,7 @@ const groups = navigation()
 const route = useRoute()
 const { open: openPalette } = usePalette()
 const { open: openMobileNav } = useMobileNav()
+const briefPreset = usePageBriefPreset()
 
 const headerEl = ref<HTMLElement | null>(null)
 // The first paint uses what the page declares; after that the header measures (see readSurface).
@@ -193,7 +194,7 @@ nuxtApp.hook('page:transition:finish', () => {
             <span class="max-xl:sr-only">Search</span>
             <kbd class="hidden xl:inline-flex" aria-hidden="true">Ctrl K</kbd>
           </button>
-          <Btn brief size="sm" class="max-sm:hidden">
+          <Btn :brief="briefPreset" size="sm" class="max-sm:hidden">
             Start a project
           </Btn>
           <button type="button" class="menu-button" aria-label="Open menu" aria-haspopup="dialog" @click="openMobileNav()">

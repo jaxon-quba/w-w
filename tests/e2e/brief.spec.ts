@@ -248,4 +248,8 @@ test('on a phone, the action bar starts afresh on each page', async ({ page, isM
     await page.evaluate(() => window.scrollTo({ top: 1400, behavior: 'instant' }))
     return bar.getAttribute('class')
   }).toMatch(/is-visible/)
+
+  // And it knows which page it is on: the brief opens with this service already chosen.
+  await bar.getByRole('link', { name: 'Start a project' }).click()
+  await expect(page.locator('.brief').getByRole('button', { name: 'Web3', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
