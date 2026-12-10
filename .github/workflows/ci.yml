@@ -56,7 +56,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # The runner already has Chrome and what Chrome needs, and the tests use it (playwright.config.ts).
+      # Playwright's own browser is fetched as a spare. Its system packages are tried first, but a new
+      # runner image can lack some of the font packages it asks for, and that must not fail the job.
+      - name: Fetch Playwright's Chromium
+        run: npx playwright install --with-deps chromium || npx playwright install chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
