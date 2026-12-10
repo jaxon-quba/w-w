@@ -5,7 +5,7 @@ interface ExhibitStep {
   detail: string
 }
 
-/** Editorial figures, separate from actual product screenshots. */
+/** An invented, labeled example of how a product behaves. Drawn in type, never as a screen. */
 export type ProductExample = {
   label: string
   title: string
@@ -13,9 +13,39 @@ export type ProductExample = {
 } & (
   | { kind: 'trace', passage: string, steps: ExhibitStep[] }
   | { kind: 'request', endpoint: string, body: string }
-  | { kind: 'workflow', steps: ExhibitStep[] }
 )
 
+/** Real pictures of the product, in order, each with what it shows. */
+export interface ProductStills {
+  kind: 'stills'
+  title: string
+  frames: {
+    label: string
+    /** Whose screen this is. */
+    who: string
+    picture: string
+    caption: string
+    alt: string
+  }[]
+  /** Where the pictures come from, and what in them is demo data. */
+  credit: string
+}
+
+export interface ProductSection {
+  /** A word or two for the margin: who this part is for, or what it is. */
+  label: string
+  heading: string
+  paragraphs: string[]
+  /** A real screen that shows what the text describes. */
+  screen?: Screen
+  /** Put the product's illustrative example after this part. */
+  example?: true
+}
+
+/**
+ * A product page is read from the operator's side: the situation the product
+ * answers, then how it works for each person who touches it, then its limits.
+ */
 export interface Product {
   slug: string
   name: string
@@ -24,10 +54,16 @@ export interface Product {
   summary: string
   /** Present only for products with a public site of their own. */
   url?: string
-  screens?: Screen[]
   seo: Seo
   actions: Action[]
+  /** The situation the product answers, as the person living with it would put it. The page leads with it. */
+  situation: string
   lead: string
-  sections: { heading: string, paragraphs: string[] }[]
-  exhibit: ProductExample | { kind: 'workspace' }
+  sections: ProductSection[]
+  /**
+   * What the page shows. `stills` and `workspace` are real product pictures and
+   * stand beside the introduction. `trace` and `request` are illustrative
+   * examples and appear in the article under that label.
+   */
+  exhibit: ProductExample | ProductStills | { kind: 'workspace' }
 }

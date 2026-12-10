@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import type { ProductExample } from '#content/product-types'
 
+/**
+ * An illustrative example on a product page: a decision trace or a request.
+ * Like the service examples, it is set in type on a plain sheet and labeled,
+ * so it is never mistaken for a picture of the product.
+ */
 defineProps<{ exhibit: ProductExample }>()
 </script>
 
 <template>
   <figure class="product-exhibit">
     <figcaption>
-      <span class="eyebrow exhibit-label">{{ exhibit.label }}</span>
+      <span class="exhibit-label">{{ exhibit.label }}</span>
       <span class="exhibit-title">{{ exhibit.title }}</span>
     </figcaption>
 
@@ -16,7 +21,7 @@ defineProps<{ exhibit: ProductExample }>()
       <pre><code>{{ exhibit.body }}</code></pre>
     </div>
     <template v-else>
-      <blockquote v-if="exhibit.kind === 'trace'" class="exhibit-passage">
+      <blockquote class="exhibit-passage">
         “{{ exhibit.passage }}”
       </blockquote>
       <ol class="exhibit-steps">
@@ -35,88 +40,115 @@ defineProps<{ exhibit: ProductExample }>()
 
 <style scoped>
 .product-exhibit {
-  --exhibit-ink: var(--blue, #193e80);
-  --exhibit-rule: color-mix(in srgb, var(--exhibit-ink) 25%, transparent);
   min-width: 0;
   margin: 0;
-  padding-block: 1rem;
-  border-block-start: 2px solid var(--exhibit-ink);
-  border-block-end: 1px solid var(--exhibit-rule);
+  padding: clamp(1.15rem, 2.6vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: var(--ink);
-  font-family: var(--sans);
+  font: 400 0.97rem/1.5 var(--sans);
 }
-.exhibit-label,
+
+.exhibit-label {
+  display: inline-block;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid var(--field-line);
+  border-radius: 99px;
+  color: var(--muted);
+  font: 560 0.72rem/1.4 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .exhibit-title {
   display: block;
+  margin-top: 0.85rem;
+  font: 500 clamp(1.25rem, 1.05rem + 0.8vw, 1.6rem)/1.18 var(--sans);
+  letter-spacing: -0.02em;
 }
-.exhibit-label,
-.exhibit-endpoint,
-.exhibit-entry strong {
-  color: var(--exhibit-ink);
-}
-.exhibit-title {
-  margin-top: .35rem;
-  font: normal clamp(1.65rem, 1.2rem + 1.4vw, 2.45rem)/1.1 var(--serif);
-}
+
 .exhibit-passage {
   margin: 1.1rem 0 0;
-  padding-inline-start: .9rem;
-  border-inline-start: 2px solid var(--exhibit-ink);
-  font: italic 1.2rem/1.35 var(--serif);
+  padding: 0.9rem 1rem;
+  border-inline-start: 2px solid var(--ink);
+  background: var(--ground);
+  font: 480 1.08rem/1.4 var(--sans);
+  letter-spacing: -0.01em;
 }
+
 .exhibit-steps {
-  margin: 1rem 0 0;
-  padding-inline-start: 2rem;
-  list-style: decimal-leading-zero outside;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
 }
+
 .exhibit-steps li {
-  border-top: 1px solid var(--exhibit-rule);
-  padding: .6rem 0 .6rem .25rem;
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--line);
+  counter-increment: step;
 }
-.exhibit-steps li::marker {
-  color: var(--exhibit-ink);
-  font-size: .8rem;
+
+.exhibit-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  color: var(--muted);
+  font: 480 0.8rem/1.5 var(--sans);
   font-variant-numeric: tabular-nums;
 }
+
 .exhibit-entry {
   display: flex;
   flex-wrap: wrap;
-  gap: .15rem 1rem;
-  font-size: .95rem;
-  line-height: 1.45;
+  gap: 0.15rem 1rem;
+  line-height: 1.5;
 }
+
 .exhibit-entry strong {
-  flex: 0 0 5rem;
-  font-weight: 600;
+  flex: 0 0 5.5rem;
+  font-weight: 560;
 }
+
 .exhibit-entry span {
-  flex: 1 1 12rem;
+  flex: 1 1 13rem;
+  color: var(--muted);
 }
+
 .exhibit-request {
-  margin-top: 1rem;
-  padding: clamp(.85rem, 2vw, 1.4rem);
-  background: color-mix(in srgb, var(--exhibit-ink) 5%, var(--paper));
+  margin-top: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
 }
+
 .exhibit-request code {
-  font-family: ui-monospace, monospace;
-  font-size: .9rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
 }
+
 .exhibit-endpoint {
-  margin: 0 0 .8rem;
-  padding-bottom: .6rem;
-  border-bottom: 1px solid var(--exhibit-rule);
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line);
   font-weight: 600;
 }
+
 .exhibit-request pre {
   margin: 0;
+  padding: 1rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.55;
+  line-height: 1.6;
 }
+
 .exhibit-note {
   max-width: 62ch;
-  margin: .85rem 0 0;
-  font-size: .85rem;
-  line-height: 1.45;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
 }
 </style>
