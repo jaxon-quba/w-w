@@ -36,11 +36,26 @@ export function watchForProblems(page: Page): string[] {
   return problems
 }
 
-/** Opens a page and waits until the app has started, so clicks are handled by it. */
-export async function visit(page: Page, path: string) {
-  const response = await page.goto(path)
-  await page.waitForFunction(() => document.documentElement.classList.contains('reveal-ready'))
+/**
+ * Opens a page and waits until the app has started, so clicks are handled by it.
+ *
+ * `world` chooses how much of the three-dimensional world runs. Most tests
+ * ask for none (0): pages then show their still frames and lay out as plain
+ * sections, which is also what a visitor with reduced motion gets, and is
+ * the same on every machine. Tests of the world itself ask for it (1).
+ */
+export async function visit(page: Page, path: string, options: { world?: 0 | 1 } = {}) {
+  const separator = path.includes('?') ? '&' : '?'
+  const [before, hash] = path.split('#')
+  const address = `${before}${separator}world=${options.world ?? 0}${hash ? `#${hash}` : ''}`
+  const response = await page.goto(address)
+  await appStarted(page)
   return response
+}
+
+/** Waits until the app has taken over the page it was sent, so clicks are handled by it. */
+export async function appStarted(page: Page) {
+  await page.waitForFunction(() => (window as Window & { __ybxStarted?: boolean }).__ybxStarted === true)
 }
 
 export async function expectNoSidewaysScroll(page: Page) {

@@ -5,20 +5,19 @@ import { expect, scrollThrough, test, visit } from './support/helpers'
 /**
  * Automated accessibility checks (axe-core, WCAG 2.1 A and AA). They catch
  * what a machine can: contrast, names, roles, labels, landmarks. A page is
- * scrolled through first so that everything has animated in.
+ * scrolled through first so that everything has arrived.
  */
 const PAGES = [
   '/',
-  '/products',
+  '/products/flavorai',
   '/products/flavorai-api',
+  '/products/flavorgpt',
   '/products/sayso',
-  '/services',
   '/services/ai-ml',
+  '/services/web3',
   '/about-us',
   '/careers',
   '/careers/ai-ml-engineer',
-  '/engagement-models',
-  '/trust',
   '/contact-us',
   '/start',
   '/privacy-policy',
@@ -41,38 +40,25 @@ for (const path of PAGES) {
     await visit(page, path)
     await scrollThrough(page)
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-    // Let entrance animations finish, so colours are measured at rest.
+    // Let everything finish arriving, so colors are measured at rest.
     await page.waitForTimeout(1600)
     expect(await violations(page)).toEqual([])
   })
 }
 
-test('the overlays pass the automated accessibility checks', async ({ page, isMobile }) => {
+test('the home page passes the checks while the film is running', async ({ page }) => {
+  await visit(page, '/', { world: 1 })
+  await page.waitForTimeout(4500)
+  expect(await violations(page)).toEqual([])
+})
+
+test('the menu passes the automated accessibility checks', async ({ page }) => {
   await visit(page, '/')
-
-  await page.locator('main [data-brief-open]').first().click()
-  await expect(page.getByRole('dialog', { name: 'Start a project' })).toBeVisible()
-  await page.waitForTimeout(900)
-  expect(await violations(page, '.brief-modal')).toEqual([])
-  await page.keyboard.press('Escape')
-
-  await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: 'Search the site' })).toBeVisible()
-  await page.waitForTimeout(600)
-  expect(await violations(page, '.palette')).toEqual([])
-  await page.keyboard.press('Escape')
-
-  if (isMobile) {
-    await page.getByRole('button', { name: 'Open menu' }).click()
-    await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
-    await page.waitForTimeout(900)
-    expect(await violations(page, '.mobile-nav')).toEqual([])
-  }
-  else {
-    await page.getByRole('button', { name: 'Company' }).click()
-    await page.waitForTimeout(600)
-    expect(await violations(page, '.site-header')).toEqual([])
-  }
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+  // Let the flaps settle.
+  await page.waitForTimeout(2200)
+  expect(await violations(page, '.board')).toEqual([])
 })
 
 test('the 404 page passes the automated accessibility checks', async ({ page }) => {

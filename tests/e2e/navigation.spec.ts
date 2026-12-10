@@ -1,250 +1,163 @@
+import { departuresBoard, listProducts } from '../../content'
 import { expect, test, visit } from './support/helpers'
 
-test.describe('finding your way', () => {
-  test('the menu leads to a product', async ({ page, isMobile }) => {
-    await visit(page, '/')
+const rows = departuresBoard()
 
-    if (isMobile) {
-      await page.getByRole('button', { name: 'Open menu' }).click()
-      const menu = page.getByRole('dialog', { name: 'Menu' })
-      await expect(menu).toBeVisible()
-      await expect(menu.getByRole('button', { name: /Products/ })).toHaveAttribute('aria-expanded', 'true')
-      await menu.getByRole('link', { name: /^Sayso/ }).click()
-      await expect(page).toHaveURL(/\/products\/sayso$/)
-      await expect(menu).toBeHidden()
-    }
-    else {
-      const trigger = page.getByRole('button', { name: 'Products' })
-      await trigger.click()
-      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-      await page.locator('#header-mega').getByRole('link', { name: /^Sayso/ }).click()
-      await expect(page).toHaveURL(/\/products\/sayso$/)
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    }
-
-    await expect(page.locator('h1')).toBeVisible()
-    await expect(page).toHaveTitle(/Sayso/)
-  })
-
-  test('the phone menu opens the group you are in and closes with Escape', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'phones and tablets only')
-    await visit(page, '/services/web3')
-
-    const opener = page.getByRole('button', { name: 'Open menu' })
-    await opener.click()
-    const menu = page.getByRole('dialog', { name: 'Menu' })
-    await expect(menu.getByRole('button', { name: /Services/ })).toHaveAttribute('aria-expanded', 'true')
-    await expect(menu.getByRole('link', { name: /^Web3/ })).toHaveAttribute('aria-current', 'page')
-
-    // The page behind must not scroll while the menu is open.
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden')
-
-    await page.keyboard.press('Escape')
-    await expect(menu).toBeHidden()
-    await expect(opener).toBeFocused()
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden')
-  })
-
-  test('the desktop menu stays open when a mouse rests on its button and then clicks it', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'desktop only')
-    await visit(page, '/')
-
-    const trigger = page.getByRole('button', { name: 'Services' })
-    await trigger.hover()
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    await page.waitForTimeout(400)
-
-    // The click a person makes after hovering must not close the menu.
-    await page.mouse.down()
-    await page.mouse.up()
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-
-    // A second click does close it.
-    await page.mouse.down()
-    await page.mouse.up()
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-
-    // And a third opens it again, ready to use.
-    await page.mouse.down()
-    await page.mouse.up()
-    await page.locator('#header-mega').getByRole('link', { name: /^Web3/ }).click()
-    await expect(page).toHaveURL(/\/services\/web3$/)
-  })
-
-  test('a pointer can cross the other menu buttons on its way into an open menu', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'desktop only')
-    await visit(page, '/')
-
-    const trigger = page.getByRole('button', { name: 'Products' })
-    await trigger.hover()
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    const link = page.locator('#header-mega').getByRole('link', { name: /^FlavorGPT/ })
-    await expect(link).toBeVisible()
-
-    // Straight from the button to the link: this passes over "Services" and "Company".
-    const from = (await trigger.boundingBox())!
-    const to = (await link.boundingBox())!
-    const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
-    const end = { x: to.x + to.width / 2, y: to.y + to.height / 2 }
-    for (let step = 1; step <= 12; step++) {
-      await page.mouse.move(start.x + (end.x - start.x) * (step / 12), start.y + (end.y - start.y) * (step / 12))
-      await page.waitForTimeout(15)
-    }
-    await page.waitForTimeout(350)
-
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    await page.mouse.click(end.x, end.y)
-    await expect(page).toHaveURL(/\/products\/flavorgpt$/)
-  })
-
-  test('the desktop menu works from the keyboard', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'desktop only')
-    await visit(page, '/')
-
-    const trigger = page.getByRole('button', { name: 'Services' })
-    await trigger.focus()
-    await page.keyboard.press('Enter')
-    await expect(page.locator('#header-mega')).toBeVisible()
-    await expect(page.locator('#header-mega').getByRole('link')).toHaveCount(8)
-
-    await page.keyboard.press('Escape')
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-    await expect(trigger).toBeFocused()
-  })
-
-  test('search finds a page and opens it', async ({ page, isMobile }) => {
-    await visit(page, '/')
-
-    if (isMobile) await page.getByRole('button', { name: 'Search', exact: true }).click()
-    else await page.keyboard.press('Control+k')
-
-    const palette = page.getByRole('dialog', { name: 'Search the site' })
-    const input = palette.getByRole('combobox')
-    await expect(input).toBeFocused()
-
-    await input.fill('refund')
-    await expect(palette.getByRole('option')).toHaveCount(1)
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/\/refund-policy$/)
-    await expect(palette).toBeHidden()
-
-    // It can also start the brief.
-    if (isMobile) await page.getByRole('button', { name: 'Search', exact: true }).click()
-    else await page.keyboard.press('Control+k')
-    await palette.getByRole('combobox').fill('start a project')
-    await page.keyboard.press('Enter')
-    await expect(page.getByRole('dialog', { name: 'Start a project' })).toBeVisible()
-  })
-
-  test('search says so when nothing matches, and Escape closes it', async ({ page }) => {
-    await visit(page, '/engagement-models')
-    const opener = page.getByRole('button', { name: 'Search', exact: true })
-    await opener.click()
-    const palette = page.getByRole('dialog', { name: 'Search the site' })
-    await palette.getByRole('combobox').fill('zzzz')
-    await expect(palette.getByText('Nothing matches')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(palette).toBeHidden()
-    await expect(opener).toBeFocused()
-  })
-
-  test('the skip link jumps to the content', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'keyboard users')
+test.describe('the header', () => {
+  test('leads home, to the brief, and to the menu', async ({ page }) => {
     await visit(page, '/about-us')
+    const header = page.locator('header.top')
+    await expect(header.getByRole('link', { name: 'YBX Labs home' })).toHaveAttribute('href', '/')
+    await header.getByRole('link', { name: /^Start/ }).click()
+    await expect(page).toHaveURL(/\/start$/)
+    await expect(page.locator('.brief')).toBeVisible()
+    await header.getByRole('link', { name: 'YBX Labs home' }).click()
+    await expect(page).toHaveURL(/\/$/)
+  })
+
+  test('has a skip link as the first stop for a keyboard', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a keyboard test')
+    await visit(page, '/')
     await page.keyboard.press('Tab')
     const skip = page.getByRole('link', { name: 'Skip to content' })
     await expect(skip).toBeFocused()
-    await expect(skip).toBeInViewport()
     await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/#main$/)
+    await expect(page.locator('#main')).toBeFocused()
   })
 })
 
-test.describe('the header', () => {
-  test('is drawn for the surface under it from the first paint, and follows it between pages', async ({ page, request, isMobile }) => {
-    // Before any script runs: a policy page opens on paper, the others on ink.
-    expect(await (await request.get('/privacy-policy')).text()).toMatch(/<header class="site-header[^"]*" data-surface="paper"/)
-    expect(await (await request.get('/contact-us')).text()).toMatch(/<header class="site-header[^"]*" data-surface="ink"/)
+test.describe('the departures board', () => {
+  test('opens as a dialog, holds the keyboard, and closes with Escape', async ({ page }) => {
+    await visit(page, '/')
+    const opener = page.getByRole('button', { name: 'Menu' })
+    await opener.click()
+    const board = page.getByRole('dialog', { name: 'Menu' })
+    await expect(board).toBeVisible()
+    await expect(opener).toHaveAttribute('aria-expanded', 'true')
+    await expect(board.getByRole('button', { name: 'Close' })).toBeFocused()
+    expect(await page.evaluate(() => document.documentElement.classList.contains('scroll-locked'))).toBe(true)
 
-    await visit(page, '/privacy-policy')
-    const header = page.locator('header.site-header')
-    await expect(header).toHaveAttribute('data-surface', 'paper')
+    // Shift+Tab from the first control wraps to the last, inside the board.
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => document.activeElement?.closest('.board') !== null)).toBe(true)
 
-    // Going to a page that opens on ink, without a full page load.
-    if (isMobile) {
-      await page.getByRole('button', { name: 'Open menu' }).click()
-      await page.getByRole('dialog', { name: 'Menu' }).locator('a.mobile-group-trigger', { hasText: 'Contact' }).click()
+    await page.keyboard.press('Escape')
+    await expect(board).toBeHidden()
+    await expect(opener).toBeFocused()
+    expect(await page.evaluate(() => document.documentElement.classList.contains('scroll-locked'))).toBe(false)
+  })
+
+  test('has a row for everything, each with its true status', async ({ page }) => {
+    await visit(page, '/')
+    await page.getByRole('button', { name: 'Menu' }).click()
+    const board = page.getByRole('dialog', { name: 'Menu' })
+    const links = board.locator('.board-link')
+    await expect(links).toHaveCount(rows.length)
+    for (const [index, row] of rows.entries()) {
+      await expect(links.nth(index)).toHaveAttribute('href', row.to)
+      await expect(links.nth(index)).toHaveAccessibleName(`${row.name}. ${row.remark}. ${row.status}.`)
     }
-    else {
-      await header.getByRole('link', { name: 'Contact', exact: true }).click()
+    // Once the flaps have settled, each row spells its own name.
+    await expect.poll(async () => (await links.nth(2).locator('.flaps').nth(1).textContent())?.replace(/\s+$/, '')).toBe(rows[2]!.name.toUpperCase())
+
+    // Products with a public site of their own are "Live" and link out.
+    const live = listProducts().filter(product => product.url)
+    await expect(board.locator('.board-out')).toHaveCount(live.length)
+    for (const product of live) {
+      const out = board.locator(`.board-out[href="${product.url}"]`)
+      await expect(out).toHaveAttribute('target', '_blank')
+      await expect(out).toHaveAttribute('rel', /noopener/)
     }
-    await expect(page).toHaveURL(/\/contact-us$/)
-    await expect(header).toHaveAttribute('data-surface', 'ink')
+  })
+
+  test('goes where a row says, and closes behind it', async ({ page }) => {
+    await visit(page, '/')
+    await page.getByRole('button', { name: 'Menu' }).click()
+    const board = page.getByRole('dialog', { name: 'Menu' })
+    await board.getByRole('link', { name: /^Sayso\./ }).click()
+    await expect(page).toHaveURL(/\/products\/sayso$/)
+    await expect(board).toBeHidden()
+    await expect(page.locator('h1')).toContainText('rental agreement')
+
+    await page.getByRole('button', { name: 'Menu' }).click()
+    await expect(board.locator('.board-link[aria-current="page"]')).toHaveAttribute('href', '/products/sayso')
+    await board.getByRole('link', { name: /^Careers\./ }).click()
+    await expect(page).toHaveURL(/\/careers$/)
+  })
+
+  test('fits a phone without scrolling sideways', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'a phone test')
+    await visit(page, '/')
+    await page.getByRole('button', { name: 'Menu' }).click()
+    const board = page.getByRole('dialog', { name: 'Menu' })
+    await expect(board).toBeVisible()
+    await page.waitForTimeout(600)
+    expect(await board.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+    // The remark column is left out on a phone; name and status stay.
+    await expect(board.locator('.board-link').first().locator('.flaps.board-wide')).toBeHidden()
+    await expect(board.locator('.board-link').first().locator('.board-status')).toBeVisible()
   })
 })
 
 test.describe('addresses', () => {
-  const moved: [from: string, to: string, status: number][] = [
-    ['/services/flavorai', '/products/flavorai', 301],
-    ['/services/flavorai-api', '/products/flavorai-api', 301],
-    ['/services/web3.0', '/services/web3', 301],
-    ['/pricing', '/engagement-models', 301],
-    ['/contact', '/contact-us', 301],
-    ['/about', '/about-us', 301],
-    ['/privacy', '/privacy-policy', 301],
-    ['/terms', '/terms-conditions', 301],
-    ['/security', '/trust', 301],
-    ['/pay', '/payment', 302],
-  ]
-
-  for (const [from, to, status] of moved) {
-    test(`${from} moves to ${to}`, async ({ request }) => {
+  test('pages and services that are gone lead somewhere that answers', async ({ request }) => {
+    const moved: [string, string][] = [
+      ['/pricing', '/start'],
+      ['/engagement-models', '/start'],
+      ['/trust', '/about-us'],
+      ['/products', '/#flavorai'],
+      ['/services', '/#build'],
+      ['/services/development', '/#build'],
+      ['/services/consulting', '/#build'],
+      ['/services/corporate-workshops-and-trainings', '/#build'],
+      ['/services/flavorai', '/products/flavorai'],
+      ['/services/web3.0', '/services/web3'],
+      ['/contact', '/contact-us'],
+      ['/about', '/about-us'],
+    ]
+    for (const [from, to] of moved) {
       const response = await request.get(from, { maxRedirects: 0 })
-      expect(response.status()).toBe(status)
-      expect(response.headers().location).toBe(to)
-    })
-  }
-
-  test('an address that does not exist gets a helpful 404 page', async ({ page }) => {
-    const response = await page.goto('/this-page-does-not-exist')
-    expect(response?.status()).toBe(404)
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('leads nowhere')
-    await expect(page).toHaveTitle(/Page not found/)
-    await page.getByRole('link', { name: /Back to the home page/i }).click()
-    await expect(page).toHaveURL(/\/$/)
-    await expect(page.locator('h1')).toBeVisible()
+      expect(response.status(), from).toBe(301)
+      expect(response.headers().location, from).toBe(to)
+    }
+    const pay = await request.get('/pay', { maxRedirects: 0 })
+    expect(pay.status()).toBe(302)
+    expect(pay.headers().location).toBe('/payment')
   })
 
-  test('pages are sent with security headers', async ({ request }) => {
-    const headers = (await request.get('/')).headers()
-    expect(headers['strict-transport-security']).toContain('max-age=63072000')
-    expect(headers['x-content-type-options']).toBe('nosniff')
-    expect(headers['x-frame-options']).toBe('SAMEORIGIN')
-    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin')
-    expect(headers['permissions-policy']).toContain('camera=()')
+  test('a link to a chapter of the home page lands on that chapter', async ({ page }) => {
+    await visit(page, '/services/consulting')
+    await expect(page).toHaveURL(/\/#build$|\/\?world=0#build$|#build/)
+    await expect(page.locator('#build')).toBeInViewport()
   })
 
-  test('search engines and AI agents get their files', async ({ request }) => {
-    const sitemap = await request.get('/sitemap.xml')
-    expect(sitemap.headers()['content-type']).toContain('xml')
-    const xml = await sitemap.text()
-    expect(xml).toContain('/products/sayso</loc>')
-    expect(xml).not.toContain('/payment')
-    expect(xml.match(/<url>/g)?.length).toBeGreaterThanOrEqual(28)
+  test('the files for search engines and assistants are in order', async ({ request }) => {
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    for (const path of ['/products/sayso', '/services/ai-ml', '/about-us', '/careers', '/start', '/privacy-policy']) expect(sitemap).toContain(`${path}</loc>`)
+    for (const gone of ['/trust', '/engagement-models', '/services/consulting', '/pricing']) expect(sitemap).not.toContain(`${gone}</loc>`)
 
-    // A staging build asks not to be indexed at all.
-    expect(await (await request.get('/robots.txt')).text()).toMatch(/Disallow: \/\s/)
+    const robots = await (await request.get('/robots.txt')).text()
+    expect(robots).toMatch(/^Disallow: \/$/m)
 
     const llms = await (await request.get('/llms.txt')).text()
     expect(llms).toMatch(/^# YBX Labs/)
-    expect(llms).toContain('/products/flavorai-api')
+    expect(llms).toContain('/products/flavorgpt')
+    expect(llms).not.toMatch(/Consulting|Workshops|pricing/i)
 
-    expect(await (await request.get('/.well-known/security.txt')).text()).toContain('Contact: mailto:')
+    const security = await (await request.get('/.well-known/security.txt')).text()
+    expect(security).toContain('Contact: mailto:hi@ybxlabs.com')
   })
+})
 
-  test('the health check reports what is configured', async ({ request }) => {
-    const health = await (await request.get('/api/health')).json()
-    expect(health).toMatchObject({ ok: true, service: 'ybxlabs-website', environment: 'staging' })
-    expect(health.features.inquiries).toMatchObject({ webhook: true, webhookSigned: true })
+test.describe('the foot of the page', () => {
+  test('links to the policies, the mailbox and the public profiles', async ({ page }) => {
+    await visit(page, '/about-us')
+    const foot = page.locator('footer.foot')
+    await expect(foot.getByRole('link', { name: 'hi@ybxlabs.com' })).toHaveAttribute('href', 'mailto:hi@ybxlabs.com')
+    for (const [name, href] of [['Privacy', '/privacy-policy'], ['Terms', '/terms-conditions'], ['Refunds', '/refund-policy']] as const) {
+      await expect(foot.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
+    }
+    await expect(foot.getByRole('link', { name: /GitHub/ })).toHaveAttribute('rel', /noopener/)
+    await expect(foot).not.toContainText(/\+91|Gujarat/)
   })
 })

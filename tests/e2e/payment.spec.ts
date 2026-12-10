@@ -1,7 +1,7 @@
 import { expect, test, watchForProblems } from './support/helpers'
 
 /**
- * The payment pages keep the logic they had before the redesign; only their
+ * The payment pages keep the logic they had on the previous site; only their
  * look changed. These tests check that they still load and still behave at
  * the edges that need no gateway account. Real payments are not tested here.
  */
@@ -20,6 +20,11 @@ test.describe('the payment pages', () => {
 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await expect(page.getByRole('link', { name: /Refund/ }).first()).toBeVisible()
+    // The form opens in US dollars, and offers no shortcut amounts.
+    await expect(page.locator('.currency-symbol').first()).toHaveText('$')
+    await expect(page.locator('.quick-amounts')).toBeHidden()
+    // The world is not drawn behind a payment.
+    await expect(page.locator('.world')).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1)
     expect(problems.filter(problem => !problem.includes('challenges.cloudflare.com'))).toEqual([])
   })

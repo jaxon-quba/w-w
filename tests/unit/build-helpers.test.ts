@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { orderHeaderRules, parseHeadersFile } from '../../modules/cloudflare-headers'
-import { createThreads, HERO_FOCUS, threadPath } from '../../app/utils/threads'
 
 describe('ordering _headers rules for Cloudflare', () => {
   const source = [
@@ -33,25 +32,6 @@ describe('ordering _headers rules for Cloudflare', () => {
 
   it('gives the same result when run on its own output', () => {
     expect(orderHeaderRules(orderHeaderRules(source))).toBe(orderHeaderRules(source))
-  })
-})
-
-describe('the hero threads', () => {
-  it('are the same on the server and in the browser', () => {
-    expect(createThreads('wide')).toEqual(createThreads('wide'))
-    expect(createThreads('tall')).toEqual(createThreads('tall'))
-  })
-
-  it('all end at the point where the mark sits', () => {
-    for (const variant of ['wide', 'tall'] as const) {
-      const layout = createThreads(variant)
-      expect(layout.focus).toEqual(HERO_FOCUS[variant])
-      expect(layout.threads.length).toBeGreaterThanOrEqual(8)
-      for (const thread of layout.threads) {
-        expect(threadPath(thread, layout.focus).endsWith(`${layout.focus[0].toFixed(4)} ${layout.focus[1].toFixed(4)}`)).toBe(true)
-        expect(thread.c2[1]).toBeLessThan(layout.focus[1])
-      }
-    }
   })
 })
 
