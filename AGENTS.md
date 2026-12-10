@@ -383,7 +383,7 @@ From then on `npm run deploy:production` (without `--domain`) updates the live s
 | Workers runtime | `npm run preview` then `npm run smoke -- http://localhost:8787` | The Worker itself, with a local D1. |
 | Deploy dry run | `npm run deploy -- --dry-run` | Wrangler accepts the build. |
 
-CI (`.github/workflows/ci.yml`) runs all of the above except the Workers runtime on every pull request, and checks that a build started on Vercel is refused.
+CI (`.github/workflows/ci.yml`) runs all of the above except the Workers runtime on every pull request, and checks that a build started on Vercel is refused. The browser tests there use the runner's own Chrome; Playwright's Chromium is fetched as a spare, and a runner image that lacks the font packages it asks for does not fail the job.
 
 The browser tests run against a real build with a stand-in for the backend. They send no email and touch no payment gateway. Most of them visit with `?world=0`, which is the same on every machine; the tests of the world itself use `?world=1`. Tests pause for a second before sending a form, because a form sent faster than that is treated as a bot.
 
@@ -431,7 +431,7 @@ On 10 December 2026, on the code as deployed to staging:
 **Verified**
 
 - `npm run check`: lint, type checks, 95 unit tests and the content audit pass.
-- `npm run test:e2e`: 165 browser tests pass on a desktop and a phone, against a production build with a stand-in backend. They include the accessibility checks (axe-core, WCAG 2.1 A and AA) on thirteen pages, the menu, the 404 page and the home page while the film runs; every chapter fitting its screen at 1280 by 620 and on a 390 by 664 phone; a product or a service being one screen at 1366 by 643, 1536 by 739 and 1920 by 955; and five pages at eight widths from 320 to 1920 pixels.
+- `npm run test:e2e`: 166 browser tests pass on a desktop and a phone, against a production build with a stand-in backend. They include the accessibility checks (axe-core, WCAG 2.1 A and AA) on thirteen pages, the menu, the 404 page and the home page while the film runs; every chapter fitting its screen at 1280 by 620 and on a 390 by 664 phone; a product or a service being one screen at 1366 by 643, 1536 by 739 and 1920 by 955; five pages at eight widths from 320 to 1920 pixels; and the film being walked with the keyboard.
 - The Workers runtime (`npm run preview`) and the staging deployment both pass the smoke test (27 checks).
 - On staging, two briefs were sent through the form, one from a desktop window and one from a phone-sized one, each folded and flew, and both were read back from the D1 database with what was typed.
 - The status line on staging shows real readings: the Cloudflare location that answered and the round trip to it.
