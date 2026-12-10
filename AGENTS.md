@@ -296,9 +296,11 @@ One command does everything: it checks the account, runs lint, types and unit te
 
 As of 10 December 2026:
 
-- `ybxlabs.com` still shows the previous site. Its DNS zone is on Cloudflare (nameservers `susan` and `keaton`), and the records for `ybxlabs.com` and `www` are proxied to a Vercel project. Both names answer with the old site.
+- **Staging is live** at `https://ybxlabs-website-staging.us-cf.workers.dev`: the Worker `ybxlabs-website-staging` with the database `ybxlabs-website-staging-db`. It has no settings yet, so inquiries are stored in D1 and email, the webhook, Turnstile and payments are off. It holds three test inquiries from the day it was deployed (name "Staging Check").
+- That Cloudflare account does not hold the `ybxlabs.com` zone, so production cannot go there (see "Going live").
+- **`ybxlabs.com` still shows the previous site.** Its DNS zone is on Cloudflare (nameservers `susan` and `keaton`), in another account, and the records for `ybxlabs.com` and `www` are proxied to a Vercel project. Both names answer with the old site.
 - Merging this code does not change that. A Vercel project that is still connected to the repository stops at its build, with a message saying the site moved to Cloudflare, and goes on serving its last deployment.
-- Neither Worker has been deployed yet.
+- **The production Worker has not been deployed.**
 
 ### Going live (once, and only on the owner's word)
 
@@ -372,6 +374,14 @@ The browser tests run against a real build with a stand-in for the backend. They
 - **During a page transition the old page is still in the document.** Code that measures or observes the page (the header's surface, the phone action bar) must wait until the page inside `<main>` has actually been replaced, not just for the route to change.
 - **A mouse reaches a menu button before it clicks it.** The header menu opens on hover, so a click that follows must not close it, and a pointer crossing other buttons on its way into the open menu must not switch menus (`SiteHeader.vue`).
 
-## 14. Not verified from the development environment
+## 14. What was verified, and what was not
 
-These need real accounts and were not exercised: real payments through Razorpay, PhonePe and Zoho (the payment code is unchanged, and the Razorpay SDK was confirmed to reach Razorpay's API from the Workers runtime with a dummy key); a deployment to a real Cloudflare account (the build, `wrangler deploy --dry-run`, and the local Workers runtime with D1, rate limit, Turnstile test keys and the signed webhook were); the automatic creation of the D1 database on first deploy and the schema step of `npm run deploy`; sending email through Resend.
+**Verified on Cloudflare, on staging (10 December 2026):** `npm run deploy` from start to finish on a real account, in both ways it can learn the staging address; the automatic creation of the D1 database on the first deploy and its reuse on the next; the schema step; the smoke test against the live address; a contact message and two project briefs sent from a browser, on a desktop and on a phone, and read back from D1; the rate limit (the sixth message within a minute from one address is refused).
+
+**Not verified,** because each needs an account or a decision that was not available:
+
+- The production deployment and going live. The `--domain` step has only been run as a dry run, and its refusals were exercised (no `--production`, no saved DNS records, a domain the site was not built for).
+- Real payments through Razorpay, PhonePe and Zoho. The payment code is unchanged apart from opening in USD, and the Razorpay SDK was confirmed to reach Razorpay's API from the Workers runtime with a dummy key.
+- Sending email through Resend.
+- The signed webhook against the real backend. It is covered locally and in the browser tests, against a stand-in.
+- Turnstile with real keys on a deployed Worker. It is covered in the local Workers runtime with Cloudflare's test keys.
