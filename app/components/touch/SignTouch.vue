@@ -15,9 +15,11 @@ const signed = ref(false)
 const fingerprint = ref('')
 
 let context: CanvasRenderingContext2D | null = null
-let drawing = false
-/** Every point of the signature, in the pad's own coordinates. */
-let points: [number, number][] = []
+/** Every stroke of the signature, as points in the pad's own coordinates. */
+let strokes: [number, number][][] = []
+/** The stroke being drawn, if a finger or the mouse is down. */
+let current: [number, number][] | null = null
+const allPoints = () => strokes.flat()
 
 function size() {
   const canvas = pad.value
@@ -33,6 +35,21 @@ function size() {
   context.lineCap = 'round'
   context.lineJoin = 'round'
   context.strokeStyle = '#0a0a0b'
+  redraw()
+}
+
+function redraw() {
+  const canvas = pad.value
+  if (!canvas || !context) return
+  context.save()
+  context.setTransform(1, 0, 0, 1, 0, 0)
+  context.clearRect(0, 0, canvas.width, canvas.height)
+  context.restore()
+  for (const stroke of strokes) {
+    context.beginPath()
+    stroke.forEach(([x, y], index) => (index ? context!.lineTo(x, y) : context!.moveTo(x, y)))
+    context.stroke()
+  }
 }
 
 function at(event: PointerEvent): [number, number] {
@@ -42,36 +59,45 @@ function at(event: PointerEvent): [number, number] {
 
 function begin(event: PointerEvent) {
   if (sealed.value) return
-  event.preventDefault()
+  // A finger may be starting a scroll instead: that is for the browser to decide (touch-action: pan-y).
+  if (event.pointerType === 'mouse') event.preventDefault()
   pad.value!.setPointerCapture(event.pointerId)
-  drawing = true
-  const point = at(event)
-  points.push(point)
-  context?.beginPath()
-  context?.moveTo(point[0], point[1])
+  current = [at(event)]
+  strokes.push(current)
 }
 
 function move(event: PointerEvent) {
-  if (!drawing) return
+  if (!current) return
   const point = at(event)
-  const last = points[points.length - 1]!
+  const last = current[current.length - 1]!
   if (Math.hypot(point[0] - last[0], point[1] - last[1]) < 2) return
-  points.push(point)
+  current.push(point)
+  context?.beginPath()
+  context?.moveTo(last[0], last[1])
   context?.lineTo(point[0], point[1])
   context?.stroke()
 }
 
 function end() {
-  if (!drawing) return
-  drawing = false
-  if (points.length < 6) return
+  if (!current) return
+  current = null
+  if (allPoints().length < 6) return
   signed.value = true
   sendToFlock()
+}
+
+/** The browser took the gesture to scroll the page: that stroke was never meant, and is taken back. */
+function cancel() {
+  if (!current) return
+  strokes.pop()
+  current = null
+  redraw()
 }
 
 /** The signature as the world wants it: at most 140 points in a box from -1 to 1, y up. */
 function sendToFlock() {
   const box = pad.value!.getBoundingClientRect()
+  const points = allPoints()
   const step = Math.max(1, Math.ceil(points.length / 140))
   const sampled = points.filter((_, index) => index % step === 0 || index === points.length - 1)
   world.setSignature(sampled.map(([x, y]): [number, number] => [(x / box.width) * 2 - 1, -((y / box.height) * 2 - 1)]))
@@ -79,7 +105,7 @@ function sendToFlock() {
 
 async function seal() {
   // The fingerprint is a SHA-256 of the strokes: sign differently, and it is a different code.
-  const bytes = new TextEncoder().encode(points.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(' ') || 'yes')
+  const bytes = new TextEncoder().encode(allPoints().map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(' ') || 'yes')
   const digest = await crypto.subtle.digest('SHA-256', bytes)
   const hex = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('')
   fingerprint.value = hex.slice(0, 16).replace(/(.{4})/g, '$1 ').trim()
@@ -87,12 +113,12 @@ async function seal() {
 }
 
 function again() {
-  points = []
+  strokes = []
+  current = null
   signed.value = false
   sealed.value = false
   fingerprint.value = ''
-  const canvas = pad.value
-  if (canvas && context) context.clearRect(0, 0, canvas.width, canvas.height)
+  redraw()
   world.setSignature(null)
 }
 
@@ -118,7 +144,7 @@ onBeforeUnmount(() => {
         @pointerdown="begin"
         @pointermove="move"
         @pointerup="end"
-        @pointercancel="end"
+        @pointercancel="cancel"
       />
       <span v-if="!signed" class="sign-invite t-label" aria-hidden="true">{{ copy.invite }}</span>
       <span class="sign-line" aria-hidden="true"><i>&times;</i></span>
@@ -150,12 +176,16 @@ onBeforeUnmount(() => {
   height: 6.5rem;
 }
 
+/*
+ * A finger moving sideways signs; a finger moving up or down scrolls the page as it always does.
+ * On a phone the pad lies where a thumb scrolls: it must never hold the page still.
+ */
 .sign-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: crosshair;
 }
 

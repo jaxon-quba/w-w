@@ -127,6 +127,38 @@ test.describe('the things to touch', () => {
   })
 })
 
+test('Sayso on a phone: a thumb moving up across the pad scrolls the page, and signs nothing', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  await visit(page, '/products/sayso')
+  const pad = page.getByLabel('Signature pad. Draw your signature here.')
+  await pad.scrollIntoViewIfNeeded()
+  const box = (await pad.boundingBox())!
+  const before = await page.evaluate(() => window.scrollY)
+  const session = await page.context().newCDPSession(page)
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  for (let step = 1; step <= 14; step++) {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - step * 14 }] })
+    await page.waitForTimeout(16)
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 60)
+  // Nothing was signed, so there is nothing to do "again".
+  await expect(page.getByRole('button', { name: 'Again' })).toHaveCount(0)
+
+  // A finger moving sideways does sign.
+  await pad.scrollIntoViewIfNeeded()
+  const now = (await pad.boundingBox())!
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: now.x + 16, y: now.y + now.height / 2 }] })
+  for (let step = 1; step <= 20; step++) {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: now.x + 16 + step * 9, y: now.y + now.height / 2 + Math.sin(step / 2) * 8 }] })
+    await page.waitForTimeout(16)
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(page.getByRole('button', { name: 'Again' })).toBeVisible()
+})
+
 test.describe('the home page, as a film', () => {
   test('gives the first answer by itself, and the others as the page is scrolled', async ({ page }) => {
     await visit(page, '/', { world: 1 })
