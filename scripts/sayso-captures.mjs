@@ -74,7 +74,13 @@ async function shoot(name, place, parts) {
       const el = handset.querySelector(selector)
       if (!el) throw new Error(`Nothing matches "${selector}" in the ${place} handset. The film's markup has changed.`)
       const r = el.getBoundingClientRect()
-      found[key] = { x: r.x - box.x + margin, y: r.y - box.y + margin, w: r.width, h: r.height }
+      found[key] = {
+        x: r.x - box.x + margin,
+        y: r.y - box.y + margin,
+        w: r.width,
+        h: r.height,
+        radius: Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
+      }
     }
     return {
       clip: { x: box.x - margin, y: box.y - margin, width: box.width + margin * 2, height: box.height + margin * 2 },
@@ -101,7 +107,7 @@ async function shoot(name, place, parts) {
     .toFile(join(outDir, `${name}.png`))
 
   console.log(`  ${name}.png  ${width} × ${height}`)
-  return { width, height, parts: measured.parts }
+  return { width, height, parts: measured.parts, radius: measured.radius + measured.ring }
 }
 
 console.log(`Capturing from ${SOURCE}`)
@@ -172,22 +178,27 @@ function within(part, frame) {
   }
 }
 const whole = shot => ({ x: 0, y: 0, w: shot.width / SCALE, h: shot.height / SCALE })
+const corner = (radius, frame) => ({ x: round(radius / frame.w), y: round(radius / frame.h) })
 const region = frame => ({ left: px(frame.x), top: px(frame.y), width: px(frame.w), height: px(frame.h) })
+
+// Crops stop one CSS pixel short of the screen's sides, so no sliver of the handset's bezel comes with them.
+const EDGE = 1
 
 // The enlarged detail: the record sheet from its top edge to the gap under the passport and signature cards.
 const sheet = record.parts.sheet
 const proofsEnd = record.parts.proofs.y + record.parts.proofs.h
-const detail = { x: sheet.x, y: sheet.y, w: sheet.w, h: (proofsEnd + record.parts.owed.y) / 2 - sheet.y }
+const detail = { x: sheet.x + EDGE, y: sheet.y, w: sheet.w - EDGE * 2, h: (proofsEnd + record.parts.owed.y) / 2 - sheet.y }
 
 // The close crop for narrow screens: the screen's full width, from under the agreement summary to under the written name.
 const glass = signing.parts.glass
 const docEnd = signing.parts.doc.y + signing.parts.doc.h
 const namedEnd = signing.parts.named.y + signing.parts.named.h
-const close = { x: glass.x, y: docEnd + 1.5, w: glass.w, h: namedEnd + 9 - (docEnd + 1.5) }
+const close = { x: glass.x + EDGE, y: docEnd + 1.5, w: glass.w - EDGE * 2, h: namedEnd + 9 - (docEnd + 1.5) }
 
 const geometry = {
   about: 'Written by scripts/sayso-captures.mjs; do not edit by hand. Crops are in pixels of the master they are cut from. '
-    + 'Marks are fractions of the picture named: the signature box, and the height at which the signature\'s stroke is centred.',
+    + 'Marks are fractions of the picture named: the signature box, the height at which the signature\'s stroke is centered, '
+    + 'and the corner radius of the picture\'s outline as fractions of its width and height.',
   source: SOURCE,
   capturedAt: new Date().toISOString().slice(0, 10),
   crops: {
@@ -198,14 +209,19 @@ const geometry = {
     'sayso/signing': {
       signature: within(signing.parts.pad, whole(signing)),
       baseline: round((signing.parts.stroke.y + signing.parts.stroke.h / 2) / (signing.height / SCALE)),
+      corner: corner(signing.radius, whole(signing)),
     },
     'sayso/signing-close': {
       signature: within(signing.parts.pad, close),
       baseline: round((signing.parts.stroke.y + signing.parts.stroke.h / 2 - close.y) / close.h),
     },
+    'sayso/record': {
+      corner: corner(record.radius, whole(record)),
+    },
     'sayso/record-detail': {
       signature: within(record.parts.card, detail),
       baseline: round((record.parts.stroke.y + record.parts.stroke.h / 2 - detail.y) / detail.h),
+      corner: corner(sheet.radius, detail),
     },
   },
 }

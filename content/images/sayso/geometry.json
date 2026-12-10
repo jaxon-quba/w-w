@@ -1,21 +1,21 @@
 {
-  "about": "Written by scripts/sayso-captures.mjs; do not edit by hand. Crops are in pixels of the master they are cut from. Marks are fractions of the picture named: the signature box, and the height at which the signature's stroke is centred.",
+  "about": "Written by scripts/sayso-captures.mjs; do not edit by hand. Crops are in pixels of the master they are cut from. Marks are fractions of the picture named: the signature box, the height at which the signature's stroke is centered, and the corner radius of the picture's outline as fractions of its width and height.",
   "source": "https://sayso.ybxlabs.com/",
   "capturedAt": "2026-12-10",
   "crops": {
     "sayso/record": {
       "detail": {
-        "left": 74,
+        "left": 82,
         "top": 1389,
-        "width": 1856,
+        "width": 1840,
         "height": 2099
       }
     },
     "sayso/signing": {
       "close": {
-        "left": 74,
+        "left": 82,
         "top": 1784,
-        "width": 1856,
+        "width": 1840,
         "height": 1475
       }
     }
@@ -28,25 +28,39 @@
         "w": 0.8283,
         "h": 0.1947
       },
-      "baseline": 0.5782
+      "baseline": 0.5782,
+      "corner": {
+        "x": 0.1667,
+        "y": 0.0812
+      }
     },
     "sayso/signing-close": {
       "signature": {
-        "x": 0.0538,
+        "x": 0.0499,
         "y": 0.1288,
-        "w": 0.8924,
+        "w": 0.9001,
         "h": 0.5419
       },
       "baseline": 0.3997
     },
+    "sayso/record": {
+      "corner": {
+        "x": 0.1467,
+        "y": 0.0715
+      }
+    },
     "sayso/record-detail": {
       "signature": {
-        "x": 0.5467,
+        "x": 0.5471,
         "y": 0.6988,
-        "w": 0.3669,
+        "w": 0.3701,
         "h": 0.2054
       },
-      "baseline": 0.8015
+      "baseline": 0.8015,
+      "corner": {
+        "x": 0.0857,
+        "y": 0.0752
+      }
     }
   }
 }
