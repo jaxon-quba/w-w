@@ -11,7 +11,8 @@ const { open: openPalette } = usePalette()
 const { open: openMobileNav } = useMobileNav()
 
 const headerEl = ref<HTMLElement | null>(null)
-const surface = ref<'ink' | 'paper'>('ink')
+// The first paint uses what the page declares; after that the header measures (see readSurface).
+const surface = ref<'ink' | 'paper'>(route.meta.headerSurface === 'paper' ? 'paper' : 'ink')
 const scrolled = ref(false)
 const hidden = ref(false)
 const activeGroup = ref<string | null>(null)
@@ -134,6 +135,11 @@ const nuxtApp = useNuxtApp()
 nuxtApp.hook('page:finish', () => {
   closeNow()
   hidden.value = false
+  if (import.meta.client) requestAnimationFrame(readSurface)
+})
+// The new page is only in place once its transition has finished; until then
+// the old page may still be what lies under the header.
+nuxtApp.hook('page:transition:finish', () => {
   if (import.meta.client) requestAnimationFrame(readSurface)
 })
 </script>

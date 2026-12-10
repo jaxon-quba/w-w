@@ -160,6 +160,29 @@ test.describe('finding your way', () => {
   })
 })
 
+test.describe('the header', () => {
+  test('is drawn for the surface under it from the first paint, and follows it between pages', async ({ page, request, isMobile }) => {
+    // Before any script runs: a policy page opens on paper, the others on ink.
+    expect(await (await request.get('/privacy-policy')).text()).toMatch(/<header class="site-header[^"]*" data-surface="paper"/)
+    expect(await (await request.get('/pricing')).text()).toMatch(/<header class="site-header[^"]*" data-surface="ink"/)
+
+    await visit(page, '/privacy-policy')
+    const header = page.locator('header.site-header')
+    await expect(header).toHaveAttribute('data-surface', 'paper')
+
+    // Going to a page that opens on ink, without a full page load.
+    if (isMobile) {
+      await page.getByRole('button', { name: 'Open menu' }).click()
+      await page.getByRole('dialog', { name: 'Menu' }).locator('a.mobile-group-trigger', { hasText: 'Pricing' }).click()
+    }
+    else {
+      await header.getByRole('link', { name: 'Pricing' }).click()
+    }
+    await expect(page).toHaveURL(/\/pricing$/)
+    await expect(header).toHaveAttribute('data-surface', 'ink')
+  })
+})
+
 test.describe('addresses', () => {
   const moved: [from: string, to: string, status: number][] = [
     ['/services/flavorai', '/products/flavorai', 301],
