@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { formatAddress, legalLinks, navigation, site } from '#content'
+import { legalLinks, navigation, site } from '#content'
 
 const groups = navigation()
 const year = new Date().getFullYear()
-const address = formatAddress()
 </script>
 
 <template>
@@ -45,8 +44,11 @@ const address = formatAddress()
             </h2>
             <ul class="mt-4 grid gap-0.5">
               <li><a :href="`mailto:${site.contact.email}`" class="footer-link">{{ site.contact.email }}</a></li>
-              <li><a :href="site.contact.phoneHref" class="footer-link">{{ site.contact.phone }}</a></li>
-              <li><a :href="site.contact.telegram.url" target="_blank" rel="noopener" class="footer-link">Telegram {{ site.contact.telegram.handle }}</a></li>
+              <li>
+                <a :href="site.contact.telegram.url" target="_blank" rel="noopener" class="footer-link">
+                  Telegram<span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
               <li><NuxtLink to="/start" class="footer-link">Start a project</NuxtLink></li>
               <!-- A full page load on purpose: the payment pages run in their own layout. -->
               <li><a href="/payment" class="footer-link">Pay an invoice</a></li>
@@ -61,14 +63,7 @@ const address = formatAddress()
       </div>
 
       <div class="footer-bottom">
-        <p>
-          © {{ year }} {{ site.name }}. All rights reserved.
-          <span class="footer-dot" />
-          <span class="whitespace-nowrap">{{ site.registration.number }}</span>
-        </p>
-        <address class="not-italic">
-          {{ address }}
-        </address>
+        <p>© {{ year }} {{ site.name }}. All rights reserved.</p>
         <ul class="flex flex-wrap gap-x-5 gap-y-1">
           <li v-for="link in legalLinks" :key="link.href">
             <NuxtLink :to="link.href" class="footer-legal">
@@ -197,25 +192,11 @@ const address = formatAddress()
   color: var(--faint);
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
   .footer-bottom {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
     gap: 2rem;
   }
-
-  .footer-bottom address {
-    text-align: center;
-  }
-}
-
-.footer-dot {
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  margin: 0 0.5rem 0.2em;
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: middle;
 }
 </style>

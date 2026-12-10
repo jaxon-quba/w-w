@@ -42,7 +42,7 @@ export const home = {
   disciplines: {
     label: 'What converges',
     title: 'Four disciplines. _One_ team.' satisfies Inline,
-    intro: 'Each of these is a specialism on its own. The value is in having them answer to the same people.',
+    intro: 'Each of these is a specialty on its own. The value is in having them answer to the same people.',
     slugs: ['ai-ml', 'web3', 'architectural-planning', 'open-source'],
   },
 
@@ -55,7 +55,7 @@ export const home = {
   services: {
     label: 'Services',
     title: 'Hire the team that _builds_ the products.' satisfies Inline,
-    intro: 'Every enterprise has its own technical hurdles. Beyond our products, we step in as architectural partners with services designed to scale alongside your organisation.',
+    intro: 'Every enterprise has its own technical hurdles. Beyond our products, we step in as architectural partners with services designed to scale alongside your organization.',
   },
 
   process: {

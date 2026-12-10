@@ -95,8 +95,8 @@ onBeforeUnmount(() => {
     <a :href="site.contact.telegram.url" target="_blank" rel="noopener" class="action-bar-icon" aria-label="Message us on Telegram (opens in a new tab)">
       <Icon name="ph:telegram-logo" />
     </a>
-    <a :href="site.contact.phoneHref" class="action-bar-icon" aria-label="Call us">
-      <Icon name="ph:phone" />
+    <a :href="`mailto:${site.contact.email}`" class="action-bar-icon" aria-label="Email us">
+      <Icon name="ph:envelope-simple" />
     </a>
   </div>
 </template>

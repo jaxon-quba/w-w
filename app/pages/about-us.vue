@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { aboutPage, formatAddress, listProducts, site } from '#content'
+import { aboutPage, listProducts, listServices, site } from '#content'
 
 const about = aboutPage
 const products = listProducts()
-const address = formatAddress()
+const productNames = products.map(product => product.name).join(', ')
+const serviceNames = listServices().map(service => service.short).join(', ')
 
 const { canonical } = usePageSeo(about.seo)
 const config = useRuntimeConfig().public
@@ -39,7 +40,7 @@ const productCards = products.map(product => ({
         <figure class="about-figure">
           <Pic
             name="brand/threads-converge"
-            alt="Many fine threads of different colours sweeping in from the left and converging into a single teal strand."
+            alt="Many fine threads of different colors sweeping in from the left and converging into a single teal strand."
             sizes="(min-width: 64rem) 32rem, 100vw"
             eager
             img-class="size-full object-cover"
@@ -92,30 +93,30 @@ const productCards = products.map(product => ({
           <Headline :text="about.facts.title" class="t-h2 mt-7" />
           <dl class="about-facts ruled" data-reveal>
             <div>
-              <dt>Legal name</dt>
+              <dt>Company</dt>
               <dd>{{ site.name }} <span class="text-muted">(formerly {{ site.formerName }})</span></dd>
             </div>
             <div>
-              <dt>Registration</dt>
-              <dd>{{ site.registration.scheme }}<br>{{ site.registration.number }}</dd>
+              <dt>Products</dt>
+              <dd>{{ productNames }}</dd>
             </div>
             <div>
-              <dt>Registered address</dt>
-              <dd>{{ address }}</dd>
+              <dt>Services</dt>
+              <dd>{{ serviceNames }}</dd>
             </div>
             <div>
               <dt>How we work</dt>
               <dd>{{ site.workingModel }}</dd>
             </div>
             <div>
-              <dt>Governing law</dt>
-              <dd>{{ site.governingLaw }}</dd>
+              <dt>Contracts</dt>
+              <dd>Statement of Work or Enterprise Agreement</dd>
             </div>
             <div>
               <dt>Contact</dt>
               <dd>
                 <a :href="`mailto:${site.contact.email}`" class="underline decoration-rule-strong underline-offset-4 hover:text-accent">{{ site.contact.email }}</a><br>
-                <a :href="site.contact.phoneHref" class="underline decoration-rule-strong underline-offset-4 hover:text-accent">{{ site.contact.phone }}</a>
+                <NuxtLink to="/contact-us" class="underline decoration-rule-strong underline-offset-4 hover:text-accent">All contact details</NuxtLink>
               </dd>
             </div>
           </dl>

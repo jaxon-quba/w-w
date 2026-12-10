@@ -64,7 +64,7 @@ export const roleBodies: Record<string, Block[]> = {
     {
       kind: 'list',
       items: [
-        "Build and optimise LLM-based applications (RAG, agents, tool-use).",
+        "Build and optimize LLM-based applications (RAG, agents, tool-use).",
         "Develop evaluation frameworks and prompt engineering strategies.",
         "Work with vector databases (Pinecone, Weaviate, Cloudflare Vectorize).",
         "Deploy models on cloud infrastructure with efficient inference pipelines.",
@@ -90,7 +90,7 @@ export const roleBodies: Record<string, Block[]> = {
       items: [
         "Architect and implement features end-to-end across frontend and backend.",
         "Work with Vue/Nuxt, React/Next.js, Node.js, Go, Rust and TypeScript daily.",
-        "Design and optimise PostgreSQL and Redis-based data stores.",
+        "Design and optimize PostgreSQL and Redis-based data stores.",
         "Participate in code reviews and mentor junior engineers.",
         "Deploy and manage services on Cloudflare Workers, AWS, GCP, Azure, and oracle.",
       ],
@@ -101,7 +101,7 @@ export const roleBodies: Record<string, Block[]> = {
       items: [
         "4+ years of professional full-stack experience.",
         "Strong proficiency in TypeScript, Node.js, Go, Rust and at least one modern frontend framework.",
-        "Experience with CI/CD pipelines, containerisation, and cloud platforms.",
+        "Experience with CI/CD pipelines, containerization, and cloud platforms.",
         "Confident communication skills and a bias for shipping.",
       ],
     },

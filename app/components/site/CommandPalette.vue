@@ -41,8 +41,7 @@ const entries: Entry[] = [
   { id: 'brief', title: 'Start a project', detail: 'Four short steps to a tailored plan', group: 'Actions', icon: 'ph:paper-plane-tilt', run: () => openBrief() },
   { id: 'email', title: 'Email us', detail: site.contact.email, group: 'Actions', icon: 'ph:envelope-simple', run: leave(`mailto:${site.contact.email}`) },
   { id: 'telegram', title: 'Message us on Telegram', detail: site.contact.telegram.handle, group: 'Actions', icon: 'ph:telegram-logo', run: () => { window.open(site.contact.telegram.url, '_blank', 'noopener') } },
-  { id: 'call', title: 'Call us', detail: site.contact.phone, group: 'Actions', icon: 'ph:phone', run: leave(site.contact.phoneHref) },
-  { id: 'pay', title: 'Pay an invoice', detail: 'Razorpay, PhonePe or Zoho Payments', group: 'Actions', icon: 'ph:credit-card', run: leave('/payment') },
+  { id: 'pay', title: 'Pay an invoice', detail: 'Secure online checkout', group: 'Actions', icon: 'ph:credit-card', run: leave('/payment') },
   ...listPages()
     .filter(page => page.path !== '/start')
     .map((page): Entry => ({

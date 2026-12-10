@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { formatAddress, legalLinks, site, trustPage } from '#content'
+import { legalLinks, site, trustPage } from '#content'
 
 const trust = trustPage
-const address = formatAddress()
 
 usePageSeo(trust.seo)
 </script>
@@ -94,16 +93,16 @@ usePageSeo(trust.seo)
               <dd>{{ site.name }} <span class="text-muted">(formerly {{ site.formerName }})</span></dd>
             </div>
             <div>
-              <dt>Registration</dt>
-              <dd>{{ site.registration.scheme }}, {{ site.registration.number }}</dd>
+              <dt>Contracts</dt>
+              <dd>Statement of Work or Enterprise Agreement, with deliverables, timelines and service levels</dd>
             </div>
             <div>
-              <dt>Registered address</dt>
-              <dd>{{ address }}</dd>
+              <dt>Security contact</dt>
+              <dd><a :href="`mailto:${site.contact.email}`" class="underline underline-offset-4 hover:text-accent">{{ site.contact.email }}</a></dd>
             </div>
             <div>
-              <dt>Governing law</dt>
-              <dd>{{ site.governingLaw }}</dd>
+              <dt>Registered office</dt>
+              <dd><NuxtLink to="/contact-us#company" class="underline underline-offset-4 hover:text-accent">Published on the contact page</NuxtLink></dd>
             </div>
             <div>
               <dt>Policies</dt>

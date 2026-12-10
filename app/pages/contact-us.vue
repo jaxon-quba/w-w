@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { formatAddress, site } from '#content'
+import { site } from '#content'
 
-const address = formatAddress()
 const copied = ref('')
 
 const { canonical } = usePageSeo({
   title: 'Contact YBX Labs',
-  description: 'Get in touch with the YBX Labs team by email, phone, Telegram or a short form. We reply within 24 hours on business days.',
+  description: 'Get in touch with the YBX Labs team by email, on Telegram or through a short form. We reply within 24 hours on business days.',
 })
 
 const config = useRuntimeConfig().public
@@ -31,7 +30,6 @@ async function copy(text: string, field: string) {
 
 const channels = [
   { id: 'email', label: 'Email', value: site.contact.email, href: `mailto:${site.contact.email}`, icon: 'ph:envelope-simple' },
-  { id: 'phone', label: 'Phone', value: site.contact.phone, href: site.contact.phoneHref, icon: 'ph:phone' },
   { id: 'telegram', label: 'Telegram', value: site.contact.telegram.handle, href: site.contact.telegram.url, icon: 'ph:telegram-logo' },
 ]
 </script>
@@ -70,20 +68,6 @@ const channels = [
           <aside class="contact-aside">
             <div>
               <h2 class="t-label text-faint">
-                Registered address
-              </h2>
-              <address class="mt-3 text-[1.05rem] not-italic leading-relaxed">
-                {{ site.name }}<br>
-                {{ address }}
-              </address>
-              <p class="mt-3 text-sm text-muted">
-                {{ site.registration.scheme }}<br>
-                {{ site.registration.number }}
-              </p>
-            </div>
-
-            <div>
-              <h2 class="t-label text-faint">
                 Follow
               </h2>
               <ul class="mt-3 flex flex-wrap gap-2">
@@ -119,6 +103,17 @@ const channels = [
             <div class="border-t border-rule pt-8">
               <TrustNotes />
             </div>
+
+            <!-- Small print on purpose: payment providers require a published address and phone number. -->
+            <div id="company" class="contact-office scroll-mt-28 border-t border-rule pt-6">
+              <h2 class="t-label text-faint">
+                Registered office
+              </h2>
+              <address class="mt-2 not-italic">
+                {{ site.name }}, {{ site.registeredOffice.address }}<br>
+                <a :href="site.registeredOffice.phoneHref" class="hover:text-fg">{{ site.registeredOffice.phone }}</a>
+              </address>
+            </div>
           </aside>
         </div>
       </div>
@@ -141,7 +136,8 @@ const channels = [
 
 @media (min-width: 48rem) {
   .contact-channels {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 44rem;
   }
 }
 
@@ -270,5 +266,11 @@ const channels = [
 
 .contact-departments a:hover {
   color: var(--accent);
+}
+
+.contact-office {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
 }
 </style>

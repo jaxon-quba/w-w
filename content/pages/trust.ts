@@ -56,7 +56,7 @@ export const trust = {
         'Encrypted data in transit and secure, isolated environments.',
         'Automated threat and vulnerability scanning, and continuous architectural audits.',
         'Strict authorization layers on data flows, and system telemetry from day one.',
-        'Open-source dependencies scanned for vulnerabilities and checked for licence compliance.',
+        'Open-source dependencies scanned for vulnerabilities and checked for license compliance.',
       ],
       source: { label: 'Architecture planning', href: '/services/architectural-planning' },
     },
@@ -66,7 +66,7 @@ export const trust = {
       title: 'Card details never touch _our_ servers.' satisfies Inline,
       icon: 'ph:credit-card',
       points: [
-        'Payments on this site are taken by Razorpay, PhonePe or Zoho Payments in their own secure checkout.',
+        'Payments on this site are taken in the payment provider\'s own secure checkout.',
         'Every payment is verified with the gateway from our server before it is confirmed.',
         'Billing disputes are reviewed when raised within 14 days of the invoice.',
       ],
@@ -86,7 +86,7 @@ export const trust = {
       {
         slug: 'flavorai-api',
         name: 'FlavorAI API',
-        body: 'Self-hosted under an enterprise licence, with the provider accounts you connect. Requests run through infrastructure you control.',
+        body: 'Self-hosted under an enterprise license, with the provider accounts you connect. Requests run through infrastructure you control.',
       },
       {
         slug: 'flavorgpt',
@@ -119,7 +119,7 @@ export const trust = {
 
   company: {
     label: 'Who you are dealing with',
-    title: 'A registered company with _published_ terms.' satisfies Inline,
+    title: 'Published terms, named _contacts_.' satisfies Inline,
   },
 
   report: {

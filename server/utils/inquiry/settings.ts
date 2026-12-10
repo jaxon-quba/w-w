@@ -66,7 +66,7 @@ export function getInquirySettings(event: H3Event): InquirySettings {
     database: bindings.DB,
     rateLimiter: bindings.INQUIRY_LIMITER,
     resendApiKey: readSetting(event, 'RESEND_API_KEY'),
-    emailTo: readSetting(event, 'CONTACT_EMAIL_TO') ?? 'hello@ybxlabs.com',
+    emailTo: readSetting(event, 'CONTACT_EMAIL_TO') ?? 'hi@ybxlabs.com',
     emailFrom: readSetting(event, 'CONTACT_EMAIL_FROM') ?? 'website@ybxlabs.com',
     webhookUrl: readSetting(event, 'BACKEND_WEBHOOK_URL'),
     webhookSecret: readSetting(event, 'BACKEND_WEBHOOK_SECRET'),

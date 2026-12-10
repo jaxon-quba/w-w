@@ -5,6 +5,7 @@ import {
   listRoles, listServices, navigation, pricingPage, scenes, site, trustPage,
 } from '#content'
 import { findLegalBody, findRoleBody } from '#content/bodies'
+import { roleBodies } from '#content/role-bodies'
 import { parseInline } from '#shared/inline'
 
 const products = listProducts()
@@ -103,9 +104,40 @@ describe('content', () => {
   })
 
   it('states the company facts', () => {
-    expect(site.registration.number).toBe('UDYAM-GJ-30-0012290')
-    expect(site.contact.phoneHref).toBe(`tel:${site.contact.phone.replace(/\s/g, '')}`)
-    expect(site.contact.email).toContain('@')
+    expect(site.contact.email).toMatch(/^[a-z]+@ybxlabs\.com$/)
+    expect(site.registeredOffice.phoneHref).toBe(`tel:${site.registeredOffice.phone.replace(/\s/g, '')}`)
+  })
+})
+
+/**
+ * The site speaks to a global audience. These rules cover the copy in
+ * `content/`; the browser tests check the finished pages for the same things.
+ * The policies are word for word and are not covered, and neither is the
+ * registered office, which is shown once, in small print, on the contact page.
+ */
+describe('global positioning', () => {
+  const { registeredOffice: _office, ...publicSite } = site
+  const copy = strings([
+    products, services, roles, roleBodies, homePage, aboutPage, trustPage, careers, scenes,
+    navigation(), pages, publicSite,
+  ])
+
+  it('keeps local-market details out of the copy', () => {
+    const local = /₹|\bINR\b|rupee|Udyam|MSME|\+91|\bIndia\b|Gujarat|Ahmedabad|\.co\.in\b/i
+    expect(copy.filter(text => local.test(text))).toEqual([])
+  })
+
+  it('is written in US spelling', () => {
+    const ise = ['optim', 'organ', 'special', 'central', 'custom', 'priorit', 'minim', 'maxim', 'monet', 'modern', 'recogn', 'author',
+      'summar', 'standard', 'synchron', 'personal', 'visual', 'util', 'container', 'decentral', 'categor', 'final', 'normal', 'initial', 'real']
+    const british = new RegExp([
+      `\\b(?:${ise.join('|')})is(?:e|ed|es|ing|ation|ations)\\b`,
+      '\\banalys(?:e|ed|es|ing)\\b',
+      '\\b(?:licence|defence|offence|colour|behaviour|favour|honour|labour|neighbour|fibre|centre|metre|theatre|catalogue|judgement|specialism)',
+      '\\b(?:programmes?|whilst)\\b',
+      '\\b(?:label|model|travel|cancel|signal)l(?:ed|ing)\\b',
+    ].join('|'), 'i')
+    expect(copy.filter(text => british.test(text))).toEqual([])
   })
 })
 

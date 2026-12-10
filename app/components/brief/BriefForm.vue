@@ -214,6 +214,9 @@ const summary = computed(() => [
 const mailtoHref = computed(() =>
   `mailto:${site.contact.email}?subject=${encodeURIComponent('Project brief')}&body=${encodeURIComponent(summary.value)}`)
 
+const followUpHref = computed(() =>
+  `mailto:${site.contact.email}?subject=${encodeURIComponent(`Project brief ${reference.value}`)}`)
+
 const telegramHref = computed(() => {
   const text = reference.value
     ? `Hi, I just sent a project brief on ybxlabs.com. My reference is ${reference.value}.`
@@ -243,8 +246,8 @@ const headingTag = computed(() => (props.page ? 'h2' : 'h3'))
         <Btn :to="telegramHref" variant="secondary">
           Message us on Telegram
         </Btn>
-        <Btn :to="site.contact.phoneHref" variant="secondary" :arrow="false">
-          <Icon name="ph:phone" /> Call {{ site.contact.phone }}
+        <Btn :to="followUpHref" variant="secondary" :arrow="false">
+          <Icon name="ph:envelope-simple" /> Email us
         </Btn>
       </div>
     </div>
@@ -452,7 +455,6 @@ const headingTag = computed(() => (props.page ? 'h2' : 'h3'))
           <div v-if="unavailable" class="mt-3 flex flex-wrap gap-2">
             <a :href="mailtoHref" class="btn btn-secondary btn-sm">Send by email</a>
             <a :href="telegramHref" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Send on Telegram</a>
-            <a :href="site.contact.phoneHref" class="btn btn-secondary btn-sm">Call us</a>
           </div>
         </div>
 

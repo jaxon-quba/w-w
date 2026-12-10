@@ -20,7 +20,7 @@ export const services: Service[] = [
       'The same engineering that runs FlavorAI and FlavorGPT, applied to your systems. We connect models to the data and tools you already have, check what they produce, and leave you with something your team can operate.',
     icon: 'ph:brain',
     image: 'services/ai-ml',
-    imageAlt: 'Glowing fibres joining a lattice of clear glass spheres, like nodes in a network.',
+    imageAlt: 'Glowing fibers joining a lattice of clear glass spheres, like nodes in a network.',
     capabilitiesTitle: 'From a first model to a _fleet_ of them.',
     capabilities: [
       {
@@ -40,7 +40,7 @@ export const services: Service[] = [
       },
       {
         title: 'Custom model training',
-        body: 'Fine-tune and train dedicated models on your proprietary data for specialised tasks. Custom-trained models are yours once the work is paid for.',
+        body: 'Fine-tune and train dedicated models on your proprietary data for specialized tasks. Custom-trained models are yours once the work is paid for.',
         icon: 'ph:graduation-cap',
       },
       {
@@ -94,7 +94,7 @@ export const services: Service[] = [
       },
       {
         title: 'Smart contract development and auditing',
-        body: 'We write, test and deploy rigorous smart contracts, minimising vulnerability surfaces and ensuring fault-tolerant execution on public or private ledgers.',
+        body: 'We write, test and deploy rigorous smart contracts, minimizing vulnerability surfaces and ensuring fault-tolerant execution on public or private ledgers.',
         icon: 'ph:file-code',
       },
       {
@@ -143,12 +143,12 @@ export const services: Service[] = [
     capabilities: [
       {
         title: 'Performance-driven stack',
-        body: 'We prioritise enterprise-grade, memory-safe languages like Golang and Rust, so your backend handles intense, multi-threaded workloads without bottlenecking.',
+        body: 'We prioritize enterprise-grade, memory-safe languages like Golang and Rust, so your backend handles intense, multi-threaded workloads without bottlenecking.',
         icon: 'ph:lightning',
       },
       {
         title: 'Containerization and deployment',
-        body: 'We design optimised, easily deployable server environments using Docker and modern panel-managed systems, with consistent staging and production environments.',
+        body: 'We design optimized, easily deployable server environments using Docker and modern panel-managed systems, with consistent staging and production environments.',
         icon: 'ph:package',
       },
       {
@@ -182,7 +182,7 @@ export const services: Service[] = [
       'Open-source software accelerates development, but bringing it into an enterprise environment requires strict governance, security auditing and long-term maintenance planning. We act as your architectural partner to do it safely.',
     icon: 'ph:git-branch',
     image: 'services/open-source',
-    imageAlt: 'Loose threads in many colours woven into one dense teal fabric, photographed close up.',
+    imageAlt: 'Loose threads in many colors woven into one dense teal fabric, photographed close up.',
     capabilitiesTitle: 'What we _do_.',
     capabilities: [
       {
@@ -210,7 +210,7 @@ export const services: Service[] = [
     seo: {
       title: 'Open-source strategy, auditing and maintenance',
       description:
-        'YBX Labs helps enterprises adopt open source safely: tool selection and integration, dependency and licence auditing, custom modifications and long-term maintenance.',
+        'YBX Labs helps enterprises adopt open source safely: tool selection and integration, dependency and license auditing, custom modifications and long-term maintenance.',
     },
     provenance,
   },
@@ -294,9 +294,9 @@ export const services: Service[] = [
     },
     faq: [
       { q: 'Can I suggest a tech stack not listed here?', a: 'Absolutely. Share your preference and we will confirm compatibility.' },
-      { q: 'What if my project involves legacy systems?', a: 'We modernise outdated architectures, for example migrating monolithic apps to microservices.' },
+      { q: 'What if my project involves legacy systems?', a: 'We modernize outdated architectures, for example migrating monolithic apps to microservices.' },
       { q: 'How do you handle communication?', a: 'Slack or Teams for quick chats, Zoom for weekly deep-dives, and Jira or Asana for task tracking.' },
-      { q: 'What about timelines for urgent projects?', a: 'We prioritise speed without compromising quality. Ask about our "Rapid Launch" package.' },
+      { q: 'What about timelines for urgent projects?', a: 'We prioritize speed without compromising quality. Ask about our "Rapid Launch" package.' },
       { q: 'Can you scale the team mid-project?', a: 'Yes. We adjust resources based on your evolving needs.' },
       { q: 'How fast can we start?', a: 'Share your project idea and vision, get a tailored plan with scope, timeline and cost, and development can start within 48 hours.' },
     ],
@@ -371,7 +371,7 @@ export const services: Service[] = [
       'Get your team up to speed with our experts in modern technologies. Our goal is to change the way we approach knowledge, learning and education through hands-on training tailored to your needs.',
     icon: 'ph:chalkboard-teacher',
     image: 'services/workshops',
-    imageAlt: 'Seven thread spools in graded colours standing in a row on a pale wooden shelf.',
+    imageAlt: 'Seven thread spools in graded colors standing in a row on a pale wooden shelf.',
     capabilitiesTitle: 'How a workshop _runs_.',
     capabilities: [
       {

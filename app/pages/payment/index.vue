@@ -175,7 +175,7 @@ const router = useRouter()
 
 // Form data
 const amount = ref('')
-const selectedCurrency = ref('INR')
+const selectedCurrency = ref('USD')
 const loading = ref(false)
 const amountError = ref('')
 const currencySearch = ref('')

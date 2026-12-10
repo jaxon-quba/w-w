@@ -30,16 +30,16 @@ const copy = homePage.trust
 
       <dl class="trust-facts" data-reveal>
         <div>
-          <dt>Registered</dt>
-          <dd>{{ site.registration.label }} {{ site.registration.number }}</dd>
+          <dt>Contracts</dt>
+          <dd>Statement of Work or Enterprise Agreement</dd>
         </div>
         <div>
-          <dt>Based in</dt>
-          <dd>{{ site.address.region }}, {{ site.address.country }} · {{ site.workingModel }}</dd>
+          <dt>Ownership</dt>
+          <dd>Custom deliverables are yours on full payment</dd>
         </div>
         <div>
-          <dt>Governing law</dt>
-          <dd>{{ site.governingLaw }}</dd>
+          <dt>How we work</dt>
+          <dd>{{ site.workingModel }}, with weekly syncs</dd>
         </div>
         <div>
           <dt>Policies</dt>

@@ -28,7 +28,7 @@ useStructuredData({
     <PageHero
       label="Services"
       title="Hire the team that _builds_ the products."
-      lead="Every enterprise has its own technical hurdles. Beyond our products, we step in as architectural partners with targeted, specialised services designed to scale alongside your organisation."
+      lead="Every enterprise has its own technical hurdles. Beyond our products, we step in as architectural partners with targeted, specialized services designed to scale alongside your organization."
     >
       <template #actions>
         <Btn brief size="lg">

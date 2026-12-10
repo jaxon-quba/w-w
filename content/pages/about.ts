@@ -10,13 +10,13 @@ export const about = {
   seo: {
     title: 'About YBX Labs',
     description:
-      'YBX Labs builds technology infrastructure for the modern enterprise: proprietary AI and Web3 products, and specialised engineering services. Formerly YesbhautikX.',
+      'YBX Labs builds technology infrastructure for the modern enterprise: proprietary AI and Web3 products, and specialized engineering services. Formerly YesbhautikX.',
   } satisfies Seo,
 
   label: 'About',
   headline: 'We strip away the hype and build what _actually matters_.' satisfies Inline,
   intro:
-    'YBX Labs builds robust technology infrastructure for the modern enterprise. We focus strictly on high-performance solutions across artificial intelligence, machine learning and Web3, delivering both proprietary products and specialised engineering services.',
+    'YBX Labs builds robust technology infrastructure for the modern enterprise. We focus strictly on high-performance solutions across artificial intelligence, machine learning and Web3, delivering both proprietary products and specialized engineering services.',
 
   story: {
     label: 'What we believe',
@@ -36,7 +36,7 @@ export const about = {
   help: {
     label: 'How we help',
     title: 'Architectural partners, not a _vendor_.' satisfies Inline,
-    body: 'Every enterprise has unique technical hurdles. Beyond our core product lineup, we step in as architectural partners to provide targeted, specialised services designed to scale alongside your organisation.',
+    body: 'Every enterprise has unique technical hurdles. Beyond our core product lineup, we step in as architectural partners to provide targeted, specialized services designed to scale alongside your organization.',
     items: [
       {
         slug: 'ai-ml',
@@ -56,7 +56,7 @@ export const about = {
       {
         slug: 'open-source',
         title: 'Open-Source Management',
-        body: 'We help organisations strategically and securely implement, maintain and contribute to open-source software at an enterprise scale.',
+        body: 'We help organizations strategically and securely implement, maintain and contribute to open-source software at an enterprise scale.',
       },
     ],
   },

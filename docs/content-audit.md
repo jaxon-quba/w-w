@@ -32,7 +32,7 @@ Where the words, numbers and pictures on the site come from, and what to read, c
 | `content/services.ts` | mixed | https://ybxlabs.com/services/* and https://ybxlabs.com/about-us | Capabilities, stacks, process, reasons and questions are carried from the previous service pages. Headlines are new wording. The "AI and Machine Learning" page is new: its summary comes from the About page and its capability list restates what FlavorAI and FlavorGPT already do. Read it before launch. |
 | `content/careers.ts` | carried | https://ybxlabs.com/careers | Roles, perks and the application steps are carried over. When a role is filled, remove it here and remove its description from content/role-bodies.ts. |
 | `content/legal/index.ts` | carried | https://ybxlabs.com/privacy-policy, /terms-conditions, /refund-policy | The three policies, word for word. Each policy's text is in the file named after it in this folder; its title and dates are listed here. |
-| `content/site.ts` | carried | https://ybxlabs.com (footer, contact page, terms and conditions) | Company facts. Every page and the structured data read them from here, so a fact is corrected in one place. |
+| `content/site.ts` | carried | https://ybxlabs.com (footer, contact page, terms and conditions) | Company facts. Every page and the structured data read them from here, so a fact is corrected in one place. The public contact address is hi@ybxlabs.com: make sure that mailbox exists and is read before launch. The registered office and its phone number are shown on the Contact page only, in small print, because payment providers require a merchant to publish them. |
 
 Files with no note of their own:
 

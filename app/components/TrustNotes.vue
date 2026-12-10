@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { site } from '#content'
 
-/** The assurances shown beside every form: who you are writing to, how fast they answer, and what happens to your details. */
+/** The assurances shown beside every form: how fast a person answers, who owns the work, and what happens to your details. */
 withDefaults(defineProps<{ layout?: 'stack' | 'row' }>(), { layout: 'stack' })
 
 // Only name Turnstile where the security check is actually switched on.
@@ -15,8 +15,8 @@ const { isRequired: hasTurnstile } = useTurnstileRequired()
       <span><strong>{{ site.contact.responseShort }}.</strong> A person reads every message.</span>
     </li>
     <li>
-      <Icon name="ph:seal-check" />
-      <span><strong>A registered company.</strong> {{ site.registration.label }} {{ site.registration.number }}, {{ site.address.region }}, {{ site.address.country }}.</span>
+      <Icon name="ph:key" />
+      <span><strong>What we build for you is yours.</strong> On full payment you own the deliverables in your Statement of Work. <NuxtLink to="/terms-conditions" class="underline underline-offset-4">Terms</NuxtLink>.</span>
     </li>
     <li>
       <Icon name="ph:lock-key" />

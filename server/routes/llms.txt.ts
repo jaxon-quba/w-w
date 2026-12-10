@@ -1,4 +1,4 @@
-import { formatAddress, listPages, listProducts, listServices, site } from '#content'
+import { listPages, listProducts, listServices, site } from '#content'
 
 /**
  * /llms.txt: a plain-text guide to the site for AI assistants, in the
@@ -20,9 +20,8 @@ export default defineEventHandler((event) => {
     '',
     `> ${site.description}`,
     '',
-    `${site.name} (formerly ${site.formerName}) is a technology company registered in India (${site.registration.label} ${site.registration.number}). It is ${site.workingModel.toLowerCase()}.`,
-    `Contact: ${site.contact.email}, ${site.contact.phone}, Telegram ${site.contact.telegram.handle}. ${site.contact.responseShort}.`,
-    `Registered address: ${formatAddress()}.`,
+    `${site.name} (formerly ${site.formerName}) is a technology company that builds its own AI and Web3 products and provides engineering services to enterprises. It is ${site.workingModel.toLowerCase()}.`,
+    `Contact: ${site.contact.email}, or the project brief at ${link('/start')}. ${site.contact.responseShort}.`,
     '',
     '## Products',
     '',

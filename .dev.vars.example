@@ -16,7 +16,7 @@
 
 # Email to the team through Resend (https://resend.com). The sending domain must be verified in Resend.
 RESEND_API_KEY=
-# Who receives the email. Several addresses can be separated by commas. Default: hello@ybxlabs.com
+# Who receives the email. Several addresses can be separated by commas. Default: hi@ybxlabs.com
 CONTACT_EMAIL_TO=
 # The sender shown on that email. Default: website@ybxlabs.com
 CONTACT_EMAIL_FROM=

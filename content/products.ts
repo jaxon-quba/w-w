@@ -43,7 +43,7 @@ export const products: Product[] = [
       },
       {
         title: 'Deep telemetry and prompt management',
-        body: 'Track exactly how your models are performing: granular telemetry on prompt effectiveness, token usage and latency, so you can optimise your AI operations in real time.',
+        body: 'Track exactly how your models are performing: granular telemetry on prompt effectiveness, token usage and latency, so you can optimize your AI operations in real time.',
         icon: 'ph:chart-line-up',
       },
       {
@@ -90,7 +90,7 @@ export const products: Product[] = [
     kicker: 'AI asset management',
     headline: '200+ models behind _one_ endpoint.',
     summary:
-      'Manage your AI APIs and assets within one centralised infrastructure, and reach every model through a single OpenAI-compatible API endpoint.',
+      'Manage your AI APIs and assets within one centralized infrastructure, and reach every model through a single OpenAI-compatible API endpoint.',
     lead:
       'FlavorAI API consolidates all your AI assets into one secure infrastructure with a unified API endpoint. Connect the providers you already use, set the rules in a GUI, and call everything in the OpenAI API format. It suits enterprises scaling AI-driven products or automating workflows.',
     scene: 'router',
@@ -101,7 +101,7 @@ export const products: Product[] = [
     facts: [
       { value: '200+', label: 'AI models reachable through one API' },
       { value: '1', label: 'Endpoint, in the OpenAI API format' },
-      { value: 'Self-hosted', label: 'Runs on your servers under an enterprise licence' },
+      { value: 'Self-hosted', label: 'Runs on your servers under an enterprise license' },
     ],
     featuresTitle: 'Every model you pay for, in _one_ place.',
     features: [
@@ -122,12 +122,12 @@ export const products: Product[] = [
       },
       {
         title: 'Configured in a GUI',
-        body: 'Customise the platform, internal users, API behaviour and more from an interface, not from config files.',
+        body: 'Customize the platform, internal users, API behavior and more from an interface, not from config files.',
         icon: 'ph:sliders-horizontal',
       },
       {
         title: 'Keys and usage in one view',
-        body: 'Manage your AI ecosystem, monitor usage telemetry and control API keys from a single command centre.',
+        body: 'Manage your AI ecosystem, monitor usage telemetry and control API keys from a single command center.',
         icon: 'ph:key',
       },
       {
@@ -140,7 +140,7 @@ export const products: Product[] = [
       title: 'Live in _three_ steps.',
       items: [
         { title: 'Connect', body: 'Add your external AI providers and APIs, such as OpenAI, AWS Bedrock, Claude and OpenRouter.' },
-        { title: 'Customise', body: 'Set up the platform, internal users and API behaviour through the GUI.' },
+        { title: 'Customize', body: 'Set up the platform, internal users and API behavior through the GUI.' },
         { title: 'Call', body: 'Create your API and start using it with the unified OpenAI API structure.' },
       ],
     },
@@ -217,7 +217,7 @@ export const products: Product[] = [
       },
       {
         title: 'Custom model training',
-        body: 'Fine-tune and train dedicated models exclusively on your proprietary enterprise data for highly specialised tasks.',
+        body: 'Fine-tune and train dedicated models exclusively on your proprietary enterprise data for highly specialized tasks.',
         icon: 'ph:brain',
       },
       {
@@ -231,8 +231,8 @@ export const products: Product[] = [
         icon: 'ph:paint-brush-broad',
       },
       {
-        title: 'Flexible monetisation',
-        body: 'Monetise your AI deployments with built-in payment integrations for Stripe, PayPal and crypto.',
+        title: 'Flexible monetization',
+        body: 'Monetize your AI deployments with built-in payment integrations for Stripe, PayPal and crypto.',
         icon: 'ph:credit-card',
       },
       {
@@ -241,8 +241,8 @@ export const products: Product[] = [
         icon: 'ph:shield-check',
       },
       {
-        title: 'Centralised operational dashboard',
-        body: 'Manage your entire AI ecosystem, monitor usage telemetry and control API keys from a single command centre.',
+        title: 'Centralized operational dashboard',
+        body: 'Manage your entire AI ecosystem, monitor usage telemetry and control API keys from a single command center.',
         icon: 'ph:gauge',
       },
       {
@@ -258,7 +258,7 @@ export const products: Product[] = [
       },
       {
         q: 'Can we offer it to our own customers?',
-        a: 'Yes. FlavorGPT can be white-labelled: brand name, logo, website and login behaviour are set in the admin panel. [Tell us about your product](/start).',
+        a: 'Yes. FlavorGPT can be white-labeled: brand name, logo, website and login behavior are set in the admin panel. [Tell us about your product](/start).',
       },
       {
         q: 'Can it use a model we host ourselves?',

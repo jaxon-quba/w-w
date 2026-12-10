@@ -32,7 +32,6 @@ export const careers = {
   ] satisfies Step[],
   openApplication:
     'We\'re always open to hearing from exceptional people. Send your pitch and links to us.',
-  email: 'hi@yesbhautik.co.in',
   telegramUrl: 'https://t.me/yesbhautik',
 }
 

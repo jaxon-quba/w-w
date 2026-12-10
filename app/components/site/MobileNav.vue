@@ -97,9 +97,9 @@ function toggle(label: string) {
             <a :href="site.contact.telegram.url" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2">
               <Icon name="ph:telegram-logo" /> Telegram
             </a>
-            <a :href="site.contact.phoneHref" class="inline-flex min-h-11 items-center gap-2">
-              <Icon name="ph:phone" /> Call
-            </a>
+            <NuxtLink to="/contact-us" class="inline-flex min-h-11 items-center gap-2">
+              <Icon name="ph:chat-circle-text" /> Contact
+            </NuxtLink>
           </div>
         </div>
       </div>

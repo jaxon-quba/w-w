@@ -61,8 +61,8 @@ withDefaults(defineProps<{
           {{ site.contact.responseShort }}
         </li>
         <li>
-          <Icon name="ph:seal-check" />
-          {{ site.registration.label }} {{ site.registration.number }}
+          <Icon name="ph:signature" />
+          Scope and terms in writing before work starts
         </li>
         <li>
           <Icon name="ph:lock-key" />

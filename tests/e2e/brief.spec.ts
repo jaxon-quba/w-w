@@ -41,6 +41,7 @@ test.describe('starting a project', () => {
     await expect(reference).toHaveText(REFERENCE)
     await expect(brief.getByRole('heading', { name: 'We have your brief.' })).toBeVisible()
     await expect(brief.getByRole('link', { name: /Message us on Telegram/ })).toHaveAttribute('href', /t\.me\/.+YBX-/)
+    await expect(brief.getByRole('link', { name: 'Email us' })).toHaveAttribute('href', /^mailto:hi@ybxlabs\.com\?subject=Project%20brief%20YBX-/)
 
     const { body } = await expectWebhook(email)
     expect(body.id).toBe(await reference.textContent())
@@ -147,7 +148,6 @@ test.describe('starting a project', () => {
     await expect(failure).toBeVisible()
     await expect(failure.getByRole('link', { name: 'Send by email' })).toHaveAttribute('href', /^mailto:.+A%20customer%20portal/)
     await expect(failure.getByRole('link', { name: 'Send on Telegram' })).toHaveAttribute('href', /t\.me/)
-    await expect(failure.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', /^tel:\+/)
 
     // Nothing the visitor typed is lost.
     await expect(brief.getByLabel('Name')).toHaveValue('Mina Okafor')
@@ -190,7 +190,7 @@ test.describe('starting a project', () => {
       window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 80, behavior: 'instant' })
     })
     await expect(bar).toHaveClass(/is-visible/)
-    await expect(bar.getByRole('link', { name: 'Call us' })).toHaveAttribute('href', /^tel:\+/)
+    await expect(bar.getByRole('link', { name: 'Email us' })).toHaveAttribute('href', 'mailto:hi@ybxlabs.com')
 
     await bar.getByRole('link', { name: 'Start a project' }).click()
     await expect(page.getByRole('dialog', { name: 'Start a project' })).toBeVisible()

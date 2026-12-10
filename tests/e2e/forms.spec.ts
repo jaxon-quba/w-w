@@ -39,10 +39,14 @@ test.describe('the contact form', () => {
   test('shows the ways to reach a person', async ({ page }) => {
     await visit(page, '/contact-us')
     const main = page.locator('main')
-    await expect(main.locator('a[href^="mailto:"]').first()).toBeVisible()
-    await expect(main.locator('a[href^="tel:+"]').first()).toBeVisible()
+    await expect(main.locator('a[href="mailto:hi@ybxlabs.com"]').first()).toBeVisible()
     await expect(main.locator('a[href*="t.me/"]').first()).toBeVisible()
-    await expect(main.getByText('UDYAM-GJ-30-0012290').first()).toBeVisible()
+
+    // The registered office is published once, in small print at the end of the page.
+    const office = main.locator('#company')
+    await expect(office).toContainText('Registered office')
+    await expect(office.locator('a[href^="tel:+"]')).toBeVisible()
+    await expect(main.locator('a[href^="tel:"]')).toHaveCount(1)
   })
 })
 

@@ -24,11 +24,11 @@
 /**
  * The layout of the payment pages.
  *
- * The pages themselves (app/pages/payment/*) are kept exactly as they were:
- * their markup and their logic are untouched. Their look is brought in line
- * with the rest of the site from here, by the style rules below, which
- * override the pages' own colours and shapes. Nothing in this file changes
- * how a payment is made.
+ * The pages themselves (app/pages/payment/*) keep the markup and the logic
+ * they had before the redesign, with one exception: the amount form opens in
+ * US dollars. Their look is brought in line with the rest of the site from
+ * here, by the style rules below, which override the pages' own colours and
+ * shapes. Nothing in this file changes how a payment is made.
  */
 useHead({
   bodyAttrs: {
@@ -164,7 +164,7 @@ body.payment-page :is(.form-subtitle, .summary-description, .payment-description
   font-weight: 400;
 }
 
-body.payment-page :is(.input-label, .quick-amounts-label, .preview-header h3) {
+body.payment-page :is(.input-label, .preview-header h3) {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.6875rem;
   font-weight: 500;
@@ -323,34 +323,9 @@ body.payment-page :is(.cancel-button, .back-button):hover {
   transform: none;
 }
 
+/* Invoices are paid for the amount on the invoice, so the shortcut amounts are not offered. */
 body.payment-page .quick-amounts {
-  border-top: 1px solid rgb(13 17 20 / 0.13);
-}
-
-body.payment-page .quick-amount-btn {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  border: 1px solid rgb(13 17 20 / 0.22);
-  border-radius: 999px;
-  box-shadow: none;
-  color: #0d1114;
-  font-weight: 500;
-}
-
-body.payment-page .quick-amount-btn:hover {
-  border-color: #0d1114;
-  color: #0d1114;
-  box-shadow: none;
-  transform: none;
-}
-
-body.payment-page .quick-amount-btn.active {
-  background: #0d1114;
-  border-color: #0d1114;
-  color: #f5f2eb;
-  box-shadow: none;
-  transform: none;
+  display: none;
 }
 
 /* Gateways */

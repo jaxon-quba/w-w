@@ -19,11 +19,11 @@ import { products } from './products'
 import { caseSnapshots, quotes } from './samples'
 import { routerModels, routerTasks, saysoStory, verifyCase, workspaceShots } from './scenes'
 import { services } from './services'
-import { companyLinks, formatAddress, legalLinks, site } from './site'
+import { companyLinks, legalLinks, site } from './site'
 import type { CaseSnapshot, LegalDocument, NavGroup, Product, Quote, Role, Sampled, Service } from './types'
 
 export type * from './types'
-export { careers, companyLinks, formatAddress, legalLinks, site }
+export { careers, companyLinks, legalLinks, site }
 
 /* Pages --------------------------------------------------------------------
    Exported one by one, so a page only downloads its own copy. */
@@ -150,7 +150,7 @@ export function listPages(): PageEntry[] {
     { path: '/about-us', title: 'About', description: about.seo.description, group: 'Company' },
     { path: '/trust', title: 'Trust and security', description: trust.seo.description, group: 'Company' },
     { path: '/pricing', title: 'Pricing', description: pricing.seo.description, group: 'Company' },
-    { path: '/contact-us', title: 'Contact', description: 'Talk to YBX Labs: email, phone, Telegram, or a short form. We reply within 24 hours on business days.', group: 'Company' },
+    { path: '/contact-us', title: 'Contact', description: 'Talk to YBX Labs by email, on Telegram or through a short form. We reply within 24 hours on business days.', group: 'Company' },
     { path: '/start', title: 'Start a project', description: 'Tell YBX Labs what you are building in four short steps and get a tailored plan with scope, timeline and cost.', group: 'Company' },
     { path: '/careers', title: 'Careers', description: 'Open roles at YBX Labs. Remote-first, with open-source work as part of the job.', group: 'Careers' },
     ...roles.map((role): PageEntry => ({

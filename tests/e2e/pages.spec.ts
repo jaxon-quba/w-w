@@ -39,6 +39,19 @@ for (const entry of listPages()) {
     ).toBe(0)
 
     await expect(page.locator('footer.site-footer')).toBeVisible()
+
+    // The site speaks to a global audience: no prices and no local-market
+    // details, in the text or in the data for search engines. Two places must
+    // carry them and are left out: the registered office in the small print of
+    // the contact page, and the policies, which are word for word.
+    const published = await page.evaluate(() => {
+      const copy = document.documentElement.cloneNode(true) as HTMLElement
+      copy.querySelectorAll('#company, .legal-body, style, script:not([type="application/ld+json"])').forEach(node => node.remove())
+      return copy.outerHTML
+    })
+    expect(published).not.toMatch(/UDYAM|MSME|₹|\bINR\b|\+91|Gujarat|Ahmedabad|\.co\.in\b/)
+    expect(published.replace(/<[^>]+>/g, ' ')).not.toMatch(/[$₹€£]\s?\d/)
+
     expect(problems).toEqual([])
   })
 }

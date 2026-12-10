@@ -34,7 +34,7 @@ export interface RouterTask {
   id: string
   label: string
   prompt: string
-  /** What the route should favour for this kind of work. */
+  /** What the route should favor for this kind of work. */
   weights: { quality: number, speed: number, economy: number }
   reason: string
 }
@@ -95,15 +95,15 @@ export const workspaceShots: WorkspaceShot[] = [
     caption: 'One prompt box, any model. Reasoning mode, search, voice and files sit beside it.',
     kind: 'screen',
     image: 'flavorgpt/chat',
-    alt: 'FlavorGPT start screen: a chat history sidebar on the left and a prompt box in the centre with a model selector set to Deepseek R1.',
+    alt: 'FlavorGPT start screen: a chat history sidebar on the left and a prompt box in the center with a model selector set to Deepseek R1.',
   },
   {
     id: 'mcp',
     label: 'MCP tools',
-    caption: 'Connect an MCP server from a catalogue of ready templates, such as GitHub and Notion.',
+    caption: 'Connect an MCP server from a catalog of ready templates, such as GitHub and Notion.',
     kind: 'panel',
     image: 'flavorgpt/panel-mcp',
-    alt: 'FlavorGPT "Create Tool" panel with MCP Server selected and a system catalogue listing GitHub and Notion templates.',
+    alt: 'FlavorGPT "Create Tool" panel with MCP Server selected and a system catalog listing GitHub and Notion templates.',
   },
   {
     id: 'openapi',
@@ -148,10 +148,10 @@ export const workspaceShots: WorkspaceShot[] = [
   {
     id: 'brand',
     label: 'White label',
-    caption: 'Set the brand name, logo, website and login behaviour, and ship it as your own product.',
+    caption: 'Set the brand name, logo, website and login behavior, and ship it as your own product.',
     kind: 'screen',
     image: 'flavorgpt/white-label',
-    alt: 'FlavorGPT admin "Customize White Label" page with brand identity fields, login redirect behaviour and logo and favicon uploads.',
+    alt: 'FlavorGPT admin "Customize White Label" page with brand identity fields, login redirect behavior and logo and favicon uploads.',
   },
 ]
 

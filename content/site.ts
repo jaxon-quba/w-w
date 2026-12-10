@@ -3,7 +3,10 @@ import type { NavGroup, NavLink, Provenance } from './types'
 export const provenance: Provenance = {
   status: 'carried',
   source: 'https://ybxlabs.com (footer, contact page, terms and conditions)',
-  note: 'Company facts. Every page and the structured data read them from here, so a fact is corrected in one place.',
+  note:
+    'Company facts. Every page and the structured data read them from here, so a fact is corrected in one place. '
+    + 'The public contact address is hi@ybxlabs.com: make sure that mailbox exists and is read before launch. '
+    + 'The registered office and its phone number are shown on the Contact page only, in small print, because payment providers require a merchant to publish them.',
 }
 
 export const site = {
@@ -14,30 +17,10 @@ export const site = {
     'YBX Labs builds AI platforms, Web3 systems and high-concurrency backends, and unifies them behind products and one accountable team. Makers of FlavorAI, FlavorGPT and Sayso.',
   productionUrl: 'https://ybxlabs.com',
 
-  registration: {
-    scheme: 'Udyam Registration (MSME, Government of India)',
-    label: 'Udyam',
-    number: 'UDYAM-GJ-30-0012290',
-  },
-
   workingModel: 'Remote-first',
-  governingLaw: 'India, with the courts of Ahmedabad, Gujarat',
-
-  address: {
-    careOf: 'Hitendra Bavadiya',
-    street: 'Jaragali',
-    locality: 'Gir Gadhada',
-    district: 'Gir Somnath',
-    region: 'Gujarat',
-    postalCode: '362530',
-    country: 'India',
-    countryCode: 'IN',
-  },
 
   contact: {
-    email: 'hi@yesbhautik.co.in',
-    phone: '+91 63535 86391',
-    phoneHref: 'tel:+916353586391',
+    email: 'hi@ybxlabs.com',
     telegram: { handle: '@yesbhautik', url: 'https://t.me/yesbhautik' },
     responseTime: 'We typically respond within 24 hours on business days. For urgent matters, reach out on Telegram.',
     responseShort: 'Replies within 24 hours on business days',
@@ -50,6 +33,17 @@ export const site = {
     billing: 'billing@ybxlabs.com',
   },
 
+  /**
+   * The registered office. Shown in small print on the Contact page and
+   * nowhere else: payment providers require a merchant's site to publish an
+   * address and a phone number. It is not a way to reach the team.
+   */
+  registeredOffice: {
+    address: 'C/O Hitendra Bavadiya, Jaragali, Gir Gadhada, Gir Somnath, Gujarat, India - 362530',
+    phone: '+91 63535 86391',
+    phoneHref: 'tel:+916353586391',
+  },
+
   social: [
     { name: 'LinkedIn', url: 'https://www.linkedin.com/company/ybxlabs', icon: 'ph:linkedin-logo' },
     { name: 'GitHub', url: 'https://github.com/YBXLabs', icon: 'ph:github-logo' },
@@ -57,11 +51,6 @@ export const site = {
     { name: 'Telegram', url: 'https://t.me/yesbhautik', icon: 'ph:telegram-logo' },
   ],
 } as const
-
-export function formatAddress(): string {
-  const a = site.address
-  return `C/O ${a.careOf}, ${a.street}, ${a.locality}, ${a.district}, ${a.region}, ${a.country} - ${a.postalCode}`
-}
 
 /** Pages under "Company" in the menus. Product and service links are built from their own files. */
 export const companyLinks: NavLink[] = [
