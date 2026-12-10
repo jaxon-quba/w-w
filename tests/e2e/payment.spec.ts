@@ -58,6 +58,24 @@ test.describe('the payment pages', () => {
     await expect(page.locator('body')).toContainText(/2,?500/)
   })
 
+  // The payment pages keep their own older styles underneath. If the class that restyles them
+  // arrived after the page was drawn, the pay button would show in its old blue and fade to the
+  // site's color, which Safari makes visible.
+  test('the payment pages are restyled before they are first drawn', async ({ page }) => {
+    await page.addInitScript(() => {
+      new MutationObserver((_, observer) => {
+        if (!document.querySelector('.payment-layout')) return
+        Object.assign(window, { paymentStyledAtFirstRender: document.body.classList.contains('payment-page') })
+        observer.disconnect()
+      }).observe(document, { childList: true, subtree: true })
+    })
+    await page.goto('/payment/150USD')
+    const pay = page.getByRole('button', { name: /^Pay / })
+    await expect(pay).toBeVisible()
+    expect(await page.evaluate(() => (window as { paymentStyledAtFirstRender?: boolean }).paymentStyledAtFirstRender)).toBe(true)
+    await expect(pay).toHaveCSS('background-color', 'rgb(107, 26, 42)')
+  })
+
   test('the payment routes refuse to work without gateway keys, without leaking why', async ({ request }) => {
     const response = await request.post('/api/payment/create-order', { data: { amount: 100, currency: 'INR' }, failOnStatusCode: false })
     expect(response.status()).toBeGreaterThanOrEqual(400)

@@ -3,6 +3,11 @@ useHead({
   bodyAttrs: { class: 'payment-page' },
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
 })
+
+// These pages are drawn in the browser only, and the head above reaches the body a moment
+// after they are. Without the class the pay button shows in its older blue and then fades
+// to the site's color, so the class goes on before the first paint.
+if (import.meta.client) document.body.classList.add('payment-page')
 </script>
 
 <template>
