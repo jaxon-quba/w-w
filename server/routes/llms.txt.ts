@@ -21,7 +21,7 @@ export default defineEventHandler((event) => {
     `> ${site.description}`,
     '',
     `${site.name} (formerly ${site.formerName}) is a technology company that builds its own AI and Web3 products and provides engineering services to enterprises. It is ${site.workingModel.toLowerCase()}.`,
-    `Contact: ${site.contact.email}, or the project brief at ${link('/start')}. ${site.contact.responseShort}.`,
+    `Contact: ${site.contact.email}, or the one-sheet brief at ${link('/start')}. ${site.contact.reply}`,
     '',
     '## Products',
     '',

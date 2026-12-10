@@ -126,7 +126,7 @@ await check('the share image the home page names is served', async () => {
   return origin === new URL(base).origin ? 'links to this copy' : `the page links to ${origin}`
 })
 
-for (const path of ['/products', '/products/sayso', '/services/ai-ml', '/engagement-models', '/trust', '/careers', '/contact-us', '/start', '/privacy-policy']) {
+for (const path of ['/products/flavorai', '/products/sayso', '/services/ai-ml', '/services/open-source', '/about-us', '/careers', '/contact-us', '/start', '/privacy-policy']) {
   await check(`${path} loads`, async () => {
     const response = await get(path)
     expect(response.status === 200, `HTTP ${response.status}`)
@@ -142,6 +142,13 @@ await check('/payment loads and is kept out of search', async () => {
   expect((response.headers.get('x-robots-tag') ?? '').includes('noindex'), 'missing X-Robots-Tag: noindex')
 })
 
+await check('the world\'s still frames and typeface are served', async () => {
+  for (const file of ['/world/arrival-wide.avif', '/world/arrival-tall.webp', '/fonts/archivo-latin.woff2']) {
+    const response = await get(file)
+    expect(response.status === 200, `HTTP ${response.status} for ${file}`)
+  }
+})
+
 await check('a script file is served with a long cache life', async () => {
   const asset = homeHtml.match(/\/_nuxt\/[\w.-]+\.js/)?.[0]
   expect(asset, 'no script found in the home page')
@@ -155,7 +162,9 @@ await check('a script file is served with a long cache life', async () => {
 for (const [from, to, status] of [
   ['/services/flavorai', '/products/flavorai', 301],
   ['/services/web3.0', '/services/web3', 301],
-  ['/pricing', '/engagement-models', 301],
+  ['/pricing', '/start', 301],
+  ['/services/consulting', '/#build', 301],
+  ['/trust', '/about-us', 301],
   ['/pay', '/payment', 302],
 ]) {
   await check(`${from} moves to ${to}`, async () => {
@@ -177,7 +186,7 @@ await check('an unknown address gets the 404 page', async () => {
 await check('/sitemap.xml lists the pages', async () => {
   const xml = await (await get('/sitemap.xml')).text()
   const count = xml.match(/<url>/g)?.length ?? 0
-  expect(xml.includes('<urlset') && count >= 28, `${count} pages listed`)
+  expect(xml.includes('<urlset') && count >= 20, `${count} pages listed`)
   return `${count} pages`
 })
 

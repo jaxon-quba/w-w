@@ -16,7 +16,6 @@ export default defineEventHandler((event) => {
     `Expires: ${expires.toISOString()}`,
     'Preferred-Languages: en',
     `Canonical: ${siteUrl}/.well-known/security.txt`,
-    `Policy: ${siteUrl}/trust`,
     '',
   ].join('\n')
 })
