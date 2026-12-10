@@ -288,6 +288,11 @@ function applySchema() {
 
 step(6, 'Smoke test')
 let smokeOk = true
+// For a moment after a deployment the previous build's pages can still be served. The smoke
+// test waits until this build is the one answering, so it never tests the build before.
+const buildFile = resolve(root, '.output/public/_nuxt/builds/latest.json')
+const buildId = existsSync(buildFile) ? parseJson(readFileSync(buildFile, 'utf8'), {}).id : ''
+const buildOption = buildId ? [`--build=${buildId}`] : []
 if (flag('no-smoke')) {
   console.log('Skipped (--no-smoke).')
 }
@@ -295,7 +300,7 @@ else if (!address) {
   console.log('The deployed address could not be read from Wrangler\'s output. Run it yourself: npm run smoke -- <address>')
 }
 else {
-  smokeOk = run('node', ['scripts/smoke.mjs', address, `--expect=${siteEnv}`])
+  smokeOk = run('node', ['scripts/smoke.mjs', address, `--expect=${siteEnv}`, ...buildOption, '--wait=120'])
 }
 
 /* 7. Going live --------------------------------------------------------------- */
@@ -313,7 +318,7 @@ if (domain) {
     stop(`\`wrangler deploy --domain ${domain}\` failed. Look at the Worker's "Domains and Routes" in the Cloudflare dashboard to see whether the domain was attached, and at the DNS records of ${domain}.`)
   }
   // A new certificate and the changed record can take a few minutes to be everywhere.
-  live = run('node', ['scripts/smoke.mjs', `https://${domain}`, '--expect=production', '--wait=300'])
+  live = run('node', ['scripts/smoke.mjs', `https://${domain}`, '--expect=production', ...buildOption, '--wait=300'])
 }
 
 /* Summary --------------------------------------------------------------------- */

@@ -11,6 +11,8 @@
  *   --expect=staging|production   fail unless the site reports this environment
  *   --token=<HEALTH_TOKEN>        show the feature list on a production site
  *   --wait=<seconds>              how long to wait for the site to answer (default 45)
+ *   --build=<id>                  wait until the site serves this build before asking anything
+ *                                 (the id is in .output/public/_nuxt/builds/latest.json)
  *
  * Exit code 0 when every check passes, 1 otherwise.
  */
@@ -26,6 +28,7 @@ if (!/^https?:\/\//.test(base)) {
 const expectEnv = option('expect', '')
 const healthToken = option('token', process.env.HEALTH_TOKEN ?? '')
 const waitSeconds = Number(option('wait', '45'))
+const expectBuild = option('build', '')
 
 let failed = 0
 let passed = 0
@@ -50,22 +53,37 @@ function expect(condition, message) {
 
 const get = (path, init = {}) => fetch(`${base}${path}`, { redirect: 'manual', ...init })
 
-/** A fresh deployment can take a few seconds to answer everywhere. */
+/**
+ * A fresh deployment can take a few seconds to answer everywhere, and for a moment the
+ * previous build's pages can still be served, naming files that are already gone. With
+ * `--build`, the checks wait until the build that was just deployed is the one answering.
+ */
 async function waitUntilUp() {
   const deadline = Date.now() + waitSeconds * 1000
   let last = ''
   while (Date.now() < deadline) {
     try {
       const response = await get('/api/health')
-      if (response.ok) return
-      last = `HTTP ${response.status}`
+      if (!response.ok) {
+        last = `HTTP ${response.status}`
+      }
+      else if (!expectBuild) {
+        return
+      }
+      else {
+        const served = await (await get(`/_nuxt/builds/latest.json?${Date.now()}`)).json().catch(() => ({}))
+        if (served.id === expectBuild) return
+        last = `still serving build ${served.id ?? 'unknown'}`
+      }
     }
     catch (error) {
       last = error.message
     }
     await new Promise(resolve => setTimeout(resolve, 2500))
   }
-  throw new Error(`${base} did not answer within ${waitSeconds} seconds (${last})`)
+  throw new Error(expectBuild
+    ? `${base} did not serve build ${expectBuild} within ${waitSeconds} seconds (${last})`
+    : `${base} did not answer within ${waitSeconds} seconds (${last})`)
 }
 
 console.log(`\nSmoke test: ${base}\n`)
