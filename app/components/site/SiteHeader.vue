@@ -20,22 +20,51 @@ const active = computed(() => groups.find(group => group.label === activeGroup.v
 
 let closeTimer: ReturnType<typeof setTimeout> | undefined
 let openTimer: ReturnType<typeof setTimeout> | undefined
+// True while the open menu was opened by the pointer resting on its button.
+let openedByHover = false
+
+// How long the pointer must rest on another button before an open menu
+// switches to it. A pointer heading diagonally from a button to a link in
+// its menu crosses the neighbouring buttons on the way; this lets it pass.
+const SWITCH_DELAY = 220
 
 function show(label: string, delay = 70) {
   clearTimeout(closeTimer)
   clearTimeout(openTimer)
-  openTimer = setTimeout(() => { activeGroup.value = label }, activeGroup.value ? 0 : delay)
+  const wait = activeGroup.value && activeGroup.value !== label ? SWITCH_DELAY : activeGroup.value ? 0 : delay
+  openTimer = setTimeout(() => {
+    if (activeGroup.value !== label) openedByHover = true
+    activeGroup.value = label
+  }, wait)
 }
 
-function scheduleClose(delay = 180) {
+/** The pointer left a button before the menu switched to it: it was only passing. */
+function cancelOpen() {
+  clearTimeout(openTimer)
+}
+
+/** The pointer is over the header bar or the open menu: keep the menu open. */
+function keepOpen() {
+  clearTimeout(closeTimer)
+}
+
+function scheduleClose(delay = 300) {
   clearTimeout(openTimer)
   clearTimeout(closeTimer)
-  closeTimer = setTimeout(() => { activeGroup.value = null }, delay)
+  closeTimer = setTimeout(() => {
+    activeGroup.value = null
+    openedByHover = false
+  }, delay)
 }
 
 function toggle(label: string) {
   clearTimeout(openTimer)
   clearTimeout(closeTimer)
+  // A mouse reaches the button before it clicks it, so the menu is already
+  // open by then. That click keeps it open; it must not close what it just opened.
+  const keepOpen = activeGroup.value === label && openedByHover
+  openedByHover = false
+  if (keepOpen) return
   activeGroup.value = activeGroup.value === label ? null : label
 }
 
@@ -43,6 +72,7 @@ function closeNow(returnFocus = false) {
   const label = activeGroup.value
   clearTimeout(openTimer)
   clearTimeout(closeTimer)
+  openedByHover = false
   activeGroup.value = null
   if (returnFocus && label) {
     headerEl.value?.querySelector<HTMLElement>(`[data-nav-trigger="${label}"]`)?.focus()
@@ -118,7 +148,11 @@ nuxtApp.hook('page:finish', () => {
     @focusout="onFocusOut"
   >
     <div class="wrap-flush">
-      <div class="header-bar">
+      <div
+        class="header-bar"
+        @pointerenter="$event.pointerType === 'mouse' && keepOpen()"
+        @pointerleave="$event.pointerType === 'mouse' && scheduleClose()"
+      >
         <NuxtLink to="/" class="header-logo" aria-label="YBX Labs home">
           <LogoFull class="h-[1.55rem] w-auto" />
         </NuxtLink>
@@ -129,7 +163,7 @@ nuxtApp.hook('page:finish', () => {
             :key="group.label"
             class="contents"
             @pointerenter="$event.pointerType === 'mouse' && show(group.label)"
-            @pointerleave="$event.pointerType === 'mouse' && scheduleClose()"
+            @pointerleave="$event.pointerType === 'mouse' && cancelOpen()"
           >
             <button
               type="button"
@@ -167,7 +201,7 @@ nuxtApp.hook('page:finish', () => {
         class="header-mega"
         :class="{ 'is-visible': !!active }"
         :inert="!active"
-        @pointerenter="$event.pointerType === 'mouse' && active && show(active.label, 0)"
+        @pointerenter="$event.pointerType === 'mouse' && keepOpen()"
         @pointerleave="$event.pointerType === 'mouse' && scheduleClose()"
       >
         <div v-if="active" :key="active.label" class="mega-inner">
@@ -405,6 +439,17 @@ nuxtApp.hook('page:finish', () => {
   transform: none;
   visibility: visible;
   transition-delay: 0s;
+}
+
+/* Bridges the gap between the bar and the menu, so a pointer moving down from
+   a button into the menu never leaves the two of them on the way. */
+.header-mega::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 0.75rem;
 }
 
 .mega-inner {

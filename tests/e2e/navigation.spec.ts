@@ -45,6 +45,58 @@ test.describe('finding your way', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden')
   })
 
+  test('the desktop menu stays open when a mouse rests on its button and then clicks it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop only')
+    await visit(page, '/')
+
+    const trigger = page.getByRole('button', { name: 'Services' })
+    await trigger.hover()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await page.waitForTimeout(400)
+
+    // The click a person makes after hovering must not close the menu.
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+
+    // A second click does close it.
+    await page.mouse.down()
+    await page.mouse.up()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    // And a third opens it again, ready to use.
+    await page.mouse.down()
+    await page.mouse.up()
+    await page.locator('#header-mega').getByRole('link', { name: /^Web3/ }).click()
+    await expect(page).toHaveURL(/\/services\/web3$/)
+  })
+
+  test('a pointer can cross the other menu buttons on its way into an open menu', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop only')
+    await visit(page, '/')
+
+    const trigger = page.getByRole('button', { name: 'Products' })
+    await trigger.hover()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const link = page.locator('#header-mega').getByRole('link', { name: /^FlavorGPT/ })
+    await expect(link).toBeVisible()
+
+    // Straight from the button to the link: this passes over "Services" and "Company".
+    const from = (await trigger.boundingBox())!
+    const to = (await link.boundingBox())!
+    const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 }
+    const end = { x: to.x + to.width / 2, y: to.y + to.height / 2 }
+    for (let step = 1; step <= 12; step++) {
+      await page.mouse.move(start.x + (end.x - start.x) * (step / 12), start.y + (end.y - start.y) * (step / 12))
+      await page.waitForTimeout(15)
+    }
+    await page.waitForTimeout(350)
+
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await page.mouse.click(end.x, end.y)
+    await expect(page).toHaveURL(/\/products\/flavorgpt$/)
+  })
+
   test('the desktop menu works from the keyboard', async ({ page, isMobile }) => {
     test.skip(isMobile, 'desktop only')
     await visit(page, '/')
