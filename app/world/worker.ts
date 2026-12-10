@@ -102,6 +102,8 @@ scope.onmessage = (event) => {
       const name = info ? String(probe.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
       const software = /swiftshader|llvmpipe|software/i.test(name)
       if (software) tier = 1
+      // Graphics built into an Intel processor draw the top tier too slowly to start with it.
+      else if (tier > 2 && !forced && /intel/i.test(name)) tier = 2
       message.canvas.addEventListener('webglcontextlost', () => {
         send({ type: 'gone', reason: 'lost' })
         running = false

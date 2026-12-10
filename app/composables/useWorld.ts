@@ -92,10 +92,16 @@ function chooseTier(): Tier {
   // Reduced motion, data saver, or a browser that cannot run it: still frames.
   if (!filmWanted()) return 0
   const cores = navigator.hardwareConcurrency ?? 4
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4
+  // Only some browsers say how much memory a device has; Safari and Firefox do not.
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
   const phone = window.matchMedia('(pointer: coarse)').matches
-  if (phone) return cores >= 6 && memory >= 4 ? 2 : 1
-  return cores >= 8 && memory >= 8 ? 3 : 2
+  if (phone) {
+    // A phone that does not say is an iPhone, near enough, and has graphics to spare. One that does must be a strong one.
+    if (memory === undefined) return 2
+    return cores >= 8 && memory >= 8 ? 2 : 1
+  }
+  // The worker lowers this again for graphics it knows to be modest (worker.ts), and for any device that falls behind.
+  return cores >= 8 && (memory ?? 8) >= 8 ? 3 : 2
 }
 
 export function useWorld() {
