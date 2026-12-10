@@ -33,16 +33,17 @@ jobs:
         run: npm run content:audit -- --check
       - name: Build for Cloudflare and let Wrangler validate it (uploads nothing)
         run: npm run deploy -- --dry-run --skip-checks
-      - name: Build for Vercel, as the current hosting does
-        run: npm run build
-        env:
-          NITRO_PRESET: vercel
-          VERCEL: '1'
-          VERCEL_ENV: production
-      - name: The Vercel build is a production build, with nothing left over from the Cloudflare build before it
+      - name: A staging build asks not to be indexed
         run: |
-          grep -q 'content="index, follow' .vercel/output/static/index.html
-          grep -q '^Sitemap: ' .vercel/output/static/robots.txt
+          grep -q 'content="noindex' .output/public/index.html
+          grep -q '^Disallow: /$' .output/public/robots.txt
+      - name: A build started on Vercel is refused, with the reason
+        run: |
+          if VERCEL=1 npx nuxt build > refused.log 2>&1; then
+            echo "::error::A build with VERCEL set was not refused."
+            exit 1
+          fi
+          grep -q 'deployed to Cloudflare Workers, not to Vercel' refused.log
 
   e2e:
     name: Browser tests (desktop and phone)

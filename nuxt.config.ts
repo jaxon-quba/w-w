@@ -1,15 +1,28 @@
-import { rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+
+/**
+ * The site is hosted on Cloudflare Workers, staging and production alike
+ * (AGENTS.md, "Deploying"). Its forms store what they receive in a Cloudflare
+ * database, so a copy built on another host would look right and lose every
+ * inquiry. A build started on Vercel, where the previous site was hosted, is
+ * therefore stopped here, with the reason.
+ */
+if (process.env.VERCEL || (process.env.NITRO_PRESET ?? '').startsWith('vercel')) {
+  throw new Error(
+    'This site is deployed to Cloudflare Workers, not to Vercel. Deploy it with `npm run deploy` '
+    + '(AGENTS.md, "Deploying"), and disconnect this repository from the Vercel project so that it stops building there.',
+  )
+}
 
 /**
  * Site environment. It decides two things at build time:
  *   - whether search engines may index the build (production only),
  *   - the name of the Cloudflare Worker (see `cloudflareName` below).
  *
- * A build is production only when it says so: NUXT_SITE_ENV=production, or a
- * Vercel production deployment. Anything else is treated as staging so that a
- * build nobody configured can never be mistaken for the live site.
+ * A build is production only when it says so, with NUXT_SITE_ENV=production.
+ * Anything else is treated as staging, so that a build nobody configured can
+ * never be mistaken for the live site.
  */
 type SiteEnv = 'production' | 'staging' | 'development'
 
@@ -17,7 +30,6 @@ function resolveSiteEnv(): SiteEnv {
   const explicit = process.env.NUXT_SITE_ENV
   if (explicit === 'production' || explicit === 'staging' || explicit === 'development') return explicit
   if (process.env.NODE_ENV === 'development') return 'development'
-  if (process.env.VERCEL_ENV === 'production') return 'production'
   return 'staging'
 }
 
@@ -26,13 +38,12 @@ const siteEnv = resolveSiteEnv()
 const siteUrl = (
   process.env.NUXT_SITE_URL
   || process.env.NUXT_PUBLIC_APP_URL
-  || (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '')
   || (siteEnv === 'development' ? 'http://localhost:3000' : 'https://ybxlabs.com')
 ).replace(/\/+$/, '')
 
-// Cloudflare Workers Builds (the "Deploy to Cloudflare" button and Git
-// integration) runs `npm run build` without a preset, so pick it for them.
-const nitroPreset = process.env.NITRO_PRESET || (process.env.WORKERS_CI ? 'cloudflare_module' : undefined)
+// Every build is for Cloudflare Workers. The one exception is the plain Node
+// server the browser tests run against (`npm run build:e2e`).
+const nitroPreset = process.env.NITRO_PRESET || 'cloudflare_module'
 
 // Staging and production are two separate Workers, each with its own D1
 // database. Workers Builds deploys to the Worker named in wrangler.jsonc, so
@@ -58,9 +69,6 @@ const securityHeaders = {
 
 /** Loaded before the rest of the server, so settings are accepted under their plain names. */
 const envNamesFile = fileURLToPath(new URL('./server/boot/env-names.ts', import.meta.url))
-
-/** Where builds for Cloudflare and Node put their output. */
-const defaultOutputDir = fileURLToPath(new URL('./.output', import.meta.url))
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-09',
@@ -122,11 +130,11 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    ...(nitroPreset ? { preset: nitroPreset } : {}),
+    preset: nitroPreset,
     // `server/boot/env-names.ts` only has side effects, so the bundler must be told to keep it.
     moduleSideEffects: [envNamesFile],
-    // Cloudflare and Vercel compress responses themselves. A plain Node server
-    // does not, so for that build the files are compressed ahead of time.
+    // Cloudflare compresses responses itself. A plain Node server does not,
+    // so for that build the files are compressed ahead of time.
     compressPublicAssets: nitroPreset === 'node-server' ? { gzip: true, brotli: true } : false,
     cloudflare: {
       deployConfig: true,
@@ -206,14 +214,6 @@ export default defineNuxtConfig({
       // Adds `server/boot/env-names.ts` to the files Nitro loads first. It is
       // added here, not under `nitro.unenv`, so the host preset's own list stays.
       nitro.options.unenv.push({ meta: { name: 'ybx-env-names' }, polyfill: [envNamesFile] })
-
-      // A build for Vercel writes to .vercel/output, but while it renders the
-      // pages it would serve any files still lying in .output/public from an
-      // earlier build for another host: a stale home page and robots.txt. So
-      // a build that does not own .output removes it first.
-      if (!nitro.options.dev && !nitro.options.output.dir.startsWith(defaultOutputDir)) {
-        rmSync(defaultOutputDir, { recursive: true, force: true })
-      }
     },
   },
 

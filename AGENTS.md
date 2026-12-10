@@ -7,7 +7,7 @@ A guide to this repository for AI agents and for people. It says what the site i
 The website of YBX Labs (`ybxlabs.com`): a marketing site for four products (FlavorAI, FlavorAI API, FlavorGPT, Sayso) and seven services, with a project brief, a contact form, job applications and the company's payment pages.
 
 - **Framework:** Nuxt 4 (Vue 3, Nitro), Tailwind CSS 4, TypeScript. No CMS: content is typed files in `content/`.
-- **Hosting:** Cloudflare Workers is the target (`npm run deploy`). The same code also builds for Vercel, where the site has been hosted, and for a plain Node server.
+- **Hosting:** Cloudflare Workers, for staging and production alike (`npm run deploy`, section 10). Nothing else: a build started on Vercel, where the previous site is hosted, stops with a message saying so. The browser tests run a plain Node build of the same code.
 - **How it is served:** every page is rendered to HTML at build time and served as a static file. A small server (the Worker) runs only the API routes (`/api/*`), the redirects, the payment pages' shell and the 404 page.
 - **The idea behind the design:** "Convergence". Scattered coloured threads meet at the YBX mark and leave as one teal line. That line runs down every page, through every section, and ends beside the call to action.
 
@@ -31,14 +31,14 @@ Node 22.22 or newer (`.nvmrc`). Install with `npm ci`.
 | `npm run dev` | Development server at `http://localhost:3000`. Inquiries are written to `.data/inquiries.jsonl`. |
 | `npm run check` | Lint, type checks, unit tests and the content audit check. Run before every commit. |
 | `npm run test:e2e` | Builds the site and runs the browser tests on a desktop and a phone, with accessibility checks. |
-| `npm run preview:cf` | Builds for Cloudflare and runs it in the local Workers runtime (`http://localhost:8787`), with a local D1 database. Reads `.dev.vars`. |
+| `npm run preview` | Builds for Cloudflare and runs it in the local Workers runtime (`http://localhost:8787`), with a local D1 database. Reads `.dev.vars`. |
 | `npm run deploy` | Deploys to the **staging** Worker. See section 9. |
-| `npm run deploy:production` | Deploys the **production** Worker. Does not touch the domain. |
+| `npm run deploy:production` | Deploys the **production** Worker. Does not touch the domain; going live is a third command (section 10). |
 | `npm run deploy -- --dry-run` | Builds and lets Wrangler validate everything. Uploads nothing, needs no account. |
 | `npm run smoke -- <address>` | Checks a running copy of the site (pages, redirects, API, robots, features). |
 | `npm run og` | Redraws the share images in `public/og/`. Run after adding a page or changing a title. |
 | `npm run content:audit` | Rewrites `docs/content-audit.md` (where content comes from, proof and its sources, pictures). |
-| `npm run build` | Builds for the host it detects (Vercel, Cloudflare Workers Builds) or for Node. |
+| `npm run build` | Builds for Cloudflare Workers (a staging build unless `NUXT_SITE_ENV=production`). The deploy commands run it for you. |
 
 The scripts set environment variables the Unix way (`NAME=value command`). On Windows use WSL.
 
@@ -86,7 +86,7 @@ modules/                 Build-time modules: icons.ts, images.ts, cloudflare-hea
 scripts/                 deploy.mjs, smoke.mjs, og.mjs, content-audit.mjs.
 tests/unit/              Vitest.            tests/e2e/   Playwright (+ support/mock-backend.mjs).
 migrations/              The D1 schema.     wrangler.jsonc   The Worker: D1, rate limit, logs.
-docs/content-audit.md    Generated: what to read, confirm or replace before launch.
+docs/content-audit.md    Generated: where content comes from, and what to read or confirm before launch.
 .dev.vars.example        Every server-side setting.     .env.example   Every build-time setting.
 ```
 
@@ -249,13 +249,13 @@ Server-side settings are listed with explanations in **`.dev.vars.example`**; bu
 
 | Setting | For |
 | --- | --- |
-| `RESEND_API_KEY`, `CONTACT_EMAIL_TO`, `CONTACT_EMAIL_FROM` | Email to the team. |
+| `RESEND_API_KEY`, `CONTACT_EMAIL_TO`, `CONTACT_EMAIL_FROM` | Email to the team. The sending domain must be verified with Resend first: `ybxlabs.com` publishes strict mail rules (SPF `-all`, DMARC `quarantine`), so mail from an unverified sender is rejected or lands in spam. |
 | `BACKEND_WEBHOOK_URL`, `BACKEND_WEBHOOK_SECRET` | The backend webhook. |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | The security check on forms and payments. Set both. |
 | `HEALTH_TOKEN` | Lets `/api/health` list features on production (header `x-health-token`). |
 | `RAZORPAY_*`, `PHONEPE_*`, `ZOHO_*` | Payments. See `PAYMENT_SETUP.md`. |
 | `NUXT_SITE_ENV` (build) | `production`, `staging` or `development`. Only production is indexable. Anything not explicitly production is staging. |
-| `NUXT_SITE_URL` (build) | The public address, for canonical links, the sitemap and share images. |
+| `NUXT_SITE_URL` (build) | The public address, for canonical links, the sitemap and share images. Leave it unset: the deploy commands build production for `https://ybxlabs.com` and staging for its own `workers.dev` address. |
 
 Every server-side name also works with a `NUXT_` prefix. On Cloudflare, set them on the Worker:
 
@@ -271,41 +271,60 @@ npx wrangler secret bulk .dev.vars --name ybxlabs-website-staging     # all at o
 
 ## 10. Deploying
 
-There are three ways, and all three run the same build.
+Everything runs on Cloudflare. Staging and production are two separate Workers, each with its own database and its own settings. Nothing is shared between them.
 
-**From a terminal.** `npx wrangler login` once, then:
+| | Staging | Production |
+| --- | --- | --- |
+| Command | `npm run deploy` | `npm run deploy:production` |
+| Worker | `ybxlabs-website-staging` | `ybxlabs-website` |
+| Address | `https://ybxlabs-website-staging.<account>.workers.dev` | its `workers.dev` address, and `https://ybxlabs.com` once the domain is attached |
+| D1 database, created on the first deploy | `ybxlabs-website-staging-db` | `ybxlabs-website-db` |
+| Search engines | asked to stay out | may index |
+| Pages are built for | its own `workers.dev` address | `https://ybxlabs.com` |
 
-```
-npm run deploy               # staging:    Worker "ybxlabs-website-staging" on workers.dev
-npm run deploy:production    # production: Worker "ybxlabs-website"
-```
+One command does everything: it checks the account, runs lint, types and unit tests, builds, deploys, applies the database schema and runs the smoke test against the deployed address. It prints the address, and how to see logs and roll back. Neither command touches a domain, so both are safe to run at any time.
 
-The script checks the account, runs lint, types and unit tests, builds for Cloudflare, deploys, applies the database schema and runs the smoke test against the deployed address. It prints the address, and how to see logs and roll back. The D1 database is created on the first deploy.
+**Signing in.** A person at a terminal runs `npx wrangler login` once. CI and agents set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` instead. The token needs three permissions on the account: Workers Scripts Edit, D1 Edit and Account Settings Read. Keep the token out of the repository and out of chat.
 
-**From GitHub.** Actions, "Deploy to Cloudflare", Run workflow, choose staging or production. Needs the repository secrets `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts Edit, D1 Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+**From GitHub.** Actions, "Deploy to Cloudflare", Run workflow, choose staging or production. It needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and it never attaches a domain.
 
 **The "Deploy to Cloudflare" button** in `README.md`. Cloudflare copies the repository and builds it with `npm run build`. That build is a staging build (not indexable) until the build variable `NUXT_SITE_ENV=production` is set in the Worker's build settings.
 
-Neither Worker is attached to `ybxlabs.com`. Staging and production are separate Workers with separate databases and separate settings.
+**Rolling back the code:** `npx wrangler rollback --name <worker>`, or pick an earlier version in the Cloudflare dashboard. **Logs:** `npx wrangler tail --name <worker>`, or Workers Logs in the dashboard (logs and traces are on in `wrangler.jsonc`).
 
-**Rolling back:** `npx wrangler rollback --name <worker>`, or pick an earlier version in the Cloudflare dashboard. **Logs:** `npx wrangler tail --name <worker>`, or Workers Logs in the dashboard (logs and traces are on in `wrangler.jsonc`).
+### Where things stand
 
-### Moving the domain (the owner does this, once)
+As of 10 December 2026:
 
-`ybxlabs.com` is served from outside Cloudflare Workers today (Vercel, as far as this repository shows). Nothing in this repository changes that. To move it:
+- `ybxlabs.com` still shows the previous site. Its DNS zone is on Cloudflare (nameservers `susan` and `keaton`), and the records for `ybxlabs.com` and `www` are proxied to a Vercel project. Both names answer with the old site.
+- Merging this code does not change that. A Vercel project that is still connected to the repository stops at its build, with a message saying the site moved to Cloudflare, and goes on serving its last deployment.
+- Neither Worker has been deployed yet.
 
-1. `npm run deploy:production`, then set the production Worker's settings (everything set on Vercel today; section 9).
-2. Check the Worker on its `workers.dev` address: `npm run smoke -- <address> --expect=production --token=<HEALTH_TOKEN>`, send one real inquiry, and make one small real payment through each gateway. Add the `workers.dev` host to the Turnstile widget while testing.
-3. The domain's DNS must be on Cloudflare, in the same account. If it is elsewhere, add the site to Cloudflare, **check that every existing record was imported** (the `sayso` and other subdomains, mail records such as SPF and DKIM for Resend), then change the nameservers at the registrar.
-4. In the Cloudflare dashboard: Workers and Pages, `ybxlabs-website`, Settings, Domains and Routes, Add, Custom domain: `ybxlabs.com` (and `www.ybxlabs.com`). Cloudflare issues the certificate.
-5. `npm run smoke -- https://ybxlabs.com --expect=production`. Check the payment gateways' allowed domains and return addresses, and the Apple Pay file at `/.well-known/apple-developer-merchantid-domain-association`.
-6. Keep the Vercel project for a week as the way back (point DNS at it again), then remove the domain from it.
+### Going live (once, and only on the owner's word)
 
-Do not add `routes` or a custom domain to `wrangler.jsonc`: the file is shared by staging and production, and a route there would attach the domain to whichever was deployed last.
+A Worker can only take a domain from a zone in its own Cloudflare account, so the production Worker is deployed in the account that holds the `ybxlabs.com` zone.
 
-### Vercel
+Before the day:
 
-The site has been hosted on Vercel, and this code still builds for it (`npm run build` there needs no settings). If a Vercel project deploys from this repository, merging to `master` goes live as before: a Vercel production deployment is a production build, and previews are staging builds. Without D1, inquiries on Vercel need `RESEND_API_KEY` or the webhook to be accepted. Only the Vercel build has been run from the development environment, not a deployment.
+1. Sign in to that account. A token for going live needs the three account permissions above and, on the `ybxlabs.com` zone, Workers Routes Edit and DNS Edit.
+2. `npm run deploy:production`. Then give the production Worker its settings (section 9): `npx wrangler secret bulk <file> --name ybxlabs-website`. At least `HEALTH_TOKEN`, the Turnstile pair, and the payment keys the old site uses.
+3. Check the Worker on its `workers.dev` address: `npm run smoke -- <address> --expect=production --token=<HEALTH_TOKEN>`. Send one real inquiry and read it back (section 8). Make one small real payment through each gateway in use. Add the `workers.dev` host to the Turnstile widget while testing.
+4. Save the DNS records: Cloudflare dashboard, the `ybxlabs.com` zone, DNS, Records, Import and Export, Export (API: `GET /zones/{zone_id}/dns_records/export`). Keep the file outside the repository. Write down the records named `ybxlabs.com` and `www` (type, content, proxied or not): they are the way back.
+5. Note the mail records, to compare afterwards: `dig +short MX ybxlabs.com`, `dig +short TXT ybxlabs.com`, `dig +short TXT _dmarc.ybxlabs.com`.
+
+On the day:
+
+6. `npm run deploy:production -- --domain=ybxlabs.com --dns-backup=<the exported file>`. It deploys, smoke tests the Worker on `workers.dev`, and only if that passed attaches the domain. Cloudflare then replaces the domain's DNS record (the one pointing at Vercel) with one pointing at the Worker, without asking, and issues the certificate. The command waits for the domain and smoke tests it. Records of other names (`sayso`, `mail`, the mail records) are not touched. The command refuses to run without the saved records.
+7. Send `www` to the root: in the zone, Rules, Redirect Rules, Create rule, the template "Redirect from WWW to Root" (`https://www.*` to `https://${1}`, 301, keep the query string). The `www` DNS record must stay proxied for the rule to apply.
+8. Check: `npm run smoke -- https://ybxlabs.com --expect=production --token=<HEALTH_TOKEN>`; `curl -sI https://www.ybxlabs.com/about-us` answers 301 to `https://ybxlabs.com/about-us`; the mail records are the same as in step 5; the payment gateways' allowed domains and return addresses; the Apple Pay file at `/.well-known/apple-developer-merchantid-domain-association`; the Turnstile widget lists `ybxlabs.com`. Then submit `https://ybxlabs.com/sitemap.xml` to the search engines.
+9. Leave the Vercel project as it is for a week: it is the way back. After that, remove the domain from it, and change the `www` record to the placeholder `AAAA 100::` (proxied).
+
+From then on `npm run deploy:production` (without `--domain`) updates the live site: a domain stays attached until someone removes it.
+
+### Going back
+
+- **A bad release, the domain is fine:** `npx wrangler rollback --name ybxlabs-website`. This changes the code only.
+- **Return the domain to the previous site:** (1) Workers and Pages, `ybxlabs-website`, Settings, Domains and Routes, remove `ybxlabs.com`. This also removes the DNS record Cloudflare made. By API: `GET /accounts/{account_id}/workers/domains?hostname=ybxlabs.com`, then `DELETE /accounts/{account_id}/workers/domains/{id}`. (2) Create the `ybxlabs.com` record again exactly as it is in the saved file (type, content, proxied). (3) Switch off the `www` redirect rule. This works for as long as the Vercel project still has the domain.
 
 ## 11. Quality
 
@@ -314,10 +333,10 @@ The site has been hosted on Vercel, and this code still builds for it (`npm run 
 | Lint and types | `npm run lint`, `npm run typecheck` | All code, including tests. |
 | Unit tests | `npm test` | The inquiry contract, delivery and storage; content rules (slugs, links, pictures, proof sources, positioning, share images, title lengths); build helpers. |
 | Browser tests | `npm run test:e2e` | Every page on a desktop and a phone (loads, no script errors, no sideways scroll, everything revealed); menus, search, the brief end to end with the signed webhook, the forms, the product scenes, the payment pages; axe-core accessibility checks. |
-| Workers runtime | `npm run preview:cf` then `npm run smoke -- http://localhost:8787` | The Worker itself, with a local D1. |
+| Workers runtime | `npm run preview` then `npm run smoke -- http://localhost:8787` | The Worker itself, with a local D1. |
 | Deploy dry run | `npm run deploy -- --dry-run` | Wrangler accepts the build. |
 
-CI (`.github/workflows/ci.yml`) runs all of the above except the Workers runtime on every pull request, and builds for Vercel.
+CI (`.github/workflows/ci.yml`) runs all of the above except the Workers runtime on every pull request, and checks that a build started on Vercel is refused.
 
 The browser tests run against a real build with a stand-in for the backend. They send no email and touch no payment gateway. Tests pause for a second before sending a form, because a form sent faster than that is treated as a bot.
 
@@ -345,7 +364,9 @@ The browser tests run against a real build with a stand-in for the backend. They
 - **`fetch` on Workers rejects `redirect: 'error'`.** Use `'manual'` and treat a 3xx as a failure, as the webhook does.
 - **`<noscript>` with elements inside breaks hydration.** Give it one string with `v-html` (see `app/pages/start.vue`).
 - **A lazily loaded overlay mounts with `isOpen` already true.** `useOverlay()` handles it; new overlays should use it rather than their own focus code.
-- **Building for Vercel after building for Cloudflare in the same folder** would serve stale pages while rendering; `nuxt.config.ts` removes `.output` first. Do not remove that hook.
+- **Deploy with `npm run deploy`, not with a bare `npx wrangler deploy`.** Run by hand in a terminal, Wrangler writes the database id it just created into `wrangler.jsonc`. That file is shared by staging and production, so committing the id would point both Workers at one database. A unit test fails if the id is there.
+- **Wrangler does not ask before replacing a DNS record** when it attaches a domain from a script or CI. That is how going live works, and why `--domain` insists on a saved copy of the records (section 10).
+- **A staging copy is built for its own address.** The first staging deployment to a new account builds twice: once to learn its `workers.dev` address, once more so that its share images and canonical links point there. The address is remembered in `.wrangler/ybx-deploy.json` (not committed), or asked from Cloudflare when an API token is set.
 - **`node_modules/.cache/ybx-images`** holds encoded pictures. Deleting it only costs build time.
 - **The first WebGL context is slow on machines without a graphics chip** (hundreds of milliseconds). That is why the hero runs in a worker; keep WebGL off the main thread.
 - **During a page transition the old page is still in the document.** Code that measures or observes the page (the header's surface, the phone action bar) must wait until the page inside `<main>` has actually been replaced, not just for the route to change.

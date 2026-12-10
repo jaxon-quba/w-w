@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { orderHeaderRules, parseHeadersFile } from '../../modules/cloudflare-headers'
 import { createThreads, HERO_FOCUS, threadPath } from '../../app/utils/threads'
@@ -51,5 +52,25 @@ describe('the hero threads', () => {
         expect(thread.c2[1]).toBeLessThan(layout.focus[1])
       }
     }
+  })
+})
+
+describe('the Worker configuration shared by staging and production', () => {
+  // Every comment in wrangler.jsonc is on a line of its own.
+  const source = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8')
+  const config = JSON.parse(source.split('\n').filter(line => !line.trim().startsWith('//')).join('\n'))
+
+  it('names no database, so each Worker gets and keeps its own', () => {
+    expect(config.d1_databases).toEqual([{ binding: 'DB', migrations_dir: 'migrations' }])
+  })
+
+  it('attaches no domain: going live is a deliberate command, never a side effect of a deploy', () => {
+    expect(config.routes).toBeUndefined()
+    expect(config.route).toBeUndefined()
+    expect(config.env).toBeUndefined()
+  })
+
+  it('keeps the workers.dev address, which the smoke test uses', () => {
+    expect(config.workers_dev).toBe(true)
   })
 })

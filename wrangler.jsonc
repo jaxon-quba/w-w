@@ -1,16 +1,26 @@
 {
   // The Worker that serves ybxlabs.com on Cloudflare.
   //
-  // This file is the source. `npm run build:cf` merges it with the entry point
+  // This file is the source. `npm run build` merges it with the entry point
   // and static-asset settings and writes the result to
   // .output/server/wrangler.json, which `wrangler dev` and `wrangler deploy`
   // then use. Do not add "main" or "assets" here.
   //
   // Staging builds (`npm run deploy`) are deployed as a second Worker named
   // ybxlabs-website-staging; the name is switched in nuxt.config.ts.
+  //
+  // Do not add "routes" or a domain here either: this file is shared by both
+  // Workers, so the domain would go to whichever was deployed last. The domain
+  // is attached once, on purpose, with `npm run deploy:production -- --domain=`
+  // (AGENTS.md, "Going live").
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ybxlabs-website",
   "compatibility_date": "2026-12-09",
+
+  // Each Worker keeps its workers.dev address, also once a domain is attached
+  // (Wrangler would otherwise switch it off). The smoke test uses it, and it
+  // is the address to check a deployment on when the domain is in question.
+  "workers_dev": true,
 
   "observability": {
     "enabled": true,
@@ -19,9 +29,10 @@
   },
 
   // Inquiries from the forms. No database id on purpose: Wrangler creates a
-  // database for each Worker on its first deploy and reuses it afterwards, so
-  // staging and production never share one. The table is created by the
-  // Worker itself (migrations/0001_inquiries.sql).
+  // database for each Worker on its first deploy ("<worker name>-db") and
+  // reuses it afterwards, so staging and production never share one. Never
+  // commit a "database_id" here (a unit test checks). The table is created by
+  // the Worker itself (migrations/0001_inquiries.sql).
   "d1_databases": [
     { "binding": "DB", "migrations_dir": "migrations" }
   ],

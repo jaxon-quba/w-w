@@ -1,10 +1,9 @@
 # Settings for the site's server side.
 #
-# Local Workers runtime:  copy this file to .dev.vars, fill in what you need, run `npm run preview:cf`.
+# Local Workers runtime:  copy this file to .dev.vars, fill in what you need, run `npm run preview`.
 # Local Nuxt dev server:  copy the lines you need into .env, run `npm run dev`.
 # A deployed Worker:      npx wrangler secret put <NAME> --name <worker-name>
 #                         or all at once:  npx wrangler secret bulk .dev.vars --name <worker-name>
-# Vercel:                 Project Settings -> Environment Variables (same names).
 #
 # Every line is optional. With nothing set the site still runs: inquiries are
 # stored in the D1 database (Cloudflare) or, in development, in .data/inquiries.jsonl.
@@ -14,7 +13,9 @@
 
 # --- Inquiries: where project briefs, contact messages and applications go ------
 
-# Email to the team through Resend (https://resend.com). The sending domain must be verified in Resend.
+# Email to the team through Resend (https://resend.com). The sending domain must be verified in Resend
+# first: ybxlabs.com publishes strict mail rules (SPF "-all", DMARC "quarantine"), so mail from a sender
+# that is not verified for the domain is rejected or lands in spam.
 RESEND_API_KEY=
 # Who receives the email. Several addresses can be separated by commas. Default: hi@ybxlabs.com
 CONTACT_EMAIL_TO=

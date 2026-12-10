@@ -115,6 +115,17 @@ await check('the home page loads with security headers', async () => {
   }
 })
 
+await check('the share image the home page names is served', async () => {
+  const image = homeHtml.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+  expect(image, 'the home page names no share image')
+  const { origin, pathname } = new URL(image, base)
+  const response = await get(pathname)
+  expect(response.status === 200, `HTTP ${response.status} for ${pathname}`)
+  expect((response.headers.get('content-type') ?? '').startsWith('image/'), `${pathname} is not an image`)
+  // Link previews fetch the address as written, so say so when it is another copy's.
+  return origin === new URL(base).origin ? 'links to this copy' : `the page links to ${origin}`
+})
+
 for (const path of ['/products', '/products/sayso', '/services/ai-ml', '/engagement-models', '/trust', '/careers', '/contact-us', '/start', '/privacy-policy']) {
   await check(`${path} loads`, async () => {
     const response = await get(path)

@@ -2,11 +2,10 @@
  * Lets the payment and security settings be given under their plain names
  * (PHONEPE_CLIENT_ID, ZOHO_API_KEY, TURNSTILE_SECRET_KEY ...) on every host.
  *
- * Nuxt only reads a setting at run time under its NUXT_ name. On Vercel the
- * plain names have always worked because they were present while building. On
- * Cloudflare, secrets exist only at run time, so each plain name is copied to
- * its NUXT_ name here, before anything reads the configuration. A NUXT_ name
- * that is already set wins.
+ * Nuxt only reads a setting at run time under its NUXT_ name, and on
+ * Cloudflare a Worker's secrets exist only at run time. So each plain name is
+ * copied to its NUXT_ name here, before anything reads the configuration. A
+ * NUXT_ name that is already set wins.
  *
  * This file is loaded first, ahead of the rest of the server (see `nitro.unenv`
  * in nuxt.config.ts). The Razorpay settings need no entry: the payment code

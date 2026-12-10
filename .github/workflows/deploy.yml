@@ -8,11 +8,14 @@
 #
 # Optional:
 #   secret   HEALTH_TOKEN         lets the smoke test list features on production
-#   variable NUXT_SITE_URL        the public address of the deployment (default https://ybxlabs.com)
+#   variable NUXT_SITE_URL        the public address of the deployment. Leave it unset: production is
+#                                 built for https://ybxlabs.com and staging for its own workers.dev address.
 #   variable TURNSTILE_SITE_KEY   builds the Turnstile site key into the pages (it can also be set on the Worker)
 #
-# Neither choice touches ybxlabs.com: staging is a workers.dev address, and the
-# production Worker serves the domain only after the cutover steps in AGENTS.md.
+# Neither choice touches a domain: staging is a workers.dev address, and this
+# workflow never attaches ybxlabs.com to the production Worker. Going live is a
+# separate command, run once on purpose (AGENTS.md, "Going live"). After that,
+# running this workflow for production updates the live site.
 name: Deploy to Cloudflare
 
 on:
