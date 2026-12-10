@@ -383,8 +383,8 @@ const narrow = '(max-width: 59.99rem)'
     grid-column: 2;
     grid-row: 2;
     align-self: start;
-    max-width: 23rem;
-    padding-left: var(--aside-pad);
+    max-width: 24.5rem;
+    padding: 0 clamp(1rem, 2.2cqw, 1.5rem) 0 var(--aside-pad);
   }
 
   .shot-record {

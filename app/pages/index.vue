@@ -122,11 +122,15 @@ useStructuredData({
   margin-top: clamp(1rem, 1.6vw, 1.5rem);
   font: 460 clamp(2.3rem, 3.7vw + 0.55rem, 4rem)/1.02 var(--sans);
   letter-spacing: -0.042em;
-  text-wrap: wrap;
+  text-wrap: balance;
 }
 
 /* Each phrase of the headline stays whole where the line is long enough to hold it. */
 @media (min-width: 60rem) {
+  .intro-title {
+    text-wrap: wrap;
+  }
+
   .intro-title span {
     display: inline-block;
   }
