@@ -227,7 +227,12 @@ test('on a phone, the action bar starts afresh on each page', async ({ page, isM
   const bar = page.locator('.action-bar')
 
   // Leave the home page while one of its own brief buttons is on screen (so the bar is hidden).
-  await page.locator('main [data-brief-open]').nth(1).scrollIntoViewIfNeeded()
+  // The header hides while scrolling down, so nudge back up to bring the menu button out.
+  const header = page.locator('header.site-header')
+  await page.locator('main [data-brief-open]').nth(1).evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(header).toHaveClass(/is-hidden/)
+  await page.evaluate(() => window.scrollBy({ top: -40, behavior: 'instant' }))
+  await expect(header).not.toHaveClass(/is-hidden/)
   await expect(bar).not.toHaveClass(/is-visible/)
   await page.getByRole('button', { name: 'Open menu' }).click()
   const menu = page.getByRole('dialog', { name: 'Menu' })
