@@ -4,9 +4,13 @@
  * The files in this folder are the site's content. Pages never import them
  * directly: they go through `content/index.ts`, which is the one module to
  * change when content starts coming from a backend or a CMS.
+ *
+ * The site says little on purpose. Every page asks one question a buyer
+ * really has and answers "Yes." A unit test counts the words of each page
+ * against a budget (tests/unit/content.test.ts), so copy cannot creep back.
  */
 
-/** Text with light markup: `**strong**`, `_emphasis_` and `[label](href)`. */
+/** Text with light markup: `**strong**`, `_emphasis_` and `[label](href)`. Used by the policies and job descriptions. */
 export type Inline = string
 
 export type Block =
@@ -35,108 +39,81 @@ export interface Seo {
   description: string
 }
 
-/** What the "Start a project" brief opens with when a button asks for it. */
-export interface BriefPreset {
-  /** Which kind of inquiry the button starts. */
-  type?: 'project' | 'product'
-  /** Slugs of services or products to preselect. */
-  interests?: string[]
-  /** For product requests: the product being asked about. */
-  product?: string
+/** A question a buyer has, and the sentence or two that back the answer "Yes." */
+export interface Answer {
+  /** The question, as the buyer would put it. */
+  ask: string
+  /** Why the answer is yes. */
+  because: string
 }
 
-export interface Action {
-  label: string
-  /** A page address, an external URL, or omitted when the button opens the brief. */
-  href?: string
-  external?: boolean
-  brief?: BriefPreset
-}
-
+/** A short fact: a value and what it measures. Each one can be checked. */
 export interface Fact {
   value: string
   label: string
 }
 
-export interface Feature {
-  title: string
-  body: string
-  icon: string
+/** Where the main button of a page leads. */
+export interface Action {
+  label: string
+  /** A page address or an external URL. */
+  href: string
+  external?: boolean
 }
 
-export interface Step {
-  title: string
-  body: string
+/** A real screen of a product: a picture in content/images/, and what it shows. */
+export interface Screen {
+  /** A word or two, for the button that picks it. */
+  label: string
+  /** The picture's name: its path in content/images/ without the extension. */
+  picture: string
+  alt: string
 }
 
-export interface Question {
-  q: string
-  a: Inline
-}
+/** The formation the flock holds on a page (app/world/config.ts). */
+export type Formation =
+  | 'arrival' | 'flavorai' | 'flavorai-api' | 'flavorgpt' | 'sayso' | 'build' | 'start' | 'careers' | 'contact' | 'about' | 'nowhere'
 
-export type SceneName = 'router' | 'verify' | 'workspace' | 'sayso'
-
-/** A plan of a product, named and described. The site shows no prices; the product's own site does. */
-export interface Plan {
-  name: string
-  detail: string
-}
-
-export interface Product {
+export interface Product extends Answer {
   slug: string
   name: string
-  /** Short category label, shown in small capitals. */
-  kicker: string
-  /** The headline. `_word_` is set in the serif italic. */
-  headline: Inline
-  /** One or two sentences: what it is. Also used for search engines and llms.txt. */
+  /** What kind of thing it is, in a few words: 27 characters at most, for the departures board. */
+  kind: string
+  /** One sentence for search engines and llms.txt. */
   summary: string
-  /** A longer introduction for the product page. */
-  lead: string
-  /** The product's own website, when it has one. */
-  url?: string
-  scene: SceneName
-  actions: Action[]
+  /** Three facts. */
   facts: Fact[]
-  features: Feature[]
-  featuresTitle: Inline
-  steps?: { title: Inline, items: Step[] }
-  extras?: { title: Inline, intro?: string, items: Feature[] }
-  /** The product's plans, with a link to where they are published in full. */
-  plans?: { title: Inline, intro: string, items: Plan[], note: string, href: string }
-  faq?: Question[]
-  /** Slugs of services that go with this product. */
-  related: string[]
+  /** The product's own public site. A product that has one is "live". */
+  url?: string
+  /** Real screens of the product. The flock shows them, and the product's page shows them flat. */
+  screens?: Screen[]
+  /** The main button, and an optional second one. */
+  actions: Action[]
+  formation: Formation
   seo: Seo
-  provenance: Provenance
 }
 
-export interface Service {
+export interface Service extends Answer {
   slug: string
   /** Full name, used as the page title. */
   name: string
-  /** Short name for menus and chips. */
+  /** Short name for buttons and lists. */
   short: string
-  /** The headline. `_word_` is set in the serif italic. */
-  headline: Inline
-  /** One or two sentences: what it is. Also used for search engines and llms.txt. */
+  /** One sentence for search engines, llms.txt and the home page. */
   summary: string
-  lead: string
-  icon: string
-  /** Name of a picture in `content/images/`. */
-  image: string
-  imageAlt: string
-  capabilitiesTitle: Inline
-  capabilities: Feature[]
-  /** Extra detail sections: stacks, what is excluded, and so on. */
-  details?: { title: string, items: { label: string, text: string }[] }[]
-  process?: { title: Inline, items: Step[] }
-  reasons?: { title: Inline, items: Step[] }
-  faq?: Question[]
-  /** Slugs of products that show this service in practice. */
-  related: string[]
+  /** One line for the home page. */
+  line: string
+  /** A few words for the departures board: 27 characters at most. */
+  tag: string
+  /** What the work consists of, as short lines. */
+  does: string[]
+  /** One more line worth knowing, when there is one. */
+  note?: string
+  /** A product that shows this service in practice. */
+  shownBy?: string
+  /** Which shape the flock takes for this service: 0 net, 1 chain, 2 arch, 3 tree. */
+  shape: 0 | 1 | 2 | 3
   seo: Seo
-  provenance: Provenance
 }
 
 export interface Role {
@@ -160,45 +137,16 @@ export interface LegalDocument {
   seo: Seo
 }
 
-/**
- * Proof a visitor can check: one of our products, public and running, with the
- * page where each statement about it is made.
- */
-export interface LiveProduct {
-  /** Slug of the product. */
-  product: string
-  label: string
-  /** The headline. `_word_` is set in the serif italic. */
-  title: Inline
-  body: string
-  facts: Fact[]
-  /** The product's own public page, where a visitor can check all of the above. */
-  source: { label: string, url: string }
-}
-
-/** Work done for a client, published with the client's agreement. */
-export interface ClientStory {
-  /** The client, named as they agreed to be named. */
-  client: string
-  sector: string
-  title: string
-  body: string
-  results: Fact[]
-  /** Slugs of the services involved. */
-  services: string[]
-  /** What the client said, and who said it. */
-  quote?: { text: string, name: string, role: string }
-}
-
-export interface NavLink {
-  label: string
-  href: string
-  description?: string
-  external?: boolean
-}
-
-export interface NavGroup {
-  label: string
-  href: string
-  links: NavLink[]
+/** One line of the departures board, which is the site's menu. */
+export interface BoardRow {
+  /** What the row leads to. */
+  to: string
+  name: string
+  /** A few words about it. */
+  remark: string
+  /** Its true status, in a word or two. */
+  status: string
+  /** Rows that are live link out as well. */
+  live?: { label: string, url: string }
+  group: 'Products' | 'Services' | 'Company'
 }

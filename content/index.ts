@@ -9,26 +9,19 @@
  * Long texts that only one kind of page needs (policy texts, job descriptions)
  * are read through content/bodies.ts instead, so other pages do not load them.
  */
-import { careers, roles } from './careers'
+import { roles } from './careers'
+import { film } from './film'
 import { legalDocuments } from './legal'
 import { about } from './pages/about'
-import { engagement } from './pages/engagement'
-import { home } from './pages/home'
-import { trust } from './pages/trust'
+import { careersPage, contactPage, notFoundPage, startPage } from './pages/company'
 import { products } from './products'
-import { clientStories, liveProducts } from './proof'
-import { routerModels, routerTasks, saysoStory, verifyCase, workspaceShots } from './scenes'
 import { services } from './services'
-import { companyLinks, legalLinks, site } from './site'
-import type { ClientStory, LegalDocument, LiveProduct, NavGroup, Product, Role, Service } from './types'
+import { legalLinks, site } from './site'
+import type { BoardRow, LegalDocument, Product, Role, Service } from './types'
 
 export type * from './types'
-export { careers, companyLinks, legalLinks, site }
-
-/* Pages --------------------------------------------------------------------
-   Exported one by one, so a page only downloads its own copy. */
-
-export { about as aboutPage, engagement as engagementPage, home as homePage, trust as trustPage }
+export { careersPage, contactPage, film, legalLinks, notFoundPage, site, startPage }
+export { about as aboutPage }
 
 /* Products ----------------------------------------------------------------- */
 
@@ -70,53 +63,36 @@ export function findLegalDocument(slug: string): LegalDocument | undefined {
   return legalDocuments.find(document => document.slug === slug)
 }
 
-/* Proof --------------------------------------------------------------------- */
+/* The departures board: the site's menu --------------------------------------
+   One row for everything a visitor can go to, each with its true status. A
+   product with a public site of its own is "Live" and links there too. */
 
-/** Our products that are public and running, each with the page that proves it. */
-export function listLiveProducts(): LiveProduct[] {
-  return liveProducts
-}
-
-/** Client work published with the client's agreement. Empty until there is some. */
-export function listClientStories(): ClientStory[] {
-  return clientStories
-}
-
-/* Interactive scenes ------------------------------------------------------- */
-
-export const scenes = { routerModels, routerTasks, verifyCase, workspaceShots, saysoStory }
-
-/* Navigation --------------------------------------------------------------- */
-
-export function navigation(): NavGroup[] {
+export function departuresBoard(): BoardRow[] {
+  const host = (url: string) => new URL(url).host
   return [
-    {
-      label: 'Products',
-      href: '/products',
-      links: products.map(product => ({
-        label: product.name,
-        href: `/products/${product.slug}`,
-        description: product.kicker,
-      })),
-    },
-    {
-      label: 'Services',
-      href: '/services',
-      links: services.map(service => ({
-        label: service.short,
-        href: `/services/${service.slug}`,
-        description: service.name,
-      })),
-    },
-    {
-      label: 'Company',
-      href: '/about-us',
-      links: companyLinks,
-    },
+    ...products.map((product): BoardRow => ({
+      to: `/products/${product.slug}`,
+      name: product.name,
+      remark: product.kind,
+      status: product.url ? 'Live' : 'On request',
+      live: product.url ? { label: host(product.url), url: product.url } : undefined,
+      group: 'Products',
+    })),
+    ...services.map((service): BoardRow => ({
+      to: `/services/${service.slug}`,
+      name: service.short,
+      remark: service.tag,
+      status: 'Open',
+      group: 'Services',
+    })),
+    { to: '/about-us', name: 'About', remark: site.workingModel, status: 'One team', group: 'Company' },
+    { to: '/careers', name: 'Careers', remark: roles.length === 1 ? '1 role' : `${roles.length} roles`, status: roles.length ? 'Hiring' : 'Closed', group: 'Company' },
+    { to: '/contact-us', name: 'Contact', remark: site.contact.email, status: '24 h reply', group: 'Company' },
+    { to: '/start', name: 'Start a project', remark: 'One sheet', status: 'Boarding', group: 'Company' },
   ]
 }
 
-/* Every public page, for the sitemap, llms.txt and the command palette. ---- */
+/* Every public page, for the sitemap, llms.txt and the browser tests. -------- */
 
 export interface PageEntry {
   path: string
@@ -129,15 +105,13 @@ export interface PageEntry {
 
 export function listPages(): PageEntry[] {
   return [
-    { path: '/', title: 'YBX Labs', description: site.description, group: 'Company' },
-    { path: '/products', title: 'Products', description: 'FlavorAI, FlavorAI API, FlavorGPT and Sayso: four products built in-house by YBX Labs.', group: 'Products' },
+    { path: '/', title: 'YBX Labs', description: film.seo.description, group: 'Company' },
     ...products.map((product): PageEntry => ({
       path: `/products/${product.slug}`,
       title: product.name,
       description: product.summary,
       group: 'Products',
     })),
-    { path: '/services', title: 'Services', description: 'Engineering services from YBX Labs: AI and machine learning, Web3, architecture, open source, development, consulting and workshops.', group: 'Services' },
     ...services.map((service): PageEntry => ({
       path: `/services/${service.slug}`,
       title: service.name,
@@ -145,11 +119,9 @@ export function listPages(): PageEntry[] {
       group: 'Services',
     })),
     { path: '/about-us', title: 'About', description: about.seo.description, group: 'Company' },
-    { path: '/trust', title: 'Trust and security', description: trust.seo.description, group: 'Company' },
-    { path: '/engagement-models', title: 'Engagement models', description: engagement.seo.description, group: 'Company' },
-    { path: '/contact-us', title: 'Contact', description: 'Talk to YBX Labs by email, on Telegram or through a short form. We reply within 24 hours on business days.', group: 'Company' },
-    { path: '/start', title: 'Start a project', description: 'Tell YBX Labs what you are building in four short steps and get a tailored plan with scope, timeline and cost.', group: 'Company' },
-    { path: '/careers', title: 'Careers', description: 'Open roles at YBX Labs. Remote-first, with open-source work as part of the job.', group: 'Careers' },
+    { path: '/contact-us', title: 'Contact', description: contactPage.seo.description, group: 'Company' },
+    { path: '/start', title: 'Start a project', description: startPage.seo.description, group: 'Company' },
+    { path: '/careers', title: 'Careers', description: careersPage.seo.description, group: 'Careers' },
     ...roles.map((role): PageEntry => ({
       path: `/careers/${role.slug}`,
       title: role.title,

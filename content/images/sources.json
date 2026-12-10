@@ -1,21 +1,17 @@
 {
-  "about": "Where every picture in this folder comes from. `screenshot` is a real screen of a real product; `generated` is an illustration made with an image model for this site, showing no real person, client or place. Add a line here for every picture you add: a unit test fails while one is missing.",
+  "about": "Where every picture in this folder comes from. Every one is a real screen of a real product. Nothing on the site is a stock or generated picture: the world is drawn by code. Add a line here for every picture you add: a unit test fails while one is missing.",
   "pictures": {
-    "flavorgpt/chat": { "origin": "screenshot", "source": "FlavorGPT, carried from the previous ybxlabs.com" },
-    "flavorgpt/admin-models": { "origin": "screenshot", "source": "FlavorGPT admin, carried from the previous ybxlabs.com" },
-    "flavorgpt/white-label": { "origin": "screenshot", "source": "FlavorGPT admin, carried from the previous ybxlabs.com" },
-    "flavorgpt/panel-mcp": { "origin": "screenshot", "source": "FlavorGPT, cut from a screenshot on the previous ybxlabs.com" },
-    "flavorgpt/panel-openapi": { "origin": "screenshot", "source": "FlavorGPT, cut from a screenshot on the previous ybxlabs.com" },
-    "flavorgpt/panel-knowledge": { "origin": "screenshot", "source": "FlavorGPT, cut from a screenshot on the previous ybxlabs.com" },
-    "flavorgpt/panel-model": { "origin": "screenshot", "source": "FlavorGPT, cut from a screenshot on the previous ybxlabs.com" },
-    "flavorgpt/panel-assistant": { "origin": "screenshot", "source": "FlavorGPT, cut from a screenshot on the previous ybxlabs.com" },
-    "brand/threads-converge": { "origin": "generated", "source": "Abstract illustration of the Convergence idea, used on the About page" },
-    "services/ai-ml": { "origin": "generated", "source": "Abstract illustration for the AI and Machine Learning service" },
-    "services/web3": { "origin": "generated", "source": "Abstract illustration for the Web3 and Blockchain service" },
-    "services/architecture": { "origin": "generated", "source": "Abstract illustration for the Architectural Planning service" },
-    "services/open-source": { "origin": "generated", "source": "Abstract illustration for the Open Source service" },
-    "services/development": { "origin": "generated", "source": "Abstract illustration for the Development service" },
-    "services/consulting": { "origin": "generated", "source": "Abstract illustration for the Consulting service" },
-    "services/workshops": { "origin": "generated", "source": "Abstract illustration for the Workshops and Trainings service" }
+    "flavorgpt/chat": {
+      "origin": "screenshot",
+      "source": "FlavorGPT, carried from the previous ybxlabs.com"
+    },
+    "flavorgpt/admin-models": {
+      "origin": "screenshot",
+      "source": "FlavorGPT admin, carried from the previous ybxlabs.com"
+    },
+    "flavorgpt/white-label": {
+      "origin": "screenshot",
+      "source": "FlavorGPT admin, carried from the previous ybxlabs.com"
+    }
   }
 }

@@ -8,7 +8,8 @@
  *
  * It reads three things:
  *   - the `provenance` note each content file exports (see content/types.ts),
- *   - content/proof.ts: the claims shown as proof, each with its source,
+ *   - the products that have a public site of their own, which is where what
+ *     the site says about them can be checked,
  *   - content/images/sources.json, which says where each picture comes from.
  *
  * The report has no dates in it, so it only changes when the content does.
@@ -44,7 +45,6 @@ function contentFiles(dir, found = []) {
 }
 
 const cell = text => String(text ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ')
-const plain = text => String(text ?? '').replace(/[_*]/g, '')
 
 const files = []
 for (const file of contentFiles(contentDir)) {
@@ -52,7 +52,8 @@ for (const file of contentFiles(contentDir)) {
   if (module.provenance) files.push({ name: relative(root, file), ...module.provenance })
 }
 
-const { liveProducts, clientStories } = await jiti.import(join(contentDir, 'proof.ts'))
+const { products } = await jiti.import(join(contentDir, 'products.ts'))
+const liveProducts = products.filter(product => product.url)
 
 // Files without a note of their own are covered by the file that uses them.
 const covered = {
@@ -60,6 +61,7 @@ const covered = {
   'content/index.ts': 'Only gathers the other files; has no content of its own.',
   'content/types.ts': 'Types only.',
   'content/role-bodies.ts': 'Job descriptions. Covered by content/careers.ts.',
+  'content/legal/index.ts': 'Covered by its own note.',
   'content/legal/bodies.ts': 'Only gathers the three policies.',
   'content/legal/privacy-policy.ts': 'Covered by content/legal/index.ts (word for word).',
   'content/legal/terms-conditions.ts': 'Covered by content/legal/index.ts (word for word).',
@@ -70,8 +72,6 @@ const unexplained = contentFiles(contentDir)
   .filter(name => !files.some(file => file.name === name) && !covered[name])
 
 const pictures = JSON.parse(readFileSync(join(contentDir, 'images/sources.json'), 'utf8')).pictures
-const generated = Object.entries(pictures).filter(([, picture]) => picture.origin === 'generated')
-const screenshots = Object.entries(pictures).filter(([, picture]) => picture.origin !== 'generated')
 
 files.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || a.name.localeCompare(b.name))
 const toRead = files.filter(file => file.status !== 'carried')
@@ -81,17 +81,14 @@ const lines = [
   '',
   '<!-- Written by `npm run content:audit`. Do not edit by hand: change the content files and run it again. -->',
   '',
-  'Where the words, numbers and pictures on the site come from, and what to read or confirm before the site goes live. Nothing on the site is invented: there is no placeholder content.',
+  'Where the words and pictures on the site come from, and what to read or confirm before the site goes live. Nothing on the site is invented: there is no placeholder content, and no stock or generated picture.',
   '',
   '## Launch checklist',
   '',
-  `1. **Read the ${toRead.length} files marked "new" or "mixed"** in the table below. Each note says exactly what is new and what to confirm.`,
-  `2. **Open the ${liveProducts.length} sources listed under "Proof"** and confirm each page still says what the site quotes from it.`,
-  `3. **Look at the ${generated.length} generated pictures** listed under "Pictures". They are abstract illustrations, not photographs of real people, clients or places. Swap in real photography whenever you have it.`,
-  '4. **Check the company facts** in `content/site.ts`: the contact address (the mailbox must exist and be read), the social links, and the registered office shown in small print on the Contact page.',
-  clientStories.length
-    ? `5. **Confirm that each of the ${clientStories.length} client stories** listed under "Proof" is published with the client's agreement.`
-    : '5. **Client stories:** none yet. The home page shows only the live products until a story is added to `content/proof.ts`, with the client\'s agreement.',
+  `1. **Read the ${toRead.length} files marked "new" or "mixed"** in the table below. Each note says exactly what is new and what to confirm. The site says little on purpose, so this is a short read.`,
+  `2. **Open the ${liveProducts.length} product sites listed under "Live products"** and confirm each still says what this site says about it.`,
+  '3. **Check the company facts** in `content/site.ts`: the contact address (the mailbox must exist and be read), the social links, and the registered office shown in small print on the Contact page.',
+  '4. **Check the open roles** in `content/careers.ts`. The Careers page, the menu and the flock\'s formation on that page all count them.',
   '',
   '## Files',
   '',
@@ -105,29 +102,26 @@ const lines = [
   '',
   'Files with no note of their own:',
   '',
-  ...Object.entries(covered).filter(([name]) => existsSync(join(root, name))).map(([name, why]) => `- \`${name}\`: ${why}`),
+  ...Object.entries(covered).filter(([name]) => existsSync(join(root, name)) && !files.some(file => file.name === name)).map(([name, why]) => `- \`${name}\`: ${why}`),
   ...(unexplained.length ? ['', '**Not explained anywhere (add a `provenance` export):**', '', ...unexplained.map(name => `- \`${name}\``)] : []),
   '',
-  '## Proof',
+  '## Live products',
   '',
-  'Shown on the home page under "In production". Every statement is made on the product\'s own public site, which the page links to.',
+  'These products are public. The site calls them "Live", links to them, and says about them only what their own sites say.',
   '',
   '| Product | What the site says | Where to check it |',
   '| --- | --- | --- |',
-  ...liveProducts.map(item => `| ${cell(item.label)} | ${cell([plain(item.title), item.body, ...item.facts.map(fact => `${fact.value}: ${fact.label}`)].join(' '))} | ${item.source.url} |`),
+  ...liveProducts.map(product => `| ${cell(product.name)} | ${cell([product.because, ...product.facts.map(fact => `${fact.value}: ${fact.label}.`)].join(' '))} | ${product.url} |`),
   '',
-  ...(clientStories.length
-    ? ['| Client | Story | Quote from |', '| --- | --- | --- |', ...clientStories.map(story => `| ${cell(story.client)} | ${cell(story.title)} | ${cell(story.quote ? `${story.quote.name}, ${story.quote.role}` : '')} |`), '']
-    : []),
   '## Pictures',
   '',
-  'Masters are in `content/images/`; their origins are recorded in `content/images/sources.json`.',
+  'Masters are in `content/images/`; their origins are recorded in `content/images/sources.json`. Every one is a real screen of a real product.',
   '',
   '| Picture | Origin | Note |',
   '| --- | --- | --- |',
-  ...[...generated, ...screenshots].map(([name, picture]) => `| \`${name}\` | ${picture.origin} | ${cell(picture.source)} |`),
+  ...Object.entries(pictures).map(([name, picture]) => `| \`${name}\` | ${picture.origin} | ${cell(picture.source)} |`),
   '',
-  'Also drawn by code, with nothing to verify: the hero threads, the logo, the share images in `public/og/` (`npm run og`), the icons, and the payment page background.',
+  'Everything else a visitor sees is drawn by code: the world and its still frames in `public/world/`, the share images in `public/og/` (both by `npm run stills`), the logo and the icons.',
   '',
 ]
 
@@ -143,10 +137,10 @@ if (process.argv.includes('--check')) {
     console.error(`These content files have no provenance note: ${unexplained.join(', ')}`)
     process.exit(1)
   }
-  console.log(`docs/content-audit.md is up to date (${files.length} files, ${liveProducts.length} proof items, ${Object.keys(pictures).length} pictures).`)
+  console.log(`docs/content-audit.md is up to date (${files.length} files, ${liveProducts.length} live products, ${Object.keys(pictures).length} pictures).`)
 }
 else {
   writeFileSync(reportFile, report)
-  console.log(`Wrote docs/content-audit.md: ${files.length} files, ${liveProducts.length} proof items, ${Object.keys(pictures).length} pictures.`)
+  console.log(`Wrote docs/content-audit.md: ${files.length} files, ${liveProducts.length} live products, ${Object.keys(pictures).length} pictures.`)
   if (unexplained.length) console.warn(`No provenance note in: ${unexplained.join(', ')}`)
 }
