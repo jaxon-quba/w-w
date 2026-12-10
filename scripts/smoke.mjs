@@ -105,37 +105,75 @@ async function servedImage(path, format, width, height) {
     `${path}: expected ${width} × ${height} ${format}, got ${image.width} × ${image.height} ${image.format}`)
 }
 
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+/** The build a prerendered page belongs to; Nuxt writes it into every page. */
+const buildOf = html => html.match(/buildId:"([^"]+)"/)?.[1]
+
+// How many answers in a row must come from the new build before the checks start.
+const STEADY_ANSWERS = 3
+
 /**
  * A fresh deployment can take a few seconds to answer everywhere, and for a moment the
- * previous build's pages can still be served, naming files that are already gone. With
- * `--build`, the checks wait until the build that was just deployed is the one answering.
+ * previous build's pages can still be served, naming files that are already gone. One
+ * answer from the new build does not end that moment: the next request can still reach
+ * the build before. With `--build`, the checks wait until the build file and the home
+ * page have both named the new build several times in a row.
  */
 async function waitUntilUp() {
   const deadline = Date.now() + waitSeconds * 1000
   let last = ''
+  let steady = 0
   while (Date.now() < deadline) {
     try {
       const response = await get('/api/health')
       if (!response.ok) {
         last = `HTTP ${response.status}`
+        steady = 0
       }
       else if (!expectBuild) {
         return
       }
       else {
         const served = await (await get(`/_nuxt/builds/latest.json?${Date.now()}`)).json().catch(() => ({}))
-        if (served.id === expectBuild) return
-        last = `still serving build ${served.id ?? 'unknown'}`
+        const page = buildOf(await (await get('/')).text())
+        if (served.id === expectBuild && page === expectBuild) {
+          steady++
+          if (steady >= STEADY_ANSWERS) return
+        }
+        else {
+          steady = 0
+          last = `still serving build ${(served.id === expectBuild ? page : served.id) ?? 'unknown'}`
+        }
       }
     }
     catch (error) {
       last = error.message
+      steady = 0
     }
-    await new Promise(resolve => setTimeout(resolve, 2500))
+    await pause(steady ? 1000 : 2500)
   }
   throw new Error(expectBuild
     ? `${base} did not serve build ${expectBuild} within ${waitSeconds} seconds (${last})`
     : `${base} did not answer within ${waitSeconds} seconds (${last})`)
+}
+
+/**
+ * One page and its HTML. With `--build`, a page that still names another build is asked
+ * for again, for up to half a minute, so a late answer from the build before is not
+ * reported as a fault in this one.
+ */
+async function getPage(path) {
+  const deadline = Date.now() + Math.min(waitSeconds, 30) * 1000
+  for (;;) {
+    const response = await get(path)
+    const html = await response.text()
+    const served = buildOf(html)
+    if (!expectBuild || response.status !== 200 || !served || served === expectBuild || Date.now() > deadline) {
+      return { response, html }
+    }
+    await pause(2500)
+  }
 }
 
 console.log(`\nSmoke test: ${base}\n`)
@@ -171,9 +209,9 @@ await check('the public form configuration is readable', async () => {
 let homeHtml = ''
 for (const path of pagePaths) {
   await check(`${path} serves its page and share image`, async () => {
-    const response = await get(path)
+    const { response, html } = await getPage(path)
     expect(response.status === 200, `HTTP ${response.status}`)
-    const html = await response.text()
+    if (expectBuild) expect(buildOf(html) === expectBuild, `still served by build ${buildOf(html) ?? 'unknown'}, expected ${expectBuild}`)
     if (path === '/') homeHtml = html
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? ''
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? ''
