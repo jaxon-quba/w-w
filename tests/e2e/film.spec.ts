@@ -253,6 +253,26 @@ test.describe('the home page, as a film', () => {
     else expect(touch.x).toBeGreaterThan(words.x + words.width)
   })
 
+  test('can be walked with the keyboard: a chapter reached by Tab shows itself whole', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a keyboard')
+    await visit(page, '/', { world: 1 })
+    const arrival = page.locator('#arrival')
+    await expect(arrival).toHaveAttribute('data-answered', '', { timeout: 10_000 })
+    await arrival.getByRole('link', { name: /Start a project/ }).focus()
+    // The next stops are in the next chapter, which has not been scrolled to.
+    await page.keyboard.press('Tab')
+    const again = page.locator('#flavorai').getByRole('button', { name: 'Ask again' })
+    await expect(again).toBeFocused()
+    await expect(page.locator('#flavorai .chapter-touch')).toHaveCSS('opacity', '1')
+    await expect(page.locator('#flavorai .chapter-ask')).toHaveCSS('opacity', '1')
+    const box = (await again.boundingBox())!
+    expect(box.y).toBeGreaterThan(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+    // And it works from there.
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#flavorai .verify-answers li[data-out]')).toHaveCount(1)
+  })
+
   test('with reduced motion there is no film: plain sections and still frames', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
