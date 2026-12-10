@@ -67,7 +67,7 @@ useStructuredData({
 
 <style scoped>
 .about-page {
-  padding-block: clamp(3rem, 7vw, 7rem);
+  padding-block: clamp(2.5rem, 5.5vw, 5rem) clamp(3rem, 6vw, 5.5rem);
 }
 .about-mast,
 .about-examples,
@@ -77,17 +77,17 @@ useStructuredData({
 }
 .about-mast h1 {
   max-width: 15ch;
-  margin-block: 0.6rem 1.25rem;
+  margin-block: clamp(1rem, 1.6vw, 1.5rem) 1.25rem;
 }
 .about-mast .lead {
-  max-width: 53ch;
+  max-width: 40rem;
 }
 .about-mast .actions {
   margin-top: 1.75rem;
 }
 .company-record {
   align-self: end;
-  border-top: 2px solid var(--blue);
+  border-top: 1px solid var(--ink);
 }
 .company-record div {
   display: flex;
@@ -104,20 +104,29 @@ useStructuredData({
 }
 .company-record dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: 520;
 }
 .about-examples {
-  margin-block: clamp(3rem, 7vw, 7rem);
-  padding: clamp(1.5rem, 4vw, 3.5rem);
-  background: var(--surface);
+  margin-block: clamp(3rem, 7vw, 6rem);
+  padding-block: clamp(2rem, 4.5vw, 4rem);
   border-block: 1px solid var(--line);
 }
 .about-page h2 {
   max-width: 17ch;
-  font: normal clamp(2rem, 3.6vw, 3.5rem)/1.08 var(--serif);
+  font: 460 clamp(1.85rem, 2.6vw + 0.5rem, 3rem)/1.08 var(--sans);
+  letter-spacing: -0.032em;
 }
 .about-page h3 {
-  font: normal clamp(1.45rem, 2.4vw, 2rem)/1.2 var(--serif);
+  font: 480 clamp(1.3rem, 1vw + 1rem, 1.7rem)/1.2 var(--sans);
+  letter-spacing: -0.022em;
+}
+.work-example .text-link {
+  color: var(--ink);
+  font-weight: inherit;
+  text-decoration: none;
+}
+.work-example .text-link:hover {
+  color: var(--accent);
 }
 .about-page h3 + p,
 .about-practice .reading-body {
@@ -132,7 +141,7 @@ useStructuredData({
   border-top: 1px solid var(--line);
 }
 .practice-list section:first-child {
-  border-top-color: var(--blue);
+  border-top-color: var(--ink);
 }
 .practice-list a {
   display: inline-block;

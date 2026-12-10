@@ -146,7 +146,8 @@ const followUpTelegram = computed(() => `${site.contact.telegram.url}?text=${enc
   padding: clamp(1.2rem, 3vw, 2.5rem);
 }
 .inquiry-title {
-  font: normal clamp(1.8rem, 3vw, 2.6rem)/1.12 var(--serif);
+  font: 480 clamp(1.5rem, 1.3vw + 1.05rem, 2.1rem)/1.15 var(--sans);
+  letter-spacing: -0.026em;
 }
 .inquiry-intro,
 .receipt-detail {
@@ -172,8 +173,9 @@ const followUpTelegram = computed(() => `${site.contact.telegram.url}?text=${enc
   font-size: 0.9rem;
 }
 .reference {
-  color: var(--blue);
-  font: normal clamp(1.9rem, 3.5vw, 3rem)/1.15 var(--serif);
+  color: var(--ink);
+  font: 500 clamp(1.8rem, 3.4vw, 2.75rem)/1.15 var(--mono);
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 .receipt-detail { overflow-wrap: anywhere; }

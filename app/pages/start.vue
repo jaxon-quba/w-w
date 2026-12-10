@@ -37,23 +37,24 @@ useStructuredData({
   grid-template-areas: "intro" "form" "context";
   align-items: start;
   gap: 2rem;
-  padding-block: clamp(3rem, 7vw, 7rem);
+  padding-block: clamp(2.5rem, 5.5vw, 5rem) clamp(3rem, 6vw, 5.5rem);
 }
 .start-intro { grid-area: intro; }
 .start-intro h1 {
   max-width: 13ch;
-  margin-block: 0.6rem 1.2rem;
+  margin-block: clamp(1rem, 1.6vw, 1.5rem) 1.25rem;
 }
-.start-intro .lead { max-width: 46ch; }
+.start-intro .lead { max-width: 34rem; }
 .start-form { grid-area: form; }
 .start-context {
   grid-area: context;
   max-width: 46ch;
   padding-top: 1.2rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--ink);
 }
 .start-context h2 {
-  font: normal 1.65rem/1.2 var(--serif);
+  font: 540 1.2rem/1.3 var(--sans);
+  letter-spacing: -0.012em;
 }
 .start-context p {
   margin-top: 0.8rem;

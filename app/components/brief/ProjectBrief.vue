@@ -107,7 +107,6 @@ const summary = computed(() => [
 </template>
 
 <style scoped>
-.brief { scroll-margin-top: 6rem; }
 .brief-interests { min-width: 0; margin: 0; padding: 0; border: 0; }
 .brief-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .brief-choices .chip { max-width: 100%; white-space: normal; }
@@ -120,5 +119,5 @@ const summary = computed(() => [
   border: 1px solid currentColor;
   border-radius: 2px;
 }
-.chip[aria-pressed="true"] .choice-mark { background: var(--blue); color: white; border-color: var(--blue); }
+.chip[aria-pressed="true"] .choice-mark { background: var(--accent); color: white; border-color: var(--accent); }
 </style>

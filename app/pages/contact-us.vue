@@ -72,20 +72,20 @@ useStructuredData({
 
 <style scoped>
 .contact-page {
-  padding-block: clamp(3rem, 7vw, 7rem);
+  padding-block: clamp(2.5rem, 5.5vw, 5rem) clamp(3rem, 6vw, 5.5rem);
 }
 .contact-columns {
   display: grid;
   align-items: start;
   gap: clamp(2.25rem, 6vw, 6rem);
 }
-.contact-intro h1 { margin-block: 0.6rem 1.15rem; }
-.contact-intro .lead { max-width: 53ch; }
+.contact-intro h1 { margin-block: clamp(1rem, 1.6vw, 1.5rem) 1.25rem; }
+.contact-intro .lead { max-width: 40rem; }
 .contact-intro .actions { margin-top: 1.5rem; }
 .direct-contact {
   align-self: end;
   padding-top: 1.15rem;
-  border-top: 2px solid var(--blue);
+  border-top: 1px solid var(--ink);
 }
 .direct-contact dl > div {
   display: grid;
@@ -96,7 +96,8 @@ useStructuredData({
 }
 .contact-page dd { margin: 0; }
 .direct-contact dd {
-  font: normal clamp(1.3rem, 2.2vw, 1.8rem)/1.2 var(--serif);
+  font: 460 clamp(1.2rem, 0.9vw + 1rem, 1.6rem)/1.25 var(--sans);
+  letter-spacing: -0.02em;
 }
 .contact-page a { overflow-wrap: anywhere; }
 .direct-contact dt,
@@ -107,11 +108,10 @@ useStructuredData({
 }
 .direct-contact p { margin-top: 1.1rem; }
 .contact-details { margin-top: clamp(3rem, 6vw, 5rem); }
-#write,
-#company { scroll-margin-top: 6rem; }
 .directory h2 {
-  margin-bottom: 1rem;
-  font: normal clamp(1.8rem, 3vw, 2.6rem)/1.15 var(--serif);
+  margin-bottom: 1.1rem;
+  font: 480 clamp(1.5rem, 1.3vw + 1.05rem, 2.1rem)/1.15 var(--sans);
+  letter-spacing: -0.026em;
 }
 .directory dl > div {
   padding-block: 1rem;

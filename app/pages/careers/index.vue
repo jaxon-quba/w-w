@@ -60,14 +60,14 @@ useStructuredData({
 
 <style scoped>
 .careers-page {
-  padding-block: clamp(3rem, 7vw, 7rem);
+  padding-block: clamp(2.5rem, 5.5vw, 5rem) clamp(3rem, 6vw, 5.5rem);
 }
 .careers-hero h1 {
   max-width: 17ch;
-  margin-block: 0.6rem 1.25rem;
+  margin-block: clamp(1rem, 1.6vw, 1.5rem) 1.25rem;
 }
 .careers-hero .lead {
-  max-width: 57ch;
+  max-width: 42rem;
 }
 .careers-hero .actions {
   margin-top: 1.75rem;
@@ -75,18 +75,18 @@ useStructuredData({
 #roles,
 .application-guide {
   margin-top: clamp(3.5rem, 7vw, 6rem);
-  scroll-margin-top: 6rem;
 }
 .careers-page h2 {
-  font: normal clamp(2rem, 3.8vw, 3.5rem)/1.1 var(--serif);
+  font: 460 clamp(1.85rem, 2.6vw + 0.5rem, 3rem)/1.08 var(--sans);
+  letter-spacing: -0.032em;
 }
 .roles-heading {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid var(--blue);
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--ink);
 }
 .roles-heading span,
 .role-info p,
@@ -110,15 +110,24 @@ useStructuredData({
 }
 .role-info { grid-area: info; }
 .role-info h3 {
-  margin-bottom: 0.35rem;
-  font: normal clamp(1.4rem, 2.4vw, 2rem)/1.2 var(--serif);
+  margin-bottom: 0.3rem;
+  font: 460 clamp(1.35rem, 1.1vw + 1rem, 1.85rem)/1.15 var(--sans);
+  letter-spacing: -0.026em;
+  transition: color 0.2s ease;
 }
 .role-meta { grid-area: meta; }
-.role-arrow { grid-area: arrow; color: var(--blue); }
-.role-row:is(:hover, :focus-visible) h3 {
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+.role-arrow {
+  grid-area: arrow;
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.role-row:is(:hover, :focus-visible) h3,
+.role-row:is(:hover, :focus-visible) .role-arrow {
+  color: var(--accent);
+}
+.role-row:is(:hover, :focus-visible) .role-arrow {
+  transform: translateX(0.3rem);
 }
 .application-guide {
   display: grid;

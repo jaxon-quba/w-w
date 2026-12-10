@@ -65,7 +65,7 @@ onMounted(rememberSource)
   left: 0.75rem;
   z-index: 100;
   padding: 0.8rem 1.1rem;
-  background: var(--blue);
+  background: var(--accent);
   color: white;
   font-weight: 600;
   font-size: 0.9375rem;

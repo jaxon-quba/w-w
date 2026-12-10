@@ -41,7 +41,7 @@ const goHome = () => clearError({ redirect: '/' })
 <style scoped>
 .error-page {
   min-height: 100dvh;
-  background: var(--paper);
+  background: var(--ground);
   color: var(--ink);
 }
 .error-bar { padding-block: 1.15rem; border-bottom: 1px solid var(--line); }

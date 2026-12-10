@@ -31,13 +31,13 @@ useHead({
 /* Keep the existing payment pages and checkout providers independent of the site layout. */
 body.payment-page {
   margin: 0;
-  background: var(--paper);
+  background: var(--ground);
   color: var(--ink);
 }
 body.payment-page .payment-layout {
-  --pay-tint: color-mix(in srgb, var(--blue) 6%, var(--surface));
-  --pay-input-line: color-mix(in srgb, var(--ink) 48%, var(--surface));
-  --pay-error: #913522;
+  --pay-tint: var(--ground);
+  --pay-input-line: var(--field-line);
+  --pay-error: var(--danger);
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-columns: minmax(0, 1fr);
@@ -46,7 +46,7 @@ body.payment-page .payment-layout {
 }
 body.payment-page .payment-top,
 body.payment-page .payment-bottom {
-  background: var(--paper);
+  background: var(--ground);
 }
 body.payment-page .payment-top { border-bottom: 1px solid var(--line); }
 body.payment-page .payment-bottom { border-top: 1px solid var(--line); }
@@ -68,10 +68,10 @@ body.payment-page .payment-bottom a {
   min-height: 2.75rem;
 }
 body.payment-page .payment-logo svg { width: auto; height: 1.55rem; }
-body.payment-page .payment-secure { color: var(--blue); font-size: 0.9rem; }
+body.payment-page .payment-secure { color: var(--muted); font-size: 0.9rem; }
 body.payment-page .payment-bottom nav { justify-content: center; }
 body.payment-page .payment-bottom a {
-  color: var(--blue);
+  color: var(--accent);
   font-size: 0.925rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -91,7 +91,7 @@ body.payment-page :is(.payment-setup-container, .gateway-selection-container, .p
 }
 body.payment-page .payment-background {
   position: relative;
-  background-color: var(--paper);
+  background-color: var(--ground);
 }
 body.payment-page .payment-overlay {
   min-height: 0;
@@ -111,8 +111,7 @@ body.payment-page :is(.payment-form-container, .gateway-form-container, .thank-y
 body.payment-page :is(.payment-form, .gateway-form, .thank-you-content) {
   padding: clamp(1.25rem, 4vw, 2.75rem);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--blue);
-  border-radius: 0.3rem;
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 0.55rem 2rem rgb(28 43 57 / 6%);
@@ -125,8 +124,8 @@ body.payment-page :is(.form-title, .payment-title, .thank-you-title) {
   background: none;
   color: var(--ink);
   -webkit-text-fill-color: currentColor;
-  font: normal clamp(2rem, 4vw, 3rem)/1.08 var(--serif);
-  letter-spacing: -0.025em;
+  font: 460 clamp(1.9rem, 3.6vw, 2.8rem)/1.08 var(--sans);
+  letter-spacing: -0.034em;
 }
 body.payment-page :is(.form-subtitle, .summary-description, .payment-description, .preview-description, .gateway-description, .currency-name, .no-results) {
   color: var(--muted);
@@ -154,11 +153,11 @@ body.payment-page :is(.amount-input, .currency-select-display, .currency-search-
 }
 body.payment-page .amount-input { width: 100%; }
 body.payment-page .currency-select-display { gap: 0.5rem; padding: 0.85rem 1rem; }
-body.payment-page .currency-select-display:hover { border-color: var(--blue); transform: none; }
+body.payment-page .currency-select-display:hover { border-color: var(--accent); transform: none; }
 body.payment-page .amount-input-container:focus-within .amount-input,
 body.payment-page .currency-search-input:focus {
-  border-color: var(--blue);
-  outline: 2px solid var(--blue);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   transform: none;
 }
@@ -169,7 +168,7 @@ body.payment-page .currency-symbol {
   border: 1px solid var(--line);
   border-radius: 0.25rem;
   background: var(--pay-tint);
-  color: var(--blue);
+  color: var(--ink);
 }
 body.payment-page :is(.currency-display-text, .currency-code) { color: var(--ink); }
 body.payment-page :is(.select-icon, .search-icon) { color: var(--muted); }
@@ -189,18 +188,18 @@ body.payment-page .currency-option {
 body.payment-page .currency-option:hover,
 body.payment-page .currency-option.selected {
   background: var(--pay-tint);
-  border-color: var(--blue);
+  border-color: var(--accent);
   transform: none;
 }
-body.payment-page .currency-option.selected .currency-symbol { background: var(--blue); color: white; border-color: var(--blue); }
-body.payment-page .currency-option.selected :is(.currency-code, .currency-name) { color: var(--blue); opacity: 1; }
+body.payment-page .currency-option.selected .currency-symbol { background: var(--accent); color: white; border-color: var(--accent); }
+body.payment-page .currency-option.selected :is(.currency-code, .currency-name) { color: var(--accent); opacity: 1; }
 /* The invoice determines the amount; the amount and currency controls remain available. */
 body.payment-page .quick-amounts { display: none; }
 
 body.payment-page :is(.payment-preview, .payment-summary, .amount-display, .payment-success-details) {
   padding: 1.15rem;
   border: 0;
-  border-left: 2px solid var(--blue);
+  border-left: 2px solid var(--ink);
   border-radius: 0;
   background: var(--pay-tint);
   box-shadow: none;
@@ -210,16 +209,17 @@ body.payment-page :is(.payment-preview, .payment-summary, .amount-display, .paym
 }
 body.payment-page :is(.preview-amount, .summary-amount, .amount-text) {
   background: none;
-  color: var(--blue);
+  color: var(--ink);
   -webkit-text-fill-color: currentColor;
-  font: normal clamp(2rem, 4vw, 3rem)/1.15 var(--serif);
+  font: 460 clamp(1.9rem, 3.6vw, 2.8rem)/1.12 var(--sans);
+  letter-spacing: -0.034em;
   font-variant-numeric: lining-nums tabular-nums;
   overflow-wrap: anywhere;
 }
 body.payment-page :is(.proceed-button, .pay-button, .home-button, .cancel-button, .back-button) {
   min-height: 2.85rem;
   padding: 0.8rem 1.1rem;
-  border: 1px solid var(--blue);
+  border: 1px solid var(--accent);
   border-radius: 0.25rem;
   box-shadow: none;
   font-size: 1rem;
@@ -227,11 +227,11 @@ body.payment-page :is(.proceed-button, .pay-button, .home-button, .cancel-button
   letter-spacing: normal;
   text-transform: none;
 }
-body.payment-page :is(.proceed-button, .pay-button, .home-button) { background: var(--blue); color: white; }
+body.payment-page :is(.proceed-button, .pay-button, .home-button) { background: var(--accent); color: white; }
 body.payment-page .proceed-button::before { display: none; }
 body.payment-page :is(.proceed-button, .pay-button, .home-button):hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
   box-shadow: none;
   transform: none;
 }
@@ -241,11 +241,11 @@ body.payment-page :is(.proceed-button, .pay-button):disabled {
   border-color: var(--line);
   opacity: 1;
 }
-body.payment-page :is(.cancel-button, .back-button) { background: var(--surface); color: var(--blue); }
+body.payment-page :is(.cancel-button, .back-button) { background: var(--surface); color: var(--accent); }
 body.payment-page :is(.cancel-button, .back-button):hover {
-  border-color: var(--blue);
+  border-color: var(--accent);
   background: var(--pay-tint);
-  color: var(--blue);
+  color: var(--accent);
   box-shadow: none;
   transform: none;
 }
@@ -263,7 +263,7 @@ body.payment-page .gateway-option {
 body.payment-page .gateway-option:hover,
 body.payment-page .gateway-option:focus-within,
 body.payment-page .gateway-option.selected {
-  border-color: var(--blue);
+  border-color: var(--accent);
   box-shadow: none;
 }
 body.payment-page .gateway-option.selected { background: var(--pay-tint); }
@@ -272,7 +272,7 @@ body.payment-page .gateway-radio {
   width: 1.1rem;
   height: 1.1rem;
   margin-top: 0.3rem;
-  accent-color: var(--blue);
+  accent-color: var(--accent);
 }
 body.payment-page .gateway-content { flex-direction: row; align-items: start; gap: 0.65rem; text-align: start; }
 body.payment-page .gateway-info { min-width: 0; text-align: start; }
@@ -293,11 +293,11 @@ body.payment-page .security-notice {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-body.payment-page :is(.security-icon, .secure-text) { color: var(--blue); }
+body.payment-page :is(.security-icon, .secure-text) { color: var(--ink); }
 body.payment-page .error-message {
   border-left: 2px solid var(--pay-error);
   border-radius: 0;
-  background: #fff3ef;
+  background: var(--danger-wash);
   color: var(--pay-error);
 }
 body.payment-page .success-icon { font-size: 2rem; }

@@ -55,7 +55,7 @@ useStructuredData({
 
 <style scoped>
 .role-page {
-  padding-block: clamp(2.5rem, 6vw, 6rem);
+  padding-block: clamp(2rem, 4.5vw, 4rem) clamp(3rem, 6vw, 5.5rem);
 }
 .role-back {
   display: inline-flex;
@@ -65,10 +65,10 @@ useStructuredData({
 }
 .role-page h1 {
   max-width: 22ch;
-  margin-block: 0.6rem 1.15rem;
+  margin-block: 0.9rem 1.25rem;
   overflow-wrap: anywhere;
 }
-.role-page .lead { max-width: 56ch; }
+.role-page .lead { max-width: 42rem; }
 .role-page .actions { margin-top: 1.5rem; }
 .role-facts {
   display: flex;
@@ -79,7 +79,7 @@ useStructuredData({
   border-block: 1px solid var(--line);
 }
 .role-facts dt { color: var(--muted); font-size: 0.875rem; }
-.role-facts dd { margin: 0.2rem 0 0; font-weight: 600; }
+.role-facts dd { margin: 0.2rem 0 0; font-weight: 520; }
 .role-columns {
   display: grid;
   align-items: start;
@@ -87,7 +87,6 @@ useStructuredData({
   margin-top: clamp(2.5rem, 5vw, 4.5rem);
 }
 .role-columns :deep(.prose > :first-child) { margin-top: 0; }
-#apply { scroll-margin-top: 6rem; }
 @media (min-width: 64rem) {
   .role-columns { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 }

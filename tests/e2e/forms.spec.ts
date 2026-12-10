@@ -22,7 +22,7 @@ test.describe('the contact form', () => {
 
     await page.getByLabel('Name').fill('Jonas Weber')
     await page.getByLabel('Email', { exact: true }).fill(email)
-    await page.getByLabel(/Company/).fill('Weber GmbH')
+    await page.getByRole('textbox', { name: /Company/ }).fill('Weber GmbH')
     await page.getByRole('textbox', { name: 'Message' }).fill(message)
     await pauseLikeAPerson(page)
     await page.getByRole('button', { name: 'Send message' }).click()

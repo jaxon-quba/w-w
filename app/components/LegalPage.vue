@@ -74,8 +74,8 @@ const others = legalLinks.filter(link => link.href !== `/${policy.slug}`)
 </template>
 
 <style scoped>
-.policy-page { padding-block: clamp(3rem, 7vw, 7rem); }
-.policy-header h1 { margin-block: 0.6rem 1.5rem; }
+.policy-page { padding-block: clamp(2.5rem, 5.5vw, 5rem) clamp(3rem, 6vw, 5.5rem); }
+.policy-header h1 { margin-block: clamp(1rem, 1.6vw, 1.5rem) 1.75rem; }
 .policy-meta {
   display: flex;
   flex-wrap: wrap;
@@ -92,11 +92,27 @@ const others = legalLinks.filter(link => link.href !== `/${policy.slug}`)
   margin-top: clamp(2rem, 5vw, 4rem);
 }
 .policy-nav {
-  padding: 1rem 1.2rem;
-  background: var(--surface);
-  border-top: 2px solid var(--blue);
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink);
 }
-.policy-nav summary { cursor: pointer; font-weight: 600; }
+.policy-nav summary {
+  cursor: pointer;
+  font: 560 0.78rem/1.4 var(--sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.policy-nav .text-link {
+  display: inline;
+  min-height: 0;
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: none;
+}
+.policy-nav .text-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.policy-nav li { padding-block: 0.15rem; }
 .policy-nav ol {
   display: grid;
   gap: 0.65rem;
@@ -108,19 +124,23 @@ const others = legalLinks.filter(link => link.href !== `/${policy.slug}`)
 }
 .legal-body { max-width: 70ch; min-width: 0; overflow-wrap: anywhere; }
 .legal-body :deep(.prose > :first-child) { margin-top: 0; }
-.legal-body :deep([id]) { scroll-margin-top: 6rem; }
 .other-policies {
   margin-top: 2.5rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
 }
-.other-policies h2 { font: normal 1.6rem/1.2 var(--serif); }
+.other-policies h2 {
+  font: 560 0.78rem/1.4 var(--sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .other-policies .actions { margin-top: 0.75rem; }
 @media (min-width: 54rem) {
   .policy-columns { grid-template-columns: minmax(13rem, 0.5fr) minmax(0, 1.4fr); }
 }
 @media (min-width: 54rem) and (min-height: 42rem) {
-  .policy-nav { position: sticky; top: 6rem; max-height: calc(100dvh - 7rem); overflow: auto; }
+  .policy-nav { position: sticky; top: calc(var(--header-h) + 1.75rem); max-height: calc(100dvh - var(--header-h) - 3rem); overflow: auto; }
 }
 @media print {
   .policy-nav,
