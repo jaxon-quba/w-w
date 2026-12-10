@@ -5,7 +5,7 @@ export const provenance: Provenance = {
   source: 'https://ybxlabs.com, https://flavor-ai.tech, https://sayso.ybxlabs.com',
   note:
     'Data for the interactive product scenes. The FlavorGPT screenshots are real. The router and verification scenes are simulations and say so on the page: '
-    + 'provider and model names come from the product sites, while latencies, prices and answers are illustrative. The Sayso story (Linh and Emma) is the made-up example from the Sayso site.',
+    + 'provider and model names come from the product sites, while the relative strengths that decide a route, the latency shown and the answers are illustrative. The Sayso story (Linh and Emma) is the made-up example from the Sayso site.',
 }
 
 /* FlavorAI API: the model router ------------------------------------------- */
