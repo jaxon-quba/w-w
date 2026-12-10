@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { findProduct } from '#content'
-import type { StationName } from '~/world/config'
+import { listProducts } from '#content'
 
-/** A product, on one screen: its question, the answer, three facts, and something to touch. */
+definePageMeta({ key: route => route.path })
+
 const route = useRoute()
-const product = findProduct(String(route.params.slug))
+const products = listProducts()
+const position = products.findIndex(item => item.slug === route.params.slug)
+const product = products[position]
 
 if (!product) {
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 }
 
+const folio = (value: number) => String(value).padStart(2, '0')
+const index = `${folio(position + 1)} / ${folio(products.length)}`
+const sourceHost = product.url ? new URL(product.url).host : undefined
 const config = useRuntimeConfig().public
 const { canonical } = usePageSeo(product.seo)
 
@@ -32,107 +37,62 @@ useStructuredData([
     ],
   },
 ])
-
-/* What the flock does here. Each product's formation has its own finished state. */
-const dissenter = ref(4)
-const sealed = ref(false)
-const screen = ref(0)
-const model = ref(1)
-/** The still frame behind the page. FlavorGPT's follows the screen that was picked. */
-const still = computed(() => (product.screens && screen.value ? `${product.formation}-${screen.value}` : product.formation))
-const finished = computed(() => {
-  switch (product.slug) {
-    case 'flavorai': return { phase: 1, variant: dissenter.value }
-    case 'flavorai-api': return { variant: model.value }
-    case 'flavorgpt': return { mosaic: 1, picture: 1 }
-    case 'sayso': return { phase: sealed.value ? 1 : 0 }
-    default: return {}
-  }
-})
-const { said, world } = useStation(product.formation as StationName, finished.value)
-watch(finished, state => world.set(state))
 </script>
 
 <template>
-  <OneScreen
+  <ArticleSheet
     v-if="product"
-    :still="still"
-    :label="product.name"
-    :kind="product.kind"
-    :ask="product.ask"
-    :because="product.because"
-    :said="said"
+    section="Products"
+    :title="product.name"
+    :lead="product.lead"
+    :actions="product.actions"
+    :index="index"
   >
-    <template #status>
-      <span class="status-tag" :data-live="product.url ? '' : undefined">{{ product.url ? 'Live' : 'On request' }}</span>
+    <template #figure>
+      <WorkspaceFigure v-if="product.exhibit.kind === 'workspace'" />
+      <ProductExhibit v-else :exhibit="product.exhibit" />
     </template>
 
-    <p class="actions">
-      <template v-for="(action, index) in product.actions" :key="action.href">
-        <a
-          v-if="action.external"
-          :href="action.href"
-          :class="index === 0 ? 'btn btn-orange' : 'go'"
-          target="_blank"
-          rel="noopener"
-        >
-          {{ action.label }} <Icon name="ph:arrow-up-right" class="btn-arrow" /><span class="sr-only">(opens in a new tab)</span>
-        </a>
-        <NuxtLink v-else :to="action.href" :class="index === 0 ? 'btn btn-orange' : 'go'">
-          {{ action.label }} <Icon name="ph:arrow-right" class="btn-arrow" />
-        </NuxtLink>
-      </template>
-    </p>
+    <template v-for="section in product.sections" :key="section.heading">
+      <h2>{{ section.heading }}</h2>
+      <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
+    </template>
 
     <template #aside>
-      <VerifyTouch v-if="product.slug === 'flavorai'" v-model:dissenter="dissenter" />
-      <RouterTouch v-else-if="product.slug === 'flavorai-api'" v-model:chosen="model" />
-      <ScreenTouch v-else-if="product.screens" v-model:chosen="screen" :screens="product.screens" active />
-      <SignTouch v-else-if="product.slug === 'sayso'" v-model:sealed="sealed" />
-    </template>
-
-    <template #below>
-      <section class="below band" :aria-label="`${product.name} in three facts`">
-        <div class="wrap">
-          <FactList :items="product.facts" />
-          <ul v-if="product.screens" class="screens">
-            <li v-for="(shot, index) in product.screens" :key="shot.picture" data-rise :style="{ '--i': index }">
-              <figure>
-                <div class="screens-shot sheet">
-                  <Pic :name="shot.picture" :alt="shot.alt" sizes="(min-width: 48rem) 31vw, 92vw" />
-                </div>
-                <figcaption class="t-label text-ink-3">
-                  {{ shot.label }}
-                </figcaption>
-              </figure>
-            </li>
-          </ul>
+      <dl class="product-details">
+        <div>
+          <dt class="eyebrow">Product type</dt>
+          <dd>{{ product.kind }}</dd>
         </div>
-      </section>
+        <div>
+          <dt class="eyebrow">Availability</dt>
+          <dd class="product-access">{{ product.url ? 'Public product' : 'Available on request' }}</dd>
+        </div>
+        <div v-if="product.url">
+          <dt class="eyebrow">Public site</dt>
+          <dd><a class="text-link" :href="product.url">{{ sourceHost }}</a></dd>
+        </div>
+      </dl>
     </template>
-  </OneScreen>
+  </ArticleSheet>
 </template>
 
-<style>
-/* The product's real screens, flat, so they can be read. */
-.screens {
+<style scoped>
+.product-details {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1.5rem;
-  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  gap: 1.15rem;
+  margin: 0;
+  font-family: var(--sans);
 }
-
-.screens-shot {
-  padding: 0.3rem;
+.product-details dd {
+  margin: .25rem 0 0;
+  overflow-wrap: anywhere;
 }
-
-.screens-shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.screens figcaption {
-  margin-top: 0.7rem;
+.product-access {
+  color: var(--blue, #193e80);
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }
 </style>

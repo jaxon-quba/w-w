@@ -1,12 +1,16 @@
-import type { Product, Provenance } from './types'
+import type { Product } from './product-types'
+import type { Provenance } from './types'
+
+const flavorGptSite = 'https://flavor-ai.tech/'
+const saysoSite = 'https://sayso.ybxlabs.com/'
 
 export const provenance: Provenance = {
   status: 'mixed',
-  source: 'https://ybxlabs.com, https://flavor-ai.tech, https://sayso.ybxlabs.com',
+  source: `https://ybxlabs.com/services/flavorai, https://ybxlabs.com/services/flavorai-api, ${flavorGptSite}, ${saysoSite}`,
   note:
-    'Every fact is carried from the previous site or from the product\'s own site; the questions and the sentences around the facts are new wording. '
-    + 'Two claims of the previous site are left out because they could not be checked: "billions of requests per second" and "50% less price". '
-    + 'FlavorGPT and Sayso are public: their pages link to them, and what is said here can be checked there.',
+    'Checked December 10, 2026. YBX’s FlavorAI description documents routing criteria, cross-verification and telemetry; its API description documents self-hosting, provider connections and the OpenAI request format. '
+    + 'The decision trace and request are editorial examples, not production records. FlavorGPT’s public site describes chat and tools; the user, model administration and white-label controls are visible in the three screenshots listed in content/images/sources.json. '
+    + 'Sayso’s public site describes the signing sequence, the signed PDF and the counter record. Its /start?demo=1 page shows the customer steps.',
 }
 
 export const products: Product[] = [
@@ -14,95 +18,193 @@ export const products: Product[] = [
     slug: 'flavorai',
     name: 'FlavorAI',
     kind: 'AI operating layer',
-    ask: 'Can you trust an answer when the models disagree?',
-    because: 'FlavorAI sits between your applications and the models. It routes each request, has the models check each other, and records what happened.',
-    summary: 'An AI operating layer that routes, cross-verifies and orchestrates work across several foundation models.',
-    facts: [
-      { value: 'Cross-verified', label: 'Models check each other before an answer leaves' },
-      { value: 'Routed', label: 'By task, cost and latency, across AWS Bedrock, Azure AI and OpenAI' },
-      { value: 'Isolated', label: 'Your data is not used to train public models' },
+    summary: 'An AI operating layer that routes requests across models and checks their answers.',
+    lead: 'FlavorAI sits between an application and its models. It can select a model for a task, then ask another model to check the draft before returning an answer.',
+    sections: [
+      {
+        heading: 'Choosing the route',
+        paragraphs: [
+          'Extracting one field from a short note is different from comparing several long documents. FlavorAI routes a request according to the task, the cost of running it and how long the application can wait. At this point no answer exists; the decision is where to send the work.',
+        ],
+      },
+      {
+        heading: 'Checking the draft',
+        paragraphs: [
+          'Cross-verification begins with a draft. In the illustrated dispatch note, Monday appears in the source but describes packing, not collection. A second model can check the draft against the sentence about collection. Comparing the answers alone would miss the mistake if both models picked Monday.',
+        ],
+      },
+      {
+        heading: 'Comparing two runs',
+        paragraphs: [
+          'FlavorAI reports token use and latency. To compare two routes, keep the prompt and passage the same and read those measurements alongside the checked answer. A shorter response time is useful only if the answer still identifies the day the application needs.',
+        ],
+      },
     ],
+    exhibit: {
+      kind: 'trace',
+      label: 'Illustrative decision trace',
+      title: 'Extract the collection day',
+      passage: 'Packing starts on Monday. Collection is on Tuesday.',
+      steps: [
+        { label: 'Route', detail: 'Select a model suited to extracting one field from a short passage.' },
+        { label: 'Draft', detail: 'The first model returns “Monday.”' },
+        { label: 'Check', detail: 'A second model finds “Collection is on Tuesday.” Monday refers to packing.' },
+        { label: 'Decision', detail: 'Hold the draft for review. Tuesday is the day the source supports.' },
+      ],
+      caption: 'An invented dispatch note and one possible review decision, not a live model run.',
+    },
     actions: [
       { label: 'Request a walkthrough', href: '/start?interest=flavorai' },
       { label: 'See the API', href: '/products/flavorai-api' },
     ],
-    formation: 'flavorai',
     seo: {
-      title: 'FlavorAI: an answer you can trust when models disagree',
-      description: 'FlavorAI routes, cross-verifies and orchestrates AI workloads across several foundation models, with telemetry and data isolation built in. By YBX Labs.',
+      title: 'FlavorAI: model routing and answer checks',
+      description: 'See how FlavorAI routes an application’s request and checks a model’s answer, with an illustrative decision trace. Available on request from YBX Labs.',
     },
   },
   {
     slug: 'flavorai-api',
     name: 'FlavorAI API',
-    kind: 'One endpoint, every model',
-    ask: 'Can 200+ models sit behind one endpoint?',
-    because: 'FlavorAI API puts the AI providers you already pay for behind a single endpoint in the OpenAI format, on servers you control.',
-    summary: 'One OpenAI-compatible endpoint for more than 200 AI models, hosted on your own servers.',
-    facts: [
-      { value: '200+', label: 'Models reachable through one API' },
-      { value: '1', label: 'Endpoint, in the OpenAI API format' },
-      { value: 'Self-hosted', label: 'On your servers, under an enterprise license' },
+    kind: 'Self-hosted AI gateway',
+    summary: 'A self-hosted, OpenAI-compatible endpoint for the model providers a team connects.',
+    lead: 'Run one endpoint on infrastructure you control. Applications send it requests in the OpenAI format; the gateway connects those requests to the model providers you configure.',
+    sections: [
+      {
+        heading: 'On the server',
+        paragraphs: [
+          'The team operating FlavorAI API installs the gateway and connects its chosen providers. An administrator configures internal users and the behavior of the API through a management interface. Self-hosting describes the gateway: when it calls an external provider, that provider still runs the model.',
+        ],
+      },
+      {
+        heading: 'In the application',
+        paragraphs: [
+          'Point an OpenAI-compatible client at the base URL of your installation. Use the access details supplied by its operator and choose a model identifier that the installation exposes. The application can then send a chat request with the usual messages array: a role and the text of the message.',
+          'The example asks for a list of words in alphabetical order. To try the same task with a different configured model, change the identifier and keep the message. There is no need to change the application’s base URL.',
+        ],
+      },
+      {
+        heading: 'The compatibility boundary',
+        paragraphs: [
+          'A shared request format does not give every model the same capabilities. If an application needs a particular input type or response option, check that the selected model supports it. The gateway supplies the interface; the model still determines what it can process.',
+        ],
+      },
     ],
+    exhibit: {
+      kind: 'request',
+      label: 'Illustrative request',
+      title: 'A chat completion',
+      endpoint: 'POST /v1/chat/completions',
+      body: `{
+  "model": "<configured-model>",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Alphabetize: pear, fig, plum."
+    }
+  ]
+}`,
+      caption: 'The path is relative to the host. Replace <configured-model> with an identifier from your installation.',
+    },
     actions: [
       { label: 'Request access', href: '/start?interest=flavorai-api' },
-      { label: 'How FlavorAI verifies', href: '/products/flavorai' },
+      { label: 'How FlavorAI checks answers', href: '/products/flavorai' },
     ],
-    formation: 'flavorai-api',
     seo: {
-      title: 'FlavorAI API: 200+ AI models behind one endpoint',
-      description: 'FlavorAI API puts your AI providers behind a single OpenAI-compatible endpoint that you host yourself. Connect OpenAI, AWS Bedrock, Claude, OpenRouter and more.',
+      title: 'FlavorAI API: a self-hosted model gateway',
+      description: 'Connect model providers to a self-hosted, OpenAI-compatible endpoint. See the operator and application steps and a sample chat request for FlavorAI API.',
     },
   },
   {
     slug: 'flavorgpt',
     name: 'FlavorGPT',
     kind: 'AI workspace',
-    ask: 'Can AI work inside your tools, not just your prompts?',
-    because: 'FlavorGPT connects to your databases, APIs and files. Its agents reason, write code and ship it. Use it as it is, or put your own brand on it.',
-    summary: 'An AI workspace with 100+ language models, autonomous agents, MCP tools and one-click code deployment. Also available white-label.',
-    url: 'https://flavor-ai.tech/',
+    summary: 'A workspace for multi-model chat and connected tools, with model and branding controls for administrators.',
+    lead: 'In FlavorGPT, people choose models and use tools from a conversation. Behind the chat screen, administrators manage the model catalog and set limits on how the tools run.',
+    url: flavorGptSite,
     screens: [
-      { label: 'Chat', picture: 'flavorgpt/chat', alt: 'FlavorGPT: a chat with a list of earlier conversations and a choice of models.' },
-      { label: 'Models', picture: 'flavorgpt/admin-models', alt: 'FlavorGPT admin: the list of models, with their providers and limits.' },
-      { label: 'Your brand', picture: 'flavorgpt/white-label', alt: 'FlavorGPT admin: white-label settings for name, logo and sign-in.' },
+      { label: 'Chat', picture: 'flavorgpt/chat', alt: 'FlavorGPT chat with searchable history on the left and a model selector beside the message box.' },
+      { label: 'Models', picture: 'flavorgpt/admin-models', alt: 'The Models admin screen, with tool execution limits above a catalog with status, tier and provider filters.' },
+      { label: 'Your brand', picture: 'flavorgpt/white-label', alt: 'White-label settings for the brand name, logo, favicon and the page that signed-out visitors see.' },
     ],
-    facts: [
-      { value: '100+', label: 'Language models in one workspace' },
-      { value: '6', label: 'Models can answer one message' },
-      { value: '1 click', label: 'To deploy code to a public address' },
+    sections: [
+      {
+        heading: 'In a conversation',
+        paragraphs: [
+          'The model selector sits beside the message box. A person can start a thread, search earlier conversations in the left-hand history, or mention multiple models in one message to compare their replies in context.',
+          'A personal knowledge base supplies reference material for an answer. Tools connected through the Model Context Protocol (MCP) let an agent act on a request. For work that produces code, the workspace offers a preview before the user chooses whether to deploy it.',
+        ],
+      },
+      {
+        heading: 'Behind the model list',
+        paragraphs: [
+          'An administrator sees a different screen. The Models view lists providers, status and tiers, so the operator can tell which entries are active. Above the catalog are limits on tool use: the number of rounds, the total calls, the execution time and repeated patterns. Choosing which models people see is separate from bounding the work a tool can do.',
+        ],
+      },
+      {
+        heading: 'Under another brand',
+        paragraphs: [
+          'The white-label settings cover the name, website and description shown for the workspace. An administrator can supply a logo and favicon, and choose whether a signed-out visitor arrives at the landing page or goes straight to sign-in. These are workspace settings, not choices each chat user has to make.',
+        ],
+      },
     ],
+    exhibit: { kind: 'workspace' },
     actions: [
-      { label: 'Open FlavorGPT', href: 'https://flavor-ai.tech/', external: true },
-      { label: 'Put your brand on it', href: '/start?interest=flavorgpt' },
+      { label: 'Open FlavorGPT', href: flavorGptSite, external: true },
+      { label: 'Discuss white-label use', href: '/start?interest=flavorgpt' },
     ],
-    formation: 'flavorgpt',
     seo: {
-      title: 'FlavorGPT: AI that works inside your tools',
-      description: 'FlavorGPT is an AI workspace with 100+ language models, autonomous agents, MCP tools, a private knowledge base and one-click code deployment. Also white-label.',
+      title: 'FlavorGPT: chat and workspace administration',
+      description: 'Explore FlavorGPT from both sides of the workspace: conversations, model selection and tools for users; model limits and white-label settings for administrators.',
     },
   },
   {
     slug: 'sayso',
     name: 'Sayso',
     kind: 'Agreements signed by phone',
-    ask: 'Can a rental agreement be signed by phone, in three minutes?',
-    because: 'The customer photographs their passport, says one sentence on video and signs with a finger. Sayso seals all three, and runs a rental counter in northern Vietnam every day.',
-    summary: 'Sayso replaces the paper rental agreement: a passport photo, one sentence on video and a signature, in about three minutes, with no app.',
-    url: 'https://sayso.ybxlabs.com/',
-    facts: [
-      { value: '3 min', label: 'From link to signed agreement' },
-      { value: 'No app', label: 'A phone with a camera and a browser' },
-      { value: '3', label: 'Languages: English, Vietnamese, Chinese' },
+    summary: 'A rental agreement signed on the customer’s phone, with passport details, spoken consent and a signature in one record.',
+    lead: 'A rental starts at the counter, but the customer reads and signs the agreement on their own phone. Sayso keeps the passport details, recorded consent and signature tied to that rental.',
+    url: saysoSite,
+    sections: [
+      {
+        heading: 'A link for one rental',
+        paragraphs: [
+          'Staff choose the vehicle and enter the rental details before sharing an agreement link. The customer can open the link in a message or scan a code at the counter. They need a phone with a camera and a browser, but no app or account.',
+        ],
+      },
+      {
+        heading: 'What the customer confirms',
+        paragraphs: [
+          'The passport photo supplies the name and document number. The customer checks the details on screen, then reads a short statement of consent aloud on video. The recording preserves the words they spoke. Signing with a finger on the phone is a separate, final step.',
+        ],
+      },
+      {
+        heading: 'The record after signing',
+        paragraphs: [
+          'Sayso seals the text, ID photos, consent video and signature together. A fingerprint identifies that version of the record: changing one of its parts would produce a different fingerprint. The signed PDF includes a code for checking it.',
+          'The customer receives their copy by email. At the counter, staff can open the agreement and its video from the booking on the rental board; they do not have to match a recording to a separate paper form.',
+        ],
+      },
     ],
+    exhibit: {
+      kind: 'workflow',
+      label: 'Rental workflow',
+      title: 'From link to signed agreement',
+      steps: [
+        { label: 'Link', detail: 'Staff send the agreement for this rental.' },
+        { label: 'Passport', detail: 'The customer photographs the passport and checks the details.' },
+        { label: 'Consent', detail: 'The customer records a statement on video.' },
+        { label: 'Signature', detail: 'The customer signs with a finger on the phone.' },
+        { label: 'Agreement', detail: 'Sayso seals the record and emails the signed PDF.' },
+      ],
+      caption: 'The customer uses their own phone. Staff can review the signed record at the counter.',
+    },
     actions: [
-      { label: 'Open Sayso', href: 'https://sayso.ybxlabs.com/', external: true },
-      { label: 'Sign a demo agreement', href: 'https://sayso.ybxlabs.com/start?demo=1', external: true },
+      { label: 'Open Sayso', href: saysoSite, external: true },
+      { label: 'View the signing demo', href: `${saysoSite}start?demo=1`, external: true },
     ],
-    formation: 'sayso',
     seo: {
       title: 'Sayso: rental agreements signed on a phone',
-      description: 'Sayso replaces the paper rental agreement. Customers photograph their passport, say "I agree" on video and sign with a finger, in about three minutes.',
+      description: 'Follow a Sayso rental agreement from the counter link through a passport check, consent on video and a phone signature to the signed PDF.',
     },
   },
 ]

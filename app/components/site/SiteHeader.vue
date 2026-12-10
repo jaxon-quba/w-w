@@ -8,6 +8,18 @@ const links = [
 ]
 const menu = ref<HTMLDetailsElement>()
 const route = useRoute()
+// A direct fragment is not sent to the server. Set its current link after
+// hydration; rendering it on the client’s first pass would disagree with SSR.
+const hash = ref('')
+onMounted(() => { hash.value = window.location.hash })
+watch(() => route.hash, (value) => { hash.value = value })
+function current(href: string) {
+  if (href === `${route.path}${hash.value}`) return href.includes('#') ? 'location' : 'page'
+  if (href === '/#build' && route.path.startsWith('/services/')) return 'location'
+  if (href === '/#products' && route.path.startsWith('/products/')) return 'location'
+  if (href === '/careers' && route.path.startsWith('/careers/')) return 'location'
+  return undefined
+}
 function closeMenu(restoreFocus = false) {
   if (!menu.value?.open) return
   menu.value.open = false
@@ -21,13 +33,17 @@ watch(() => route.fullPath, () => closeMenu())
     <div class="wrap masthead-inner">
       <NuxtLink to="/" class="wordmark" aria-label="YBX Labs home" @click="closeMenu()"><LogoFull /></NuxtLink>
       <nav class="wide-nav" aria-label="Primary">
-        <NuxtLink v-for="item in links" :key="item.href" :to="item.href">{{ item.label }}</NuxtLink>
+        <NuxtLink v-for="item in links" :key="item.href" v-slot="{ href, navigate }" :to="item.href" custom>
+          <a :href="href" :aria-current="current(item.href)" @click="navigate">{{ item.label }}</a>
+        </NuxtLink>
       </nav>
       <NuxtLink to="/start" class="header-project">Discuss a project <Icon name="ph:arrow-up-right" /></NuxtLink>
       <details ref="menu" class="phone-nav">
         <summary>Menu <Icon name="ph:list" /></summary>
         <nav aria-label="Mobile">
-          <NuxtLink v-for="item in links" :key="item.href" :to="item.href" @click="closeMenu()">{{ item.label }}</NuxtLink>
+          <NuxtLink v-for="item in links" :key="item.href" v-slot="{ href, navigate }" :to="item.href" custom>
+            <a :href="href" :aria-current="current(item.href)" @click="closeMenu(); navigate($event)">{{ item.label }}</a>
+          </NuxtLink>
           <NuxtLink to="/start" class="phone-project" @click="closeMenu()">Discuss a project <Icon name="ph:arrow-up-right" /></NuxtLink>
         </nav>
       </details>
@@ -42,7 +58,7 @@ watch(() => route.fullPath, () => closeMenu())
 .wordmark svg { width: clamp(6.6rem, 9.5vw, 8.6rem); height: auto; }
 .wide-nav { display: flex; align-items: center; gap: clamp(.9rem, 2.2vw, 2.2rem); }
 .wide-nav a, .header-project, summary { display: inline-flex; gap: .55rem; align-items: center; min-height: 44px; font-size: .94rem; font-weight: 500; }
-.wide-nav a:hover, .wide-nav a[aria-current=page], .header-project:hover { color: var(--blue); text-decoration: underline; text-underline-offset: .3em; }
+.wide-nav a:hover, nav a[aria-current], .header-project:hover { color: var(--blue); text-decoration: underline; text-underline-offset: .3em; }
 .header-project { color: var(--blue); padding-left: clamp(1rem, 2.4vw, 2.5rem); border-left: 1px solid var(--line); }
 .phone-nav { display: none; }
 @media (max-width: 53.99rem) {
