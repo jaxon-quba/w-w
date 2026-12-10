@@ -40,6 +40,7 @@ body.payment-page .payment-layout {
   --pay-error: #913522;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
   font-family: var(--sans);
 }
@@ -79,6 +80,7 @@ body.payment-page .payment-bottom a {
 /* The asset set by each payment page stays visible between the header and footer. */
 body.payment-page :is(.payment-main, .payment-setup-container, .gateway-selection-container, .payment-container, .payment-background) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   min-width: 0;
 }
@@ -93,6 +95,7 @@ body.payment-page .payment-background {
 }
 body.payment-page .payment-overlay {
   min-height: 0;
+  min-width: 0;
   align-items: center;
   overflow: visible;
   padding: clamp(1.5rem, 5vw, 4.5rem) 1rem;
@@ -302,6 +305,7 @@ body.payment-page :is(.payment-success-details h3, .detail-value) { color: var(-
 body.payment-page .detail-label { color: var(--muted); }
 body.payment-page .detail-row { border-bottom-color: var(--line); gap: 1rem; }
 @media (max-width: 40rem) {
+  body.payment-page .currency-display-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   body.payment-page .currency-dropdown { position: relative; top: auto; }
 }
 </style>

@@ -36,6 +36,21 @@ test.describe('the payment pages', () => {
     await expect(page.getByRole('heading', { name: 'Create Payment' })).toBeVisible()
   })
 
+  test('the amount, currency picker and preview fit a 320px phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 690 })
+    await visit(page, '/payment')
+    await page.evaluate(() => document.fonts.ready)
+    await expectNoSidewaysScroll(page)
+    await page.locator('.currency-select-display').click()
+    await expect(page.locator('.currency-search-input')).toBeVisible()
+    await expectNoSidewaysScroll(page)
+    await page.locator('.currency-search-input').fill('USD')
+    await page.locator('.currency-option').filter({ hasText: 'USD' }).click()
+    await page.getByRole('spinbutton', { name: 'Amount' }).fill('125')
+    await expect(page.locator('.preview-amount')).toContainText('125')
+    await expectNoSidewaysScroll(page)
+  })
+
   test('a payment link with an amount opens the gateway choice', async ({ page }) => {
     await page.goto('/payment/2500')
     await expect(page).toHaveURL(/\/payment\/(2500|gateway-selection)/)
