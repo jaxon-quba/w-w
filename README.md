@@ -44,6 +44,6 @@ npm run test:e2e     # browser tests on a desktop and a phone, with accessibilit
 | [PAYMENT_SETUP.md](PAYMENT_SETUP.md) | The payment pages. |
 | `content/` | Everything a visitor reads. |
 
-## Licence
+## License
 
 See [LICENSE](LICENSE).

@@ -9,15 +9,15 @@ The website of YBX Labs (`ybxlabs.com`): a marketing site for four products (Fla
 - **Framework:** Nuxt 4 (Vue 3, Nitro), Tailwind CSS 4, TypeScript. No CMS: content is typed files in `content/`.
 - **Hosting:** Cloudflare Workers, for staging and production alike (`npm run deploy`, section 10). Nothing else: a build started on Vercel, where the previous site is hosted, stops with a message saying so. The browser tests run a plain Node build of the same code.
 - **How it is served:** every page is rendered to HTML at build time and served as a static file. A small server (the Worker) runs only the API routes (`/api/*`), the redirects, the payment pages' shell and the 404 page.
-- **The idea behind the design:** "Convergence". Scattered coloured threads meet at the YBX mark and leave as one teal line. That line runs down every page, through every section, and ends beside the call to action.
+- **The idea behind the design:** "Convergence". Scattered colored threads meet at the YBX mark and leave as one teal line. That line runs down every page, through every section, and ends beside the call to action.
 
 ### Rules that keep it working
 
 1. **Content lives in `content/`.** Pages and components never contain copy about the company, a product or a service. They read it through `#content` (`content/index.ts`).
 2. **Nothing is invented.** No placeholder clients, logos, certifications, numbers or quotes, not even marked as samples. Proof on the site is something a visitor can check: `content/proof.ts` lists products that are public and running, and each item says only what its own public page says and links to it. A client story is added only when the client has agreed to be named.
-3. **Do not change payment logic.** `app/pages/payment/**`, `app/pages/pay.vue`, `server/api/payment/**`, `server/utils/{env,razorpay,turnstile,zoho-payments}.ts`, `app/composables/useTurnstile*.ts`, `app/utils/payment-checkout-backdrop.ts` and the logic in `app/components/TurnstileChallengeModal.vue` are carried over unchanged. Their look is changed only from `app/layouts/payment.vue` (rules prefixed `body.payment-page`).
+3. **Do not change payment logic.** `app/pages/payment/**`, `app/pages/pay.vue`, `server/api/payment/**`, `server/utils/{env,razorpay,turnstile,zoho-payments}.ts`, `app/composables/useTurnstile*.ts`, `app/utils/payment-checkout-backdrop.ts` and the logic in `app/components/TurnstileChallengeModal.vue` are carried over from the previous site. One line differs: the payment form opens in USD (`selectedCurrency` in `app/pages/payment/index.vue`). Their look is changed only from `app/layouts/payment.vue` (rules prefixed `body.payment-page`), which also hides the quick-amount chips.
 4. **The legal texts are word for word.** Edit `content/legal/*.ts` only when the company changes a policy.
-5. **Every colour comes from the surface.** A section sets `data-theme="ink"` or `data-theme="paper"`; everything inside uses the semantic colours (`bg-bg`, `text-fg`, `text-muted`, `border-rule`, `text-accent`). Teal is reserved for the line and the smallest accents. Buttons are the inverse of the surface.
+5. **Every color comes from the surface.** A section sets `data-theme="ink"` or `data-theme="paper"`; everything inside uses the semantic colors (`bg-bg`, `text-fg`, `text-muted`, `border-rule`, `text-accent`). Teal is reserved for the line and the smallest accents. Buttons are the inverse of the surface.
 6. **Motion never hides content.** Everything is visible without scripts and with reduced motion. See section 6.
 7. **The site speaks to a global audience.** It publishes no prices: work is quoted per engagement, and products link to their own sites for plans. It carries no local-market details: the registered office and its phone number appear once, in small print on the Contact page (payment providers require them), and nowhere else. Visible copy uses US spelling. Unit tests and browser tests fail on a price, a local detail or British spelling.
 8. **Run `npm run check` before you finish**, and the browser tests when you changed anything a visitor can see (section 11).
@@ -144,7 +144,7 @@ To remove a role that has been filled, delete it from both `careers.ts` and `rol
 
 A section is: `<section data-theme="paper" class="section-y"><div class="wrap"> ... </div></section>`. Alternate `ink` and `paper` down the page.
 
-The header takes the colours of the surface under it as the page scrolls. A page whose first section is on paper (the policies) says so with `definePageMeta({ headerSurface: 'paper' })`, so the header is right from the first paint, before any script runs.
+The header takes the colors of the surface under it as the page scrolls. A page whose first section is on paper (the policies) says so with `definePageMeta({ headerSurface: 'paper' })`, so the header is right from the first paint, before any script runs.
 
 Classes from `main.css`: layout `wrap`, `wrap-flush`, `section-y`, `section-y-sm`; type `t-hero`, `t-h1` to `t-h4`, `t-lead`, `t-label`; parts `btn btn-primary|btn-secondary`, `card`, `field`, `link`, `ruled`, `prose-ybx`, `icon-tile`, `form-label`, `form-error`.
 
