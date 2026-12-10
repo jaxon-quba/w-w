@@ -7,7 +7,7 @@ A guide to this repository for AI agents and for people. It says what the site i
 The website of YBX Labs (`ybxlabs.com`): a marketing site for four products (FlavorAI, FlavorAI API, FlavorGPT, Sayso) and seven services, with a project brief, a contact form, job applications and the company's payment pages.
 
 - **Framework:** Nuxt 4 (Vue 3, Nitro), Tailwind CSS 4, TypeScript. No CMS: content is typed files in `content/`.
-- **Hosting:** Cloudflare Workers is the target (`npm run deploy`). The same code also builds for Vercel, where the site is hosted today, and for a plain Node server.
+- **Hosting:** Cloudflare Workers is the target (`npm run deploy`). The same code also builds for Vercel, where the site has been hosted, and for a plain Node server.
 - **How it is served:** every page is rendered to HTML at build time and served as a static file. A small server (the Worker) runs only the API routes (`/api/*`), the redirects, the payment pages' shell and the 404 page.
 - **The idea behind the design:** "Convergence". Scattered coloured threads meet at the YBX mark and leave as one teal line. That line runs down every page, through every section, and ends beside the call to action.
 
@@ -289,7 +289,7 @@ Neither Worker is attached to `ybxlabs.com`. Staging and production are separate
 
 ### Moving the domain (the owner does this, once)
 
-`ybxlabs.com` is served by Vercel today. Nothing in this repository changes that. To move it:
+`ybxlabs.com` is served from outside Cloudflare Workers today (Vercel, as far as this repository shows). Nothing in this repository changes that. To move it:
 
 1. `npm run deploy:production`, then set the production Worker's settings (everything set on Vercel today; section 9).
 2. Check the Worker on its `workers.dev` address: `npm run smoke -- <address> --expect=production --token=<HEALTH_TOKEN>`, send one real inquiry, and make one small real payment through each gateway. Add the `workers.dev` host to the Turnstile widget while testing.
@@ -302,7 +302,7 @@ Do not add `routes` or a custom domain to `wrangler.jsonc`: the file is shared b
 
 ### Vercel
 
-Merging to `master` deploys to Vercel as before. A Vercel production deployment is a production build; previews are staging builds. Without D1, inquiries on Vercel need `RESEND_API_KEY` or the webhook to be accepted.
+The site has been hosted on Vercel, and this code still builds for it (`npm run build` there needs no settings). If a Vercel project deploys from this repository, merging to `master` goes live as before: a Vercel production deployment is a production build, and previews are staging builds. Without D1, inquiries on Vercel need `RESEND_API_KEY` or the webhook to be accepted. Only the Vercel build has been run from the development environment, not a deployment.
 
 ## 11. Quality
 
