@@ -13,6 +13,13 @@ const world = useWorld()
 const pad = ref<HTMLCanvasElement | null>(null)
 const signed = ref(false)
 const fingerprint = ref('')
+/**
+ * Under a finger the pad starts unarmed: a swipe up or down across it scrolls the page, as
+ * anywhere else. A tap arms it, and so does a first stroke that sets off sideways; from then
+ * on every touch on it is ink, whichever way it moves.
+ */
+const armed = ref(false)
+let disarm: ReturnType<typeof setTimeout> | undefined
 
 let context: CanvasRenderingContext2D | null = null
 /** Every stroke of the signature, as points in the pad's own coordinates. */
@@ -59,9 +66,10 @@ function at(event: PointerEvent): [number, number] {
 
 function begin(event: PointerEvent) {
   if (sealed.value) return
-  // A finger may be starting a scroll instead: that is for the browser to decide (touch-action: pan-y).
+  // Unarmed, a finger may be starting a scroll instead: that is for the browser to decide (touch-action: pan-y).
   if (event.pointerType === 'mouse') event.preventDefault()
   pad.value!.setPointerCapture(event.pointerId)
+  clearTimeout(disarm)
   current = [at(event)]
   strokes.push(current)
 }
@@ -80,7 +88,18 @@ function move(event: PointerEvent) {
 
 function end() {
   if (!current) return
+  const stroke = current
   current = null
+  armed.value = true
+  // Left alone for a while, the pad lets the page scroll across it again.
+  clearTimeout(disarm)
+  disarm = setTimeout(() => { armed.value = false }, 6000)
+  if (stroke.length < 3) {
+    // A tap, not a stroke: it only armed the pad.
+    strokes.pop()
+    redraw()
+    return
+  }
   if (allPoints().length < 6) return
   signed.value = true
   sendToFlock()
@@ -110,6 +129,7 @@ async function seal() {
   const hex = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('')
   fingerprint.value = hex.slice(0, 16).replace(/(.{4})/g, '$1 ').trim()
   sealed.value = true
+  armed.value = false
 }
 
 function again() {
@@ -127,6 +147,7 @@ onMounted(() => {
   window.addEventListener('resize', size, { passive: true })
 })
 onBeforeUnmount(() => {
+  clearTimeout(disarm)
   window.removeEventListener('resize', size)
   // The next page should not inherit this visitor's signature.
   world.setSignature(null)
@@ -139,6 +160,7 @@ onBeforeUnmount(() => {
       <canvas
         ref="pad"
         class="sign-canvas"
+        :data-armed="armed ? '' : undefined"
         role="img"
         aria-label="Signature pad. Draw your signature here."
         @pointerdown="begin"
@@ -146,7 +168,10 @@ onBeforeUnmount(() => {
         @pointerup="end"
         @pointercancel="cancel"
       />
-      <span v-if="!signed" class="sign-invite t-label" aria-hidden="true">{{ copy.invite }}</span>
+      <span v-if="!signed" class="sign-invite t-label" aria-hidden="true">
+        <Icon v-if="!armed" name="ph:hand-tap" class="sign-tap" />
+        {{ copy.invite }}
+      </span>
       <span class="sign-line" aria-hidden="true"><i>&times;</i></span>
     </div>
     <div class="sign-foot">
@@ -177,8 +202,9 @@ onBeforeUnmount(() => {
 }
 
 /*
- * A finger moving sideways signs; a finger moving up or down scrolls the page as it always does.
- * On a phone the pad lies where a thumb scrolls: it must never hold the page still.
+ * On a phone the pad lies where a thumb scrolls, so it must never hold the page still: until it
+ * is armed (a tap, or a first stroke sideways), a finger moving up or down across it scrolls
+ * the page as it always does. Armed, every touch on it is ink.
  */
 .sign-canvas {
   position: absolute;
@@ -187,6 +213,30 @@ onBeforeUnmount(() => {
   height: 100%;
   touch-action: pan-y;
   cursor: crosshair;
+}
+
+.sign-canvas[data-armed] {
+  touch-action: none;
+}
+
+/* Armed, the line to sign on is the one orange thing here. */
+.sign-pad:has(.sign-canvas[data-armed]) .sign-line {
+  border-bottom-color: var(--color-orange);
+}
+
+/* Under a finger, a small hand says the pad wants a tap first. A mouse needs no arming, and is not told. */
+.sign-tap {
+  display: none;
+  margin-right: 0.35rem;
+  font-size: 1.05rem;
+  vertical-align: -0.2em;
+  color: var(--color-ink);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .sign-tap {
+    display: inline-block;
+  }
 }
 
 .sign-invite {

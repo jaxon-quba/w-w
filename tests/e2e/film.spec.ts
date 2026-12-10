@@ -127,7 +127,7 @@ test.describe('the things to touch', () => {
   })
 })
 
-test('Sayso on a phone: a thumb moving up across the pad scrolls the page, and signs nothing', async ({ page, isMobile }) => {
+test('Sayso on a phone: a thumb moving up across the pad scrolls the page; a tap arms the pad', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'touch only')
   await visit(page, '/products/sayso')
   const pad = page.getByLabel('Signature pad. Draw your signature here.')
@@ -147,16 +147,22 @@ test('Sayso on a phone: a thumb moving up across the pad scrolls the page, and s
   // Nothing was signed, so there is nothing to do "again".
   await expect(page.getByRole('button', { name: 'Again' })).toHaveCount(0)
 
-  // A finger moving sideways does sign.
+  // A tap arms the pad; after that a stroke signs, even one that sets off straight up.
   await pad.scrollIntoViewIfNeeded()
   const now = (await pad.boundingBox())!
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: now.x + 16, y: now.y + now.height / 2 }] })
+  const middle = { x: now.x + now.width / 2, y: now.y + now.height / 2 }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [middle] })
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(pad).toHaveAttribute('data-armed', '')
+  const held = await page.evaluate(() => window.scrollY)
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: now.x + 20, y: now.y + now.height - 10 }] })
   for (let step = 1; step <= 20; step++) {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: now.x + 16 + step * 9, y: now.y + now.height / 2 + Math.sin(step / 2) * 8 }] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: now.x + 20 + step * 6, y: now.y + now.height - 10 - Math.min(step, 8) * 6 + Math.max(0, step - 8) * 3 }] })
     await page.waitForTimeout(16)
   }
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await expect(page.getByRole('button', { name: 'Again' })).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(held)
 })
 
 test.describe('the home page, as a film', () => {
