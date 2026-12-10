@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
+import { home } from '../../content'
 import { productPaths, servicePaths } from '../catalog'
 import { expect, tabTo, test, visit } from './support/helpers'
 import { annotationQuestion, expectWorkspaceScreen, workspaceAnnotation } from './support/workspace'
@@ -25,8 +26,18 @@ for (const path of [
   })
 }
 
-test('accessibility: the open workspace annotation', async ({ page }) => {
+test('accessibility: the home page with the signature traced', async ({ page }) => {
   await visit(page, '/')
+  const control = page.getByRole('switch', { name: home.work.trace.label, exact: true })
+  await control.check({ force: true })
+  await expect(page.getByText(home.work.trace.note, { exact: true })).toBeVisible()
+  // Let the veil settle: contrast is measured on what a reader ends up seeing.
+  await page.waitForTimeout(1200)
+  await checkAccessibility(page)
+})
+
+test('accessibility: the open workspace annotation', async ({ page }) => {
+  await visit(page, '/products/flavorgpt')
   const { summary } = workspaceAnnotation(page)
   await expect(summary).toHaveText(annotationQuestion)
   await summary.click()
@@ -55,19 +66,28 @@ test('accessibility: the actual error document', async ({ page }) => {
   await checkAccessibility(page)
 })
 
-test('reduced motion keeps the directories, annotation and project path usable from the keyboard', async ({ page }) => {
+test('nothing on the home page moves until it is asked to', async ({ page }) => {
+  await visit(page, '/')
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(600)
+  const running = await page.evaluate(() => document.getAnimations().filter(animation => animation.playState === 'running').length)
+  expect(running, 'the page is still at rest').toBe(0)
+})
+
+test('reduced motion keeps the work, the directories and the project path usable from the keyboard', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await visit(page, '/')
   await expect(page.locator('html')).not.toHaveCSS('scroll-behavior', 'smooth')
   const main = page.getByRole('main')
-  for (const section of ['services', 'products']) {
+  for (const section of ['work', 'services', 'products']) {
     const directory = main.locator(`[data-section="${section}"]`)
     await expect(directory).toBeVisible()
     await expect(directory.locator('a').first()).toBeVisible()
   }
-  const { summary } = workspaceAnnotation(page)
-  await tabTo(page, summary)
-  await page.keyboard.press('Enter')
+  const control = main.getByRole('switch', { name: home.work.trace.label, exact: true })
+  await tabTo(page, control)
+  await page.keyboard.press('Space')
+  await expect(control).toBeChecked()
   const moving = await main.evaluate(element => element.getAnimations({ subtree: true }).filter((animation) => {
     if (animation.playState !== 'running' || !(animation.effect instanceof KeyframeEffect)) return false
     const { duration, iterations } = animation.effect.getComputedTiming()
@@ -75,7 +95,7 @@ test('reduced motion keeps the directories, annotation and project path usable f
       'transform' in frame || 'translate' in frame || 'rotate' in frame || 'scale' in frame))
   }).map(animation => animation.id || animation.effect?.getTiming()))
   expect(moving, 'no continuous or spatial animation under reduced motion').toEqual([])
-  await expectWorkspaceScreen(page, 'admin')
+  await expect(main.getByText(home.work.trace.note, { exact: true })).toBeVisible()
 
   const discuss = main.getByRole('link', { name: 'Discuss a project', exact: true }).last()
   await tabTo(page, discuss)

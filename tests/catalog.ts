@@ -4,7 +4,7 @@ export const products = [
   { slug: 'flavorai', name: 'FlavorAI', publicUrl: null, exhibit: 'trace', topics: [/rout(?:e|es|ing)/i, /cross-verification/i] },
   { slug: 'flavorai-api', name: 'FlavorAI API', publicUrl: null, exhibit: 'request', topics: [/OpenAI-compatible/i, /self-host/i] },
   { slug: 'flavorgpt', name: 'FlavorGPT', publicUrl: 'https://flavor-ai.tech/', exhibit: 'workspace', topics: [/model selector/i, /administrator/i] },
-  { slug: 'sayso', name: 'Sayso', publicUrl: 'https://sayso.ybxlabs.com/', exhibit: 'workflow', topics: [/passport/i, /consent/i, /signed PDF/i] },
+  { slug: 'sayso', name: 'Sayso', publicUrl: 'https://sayso.ybxlabs.com/', exhibit: 'stills', topics: [/passport/i, /consent/i, /signed PDF/i, /eIDAS/] },
 ] as const
 
 export const services = [

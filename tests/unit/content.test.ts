@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { aboutPage, careersPage, contactPage, home, listLegalDocuments, listPages, listProducts, listRoles, listServices, notFoundPage, site, startPage, workspaceNote } from '#content'
+import { aboutPage, careersPage, contactPage, home, listLegalDocuments, listPages, listProducts, listRoles, listServices, notFoundPage, servicePassages, site, startPage, workspaceNote } from '#content'
 import { findLegalBody, findRoleBody } from '#content/bodies'
 import { roleBodies } from '#content/role-bodies'
 import { parseInline } from '#shared/inline'
@@ -66,29 +66,56 @@ describe('the public catalog', () => {
   }
 
   for (const { slug, topics, exhibit } of expectedProducts) {
-    it(`${slug} explains the product and illustrates how it works`, () => {
+    it(`${slug} opens with the situation it answers, then explains and shows how it works`, () => {
       const product = products.find(item => item.slug === slug)!
+      expect(product.situation).toMatch(/[.!?]$/)
       checkArticle(product.lead, product.sections, topics)
+      for (const section of product.sections) expect(section.label.trim(), section.heading).toMatch(/\S/)
       expect(product.exhibit.kind).toBe(exhibit)
+      // An illustrative example needs a place in the article; real pictures stand on their own.
+      const placed = product.sections.filter(section => section.example)
+      expect(placed).toHaveLength(product.exhibit.kind === 'trace' || product.exhibit.kind === 'request' ? 1 : 0)
       if (product.exhibit.kind === 'request') {
         expect(product.exhibit.endpoint).toBe('POST /v1/chat/completions')
         expect(JSON.parse(product.exhibit.body)).toMatchObject({
           model: expect.any(String), messages: [{ role: 'user', content: expect.any(String) }],
         })
       }
+      if (product.exhibit.kind === 'stills') {
+        expect(product.exhibit.frames.length).toBeGreaterThan(1)
+        expect(product.exhibit.credit).toMatch(/demo data/)
+        for (const frame of product.exhibit.frames) {
+          for (const text of [frame.label, frame.who, frame.caption, frame.alt]) expect(text.trim(), frame.picture).toMatch(/\S/)
+        }
+      }
     })
   }
   for (const { slug, topics, example } of expectedServices) {
-    it(`${slug} explains its scope, engineering decisions and handover using its own example`, () => {
+    it(`${slug} is read from the business's side: problem, outcome, decision, limits, signs and handover`, () => {
       const service = services.find(item => item.slug === slug)!
+      expect(service.situation).toMatch(/[.!?]$/)
       expect(service.fit).toMatch(/[.!?]/)
-      checkArticle(service.lead, [service.scope, service.decisions, service.handover], topics)
+      expect(servicePassages.map(part => part.key)).toEqual(['problem', 'outcome', 'decision', 'limits', 'handover'])
+      checkArticle(service.lead, servicePassages.map(part => service[part.key]), topics)
+      expect(service.watch.heading.trim()).toMatch(/\S/)
+      expect(service.watch.rows.length).toBeGreaterThanOrEqual(3)
+      for (const row of service.watch.rows) {
+        expect(row.sign).toMatch(/[.!?]$/)
+        expect(row.meaning).toMatch(/[.!?]$/)
+      }
       expect(service.example.kind).toBe(example)
       expect(service.example.title.trim()).toMatch(/\S/)
       expect(service.example.context).toMatch(/[.!?]/)
       expect(service.briefNote).toMatch(/[.!?]/)
     })
   }
+
+  it('explains why queuing an export returns sooner without making it cheaper, and when an operator steps in', () => {
+    const architecture = services.find(item => item.slug === 'architectural-planning')!
+    expect(architecture.situation).toMatch(/large export/)
+    expect(architecture.limits.paragraphs.join(' ')).toMatch(/return sooner\. It does not make the export cheaper/)
+    expect(architecture.watch.rows.map(row => row.sign).join(' ')).toMatch(/oldest queued job.*database connection.*Ordinary reads/s)
+  })
 
   it('only advertises verified public sites, with a specific inquiry route for request-only products', () => {
     for (const { slug, name, publicUrl } of expectedProducts) {
@@ -197,16 +224,50 @@ describe('editorial images', () => {
     })
     const masters = walk(dir)
     expect(Object.keys(pictures).sort()).toEqual(masters.sort())
-    expect(masters).toEqual(expect.arrayContaining(['flavorgpt/chat', 'flavorgpt/admin-models']))
+    expect(masters).toEqual(expect.arrayContaining(['flavorgpt/chat', 'flavorgpt/admin-models', 'sayso/signing', 'sayso/record']))
     for (const [name, picture] of Object.entries(pictures)) {
       expect(picture.origin, name).toBe('screenshot')
       expect(picture.source, name).toMatch(/\S/)
+      // Sayso's film uses made-up people; the register has to say so wherever a still is kept.
+      if (name.startsWith('sayso/')) expect(picture.source, name).toMatch(/sayso\.ybxlabs\.com.*demo data/is)
     }
     for (const product of products) {
-      for (const screen of product.screens ?? []) {
+      for (const { screen } of product.sections) {
+        if (!screen) continue
         expect(masters, `${product.name}: ${screen.label}`).toContain(screen.picture)
         expect(screen.alt, screen.picture).toMatch(/\S/)
       }
+      if (product.exhibit.kind === 'stills') {
+        for (const frame of product.exhibit.frames) expect(masters, `${product.name}: ${frame.label}`).toContain(frame.picture)
+      }
     }
+  })
+
+  it('measures the Sayso stills, so the two signatures on the home page can share one line', async () => {
+    const dir = new URL('../../content/images/sayso/', import.meta.url)
+    const geometry = JSON.parse(readFileSync(new URL('geometry.json', dir), 'utf8')) as {
+      crops: Record<string, Record<string, { left: number, top: number, width: number, height: number }>>
+      marks: Record<string, { signature?: { x: number, y: number, w: number, h: number }, baseline?: number, corner?: { x: number, y: number } }>
+    }
+    for (const [name, crops] of Object.entries(geometry.crops)) {
+      const { width, height } = await sharp(readFileSync(new URL(`${name.split('/')[1]}.png`, dir))).metadata()
+      for (const [view, crop] of Object.entries(crops)) {
+        expect(crop.left + crop.width, `${name}-${view}`).toBeLessThanOrEqual(width)
+        expect(crop.top + crop.height, `${name}-${view}`).toBeLessThanOrEqual(height)
+      }
+    }
+    // The home page's portrait reads exactly these three.
+    for (const name of ['sayso/signing', 'sayso/signing-close', 'sayso/record-detail']) {
+      const { signature, baseline } = geometry.marks[name]!
+      for (const value of [signature!.x, signature!.y, signature!.w, signature!.h, baseline!]) {
+        expect(value, name).toBeGreaterThan(0)
+        expect(value, name).toBeLessThan(1)
+      }
+      // The line passes through the signature it is drawn for.
+      expect(baseline!, name).toBeGreaterThan(signature!.y)
+      expect(baseline!, name).toBeLessThan(signature!.y + signature!.h)
+    }
+    expect(home.work.product).toBe('sayso')
+    expect(home.work.credit).toMatch(/sayso\.ybxlabs\.com.*demo data/)
   })
 })
