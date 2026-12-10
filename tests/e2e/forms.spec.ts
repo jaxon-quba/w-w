@@ -1,4 +1,4 @@
-import { expect, expectWebhook, receivedFrom, REFERENCE, test, uniqueEmail, visit } from './support/helpers'
+import { expect, expectWebhook, pauseLikeAPerson, receivedFrom, REFERENCE, test, uniqueEmail, visit } from './support/helpers'
 
 test.describe('the contact form', () => {
   test('says what is missing', async ({ page }) => {
@@ -18,8 +18,7 @@ test.describe('the contact form', () => {
     await page.getByLabel('Email', { exact: true }).fill(email)
     await page.getByLabel(/Company/).fill('Weber GmbH')
     await page.getByRole('textbox', { name: 'Message' }).fill('We would like a technical audit of our platform this quarter.')
-    // A form sent within a second of appearing is taken for a bot and dropped; people are slower than that.
-    await page.waitForTimeout(1000)
+    await pauseLikeAPerson(page)
     await page.getByRole('button', { name: 'Send message' }).click()
 
     await expect(page.getByRole('heading', { name: 'Message received.' })).toBeVisible()
@@ -68,8 +67,7 @@ test.describe('applying for a role', () => {
     await expect(form.getByText('Enter a full link, starting with https://')).toBeVisible()
 
     await form.getByLabel('X profile').fill('https://x.com/priya')
-    // As with the contact form: nobody fills this in within a second.
-    await page.waitForTimeout(1000)
+    await pauseLikeAPerson(page)
     await form.getByRole('button', { name: /Send application/ }).click()
     await expect(form.getByRole('heading', { name: 'Application received.' })).toBeVisible()
     await expect(form.getByTestId('application-reference')).toHaveText(REFERENCE)

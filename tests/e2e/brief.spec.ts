@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, expectWebhook, receivedFrom, REFERENCE, test, uniqueEmail, visit } from './support/helpers'
+import { expect, expectWebhook, pauseLikeAPerson, receivedFrom, REFERENCE, test, uniqueEmail, visit } from './support/helpers'
 
 /** The brief, wherever it is shown: in the overlay or on the /start page. */
 const briefIn = (page: Page) => page.locator('.brief')
@@ -34,6 +34,7 @@ test.describe('starting a project', () => {
     await brief.getByLabel('Name').fill('Asha Verma')
     await brief.getByLabel('Work email').fill(email)
     await brief.getByLabel(/Company/).fill('Northwind Logistics')
+    await pauseLikeAPerson(page)
     await brief.getByRole('button', { name: 'Send brief' }).click()
 
     const reference = brief.getByTestId('brief-reference')
@@ -71,6 +72,7 @@ test.describe('starting a project', () => {
     for (let step = 0; step < 3; step++) await brief.getByTestId('brief-next').click()
     await brief.getByLabel('Name').fill('Kofi Mensah')
     await brief.getByLabel('Work email').fill(email)
+    await pauseLikeAPerson(page)
     await brief.getByRole('button', { name: 'Send brief' }).click()
     await expect(brief.getByTestId('brief-reference')).toHaveText(REFERENCE)
 

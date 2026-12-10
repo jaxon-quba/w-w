@@ -61,6 +61,15 @@ export async function scrollThrough(page: Page) {
   })
 }
 
+/**
+ * A form sent within a second of appearing is taken for a bot and silently
+ * dropped (see server/api/inquiries.post.ts). Tests fill forms far faster than
+ * people do, so they pause before sending.
+ */
+export async function pauseLikeAPerson(page: Page) {
+  await page.waitForTimeout(1000)
+}
+
 /** A unique address per test, so a test can find its own inquiry in the mock backend. */
 export function uniqueEmail(label: string): string {
   return `${label}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`
