@@ -31,7 +31,7 @@ withDefaults(defineProps<{
           <span>{{ label }}</span>
         </SpineLabel>
         <Headline tag="h1" :text="title" :reveal="false" class="t-h1 page-hero-title words-rise mt-7" />
-        <p v-if="lead" class="t-lead rise mt-7 max-w-2xl text-muted" style="--d: 3">
+        <p v-if="lead" class="t-lead rise-solid mt-7 max-w-2xl text-muted" style="--d: 3">
           {{ lead }}
         </p>
         <div v-if="$slots.actions" class="rise mt-9 flex flex-wrap items-center gap-3" style="--d: 4">

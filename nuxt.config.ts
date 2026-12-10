@@ -104,8 +104,10 @@ export default defineNuxtConfig({
   fonts: {
     defaults: { subsets: ['latin'] },
     families: [
-      { name: 'Instrument Sans', provider: 'google', weights: ['400 700'], styles: ['normal'] },
-      { name: 'Instrument Serif', provider: 'google', weights: [400], styles: ['italic'] },
+      // The two typefaces of every headline are fetched before they are first
+      // needed, so a headline is not re-wrapped when its typeface arrives.
+      { name: 'Instrument Sans', provider: 'google', weights: ['400 700'], styles: ['normal'], preload: true },
+      { name: 'Instrument Serif', provider: 'google', weights: [400], styles: ['italic'], preload: true },
       { name: 'JetBrains Mono', provider: 'google', weights: ['400 600'], styles: ['normal'] },
     ],
   },

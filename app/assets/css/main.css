@@ -652,9 +652,16 @@ html.reveal-ready [data-split] .split-word > span {
 }
 
 /* Elements at the top of a page animate on load, without waiting for scripts:
-   `.rise` for blocks (ordered by --d) and `.words-rise` for a Headline. */
+   `.rise` for blocks (ordered by --d) and `.words-rise` for a Headline.
+   `.rise-solid` moves without fading: use it for the page's introduction, so
+   the main text can be read from the very first frame. */
 .rise {
   animation: rise 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(0.05s + var(--d, 0) * 0.07s);
+}
+
+.rise-solid {
+  animation: rise-solid 0.9s var(--ease-out-expo) both;
   animation-delay: calc(0.05s + var(--d, 0) * 0.07s);
 }
 
@@ -693,6 +700,12 @@ html.scroll-locked {
 @keyframes rise {
   from {
     opacity: 0;
+    transform: translate3d(0, 1.25rem, 0);
+  }
+}
+
+@keyframes rise-solid {
+  from {
     transform: translate3d(0, 1.25rem, 0);
   }
 }

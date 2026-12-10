@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
             aria-hidden="true"
           />
         </h1>
-        <p class="t-lead rise mt-8 max-w-[34rem] text-muted" style="--d: 5">
+        <p class="t-lead rise-solid mt-8 max-w-[34rem] text-muted" style="--d: 5">
           {{ hero.body }}
         </p>
         <div class="rise mt-10 flex flex-wrap items-center gap-3" style="--d: 6">
