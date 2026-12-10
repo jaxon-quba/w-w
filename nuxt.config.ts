@@ -73,7 +73,7 @@ const envNamesFile = fileURLToPath(new URL('./server/boot/env-names.ts', import.
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-09',
 
-  modules: ['@nuxt/eslint', '@nuxt/fonts', '@nuxt/scripts', '@nuxtjs/turnstile'],
+  modules: ['@nuxt/eslint', '@nuxt/scripts', '@nuxtjs/turnstile'],
 
   devtools: { enabled: false },
   telemetry: false,
@@ -97,26 +97,38 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'format-detection', content: 'telephone=no' },
-        { name: 'theme-color', content: '#07090c' },
+        { name: 'theme-color', content: '#f4f3ef' },
+      ],
+      script: [
+        {
+          // Runs before the first paint. `is-live`: the script is running, so what "arrives" may start
+          // hidden. `film`: this visit gets the live world and the home page as a film (not with
+          // reduced motion or data saver, not where the world cannot run, not with `?world=0`).
+          // Deciding it here means nothing is shown and then withdrawn. If the app has not started
+          // eight seconds later, both are taken back, and everything is simply there.
+          key: 'first-paint',
+          tagPosition: 'head',
+          innerHTML: [
+            '(function(){var c=document.documentElement.classList;c.add("is-live");',
+            'try{var n=navigator.connection;',
+            'if(new URLSearchParams(location.search).get("world")!=="0"',
+            '&&!matchMedia("(prefers-reduced-motion: reduce)").matches',
+            '&&!(n&&n.saveData===true)',
+            '&&typeof Worker!=="undefined"&&typeof OffscreenCanvas!=="undefined"',
+            '&&"transferControlToOffscreen" in HTMLCanvasElement.prototype)c.add("film")}catch(e){}',
+            'setTimeout(function(){if(!window.__ybxStarted){c.remove("is-live");c.remove("film")}},8000)})()',
+          ].join(''),
+        },
       ],
       link: [
+        // The one typeface every first screen needs, fetched before the stylesheet asks for it.
+        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/archivo-latin.woff2', crossorigin: 'anonymous' },
         { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
         { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
     },
     pageTransition: { name: 'page', mode: 'out-in' },
-  },
-
-  fonts: {
-    defaults: { subsets: ['latin'] },
-    families: [
-      // The two typefaces of every headline are fetched before they are first
-      // needed, so a headline is not re-wrapped when its typeface arrives.
-      { name: 'Instrument Sans', provider: 'google', weights: ['400 700'], styles: ['normal'], preload: true },
-      { name: 'Instrument Serif', provider: 'google', weights: [400], styles: ['italic'], preload: true },
-      { name: 'JetBrains Mono', provider: 'google', weights: ['400 600'], styles: ['normal'] },
-    ],
   },
 
   turnstile: {
@@ -172,14 +184,23 @@ export default defineNuxtConfig({
     '/services/flavorai': redirect('/products/flavorai'),
     '/services/flavorai-api': redirect('/products/flavorai-api'),
     '/services/web3.0': redirect('/services/web3'),
-    '/pricing': redirect('/engagement-models'),
+
+    // Pages and services that are gone. Each goes to the nearest thing that still answers it.
+    '/pricing': redirect('/start'),
+    '/engagement-models': redirect('/start'),
+    '/trust': redirect('/about-us'),
+    '/security': redirect('/about-us'),
+    '/products': redirect('/#flavorai'),
+    '/services': redirect('/#build'),
+    '/services/development': redirect('/#build'),
+    '/services/consulting': redirect('/#build'),
+    '/services/corporate-workshops-and-trainings': redirect('/#build'),
 
     // Addresses people guess.
     '/contact': redirect('/contact-us'),
     '/about': redirect('/about-us'),
     '/privacy': redirect('/privacy-policy'),
     '/terms': redirect('/terms-conditions'),
-    '/security': redirect('/trust'),
   },
 
   runtimeConfig: {

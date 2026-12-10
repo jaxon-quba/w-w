@@ -1,48 +1,14 @@
 /** Small pieces of interface state shared across the layout. */
 
-/** The command palette (Ctrl or Cmd + K). */
-export function usePalette() {
-  const isOpen = useState('palette:open', () => false)
+/** The departures board: the site's menu. */
+export function useBoard() {
+  const isOpen = useState('board:open', () => false)
   return {
     isOpen,
     open: () => { isOpen.value = true },
     close: () => { isOpen.value = false },
     toggle: () => { isOpen.value = !isOpen.value },
   }
-}
-
-/** The full-screen menu on phones. */
-export function useMobileNav() {
-  const isOpen = useState('mobile-nav:open', () => false)
-  return {
-    isOpen,
-    open: () => { isOpen.value = true },
-    close: () => { isOpen.value = false },
-  }
-}
-
-/** What the visitor's device asks for: less motion, and whether it has a mouse. */
-export function useDevice() {
-  const reducedMotion = ref(false)
-  const finePointer = ref(false)
-
-  onMounted(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const pointer = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const update = () => {
-      reducedMotion.value = motion.matches
-      finePointer.value = pointer.matches
-    }
-    update()
-    motion.addEventListener('change', update)
-    pointer.addEventListener('change', update)
-    onBeforeUnmount(() => {
-      motion.removeEventListener('change', update)
-      pointer.removeEventListener('change', update)
-    })
-  })
-
-  return { reducedMotion, finePointer }
 }
 
 // How many open overlays are holding the page still. Counted so that one
@@ -70,4 +36,9 @@ export function useScrollLock(locked: Ref<boolean>) {
 
   watch(locked, apply, { immediate: true })
   onBeforeUnmount(() => apply(false))
+}
+
+/** The address of the brief with a product or a service already chosen. */
+export function briefHref(interest?: string): string {
+  return interest ? `/start?interest=${encodeURIComponent(interest)}` : '/start'
 }

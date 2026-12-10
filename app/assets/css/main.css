@@ -1,759 +1,888 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------------
-   Design tokens
+   The look, in one place.
 
-   Two surfaces alternate down every page: `ink` (dark, cinematic) and
-   `paper` (warm white, editorial). A section sets `data-theme` and everything
-   inside reads the semantic variables (--bg, --fg, --muted, --rule, ...), so
-   components never hard-code a colour.
+   A white studio, ink-black type and one accent: international orange.
+   Orange marks the one thing to look at (the full stop of "Yes.", the button
+   that starts a project, the visitor's own dart). It is never used for text:
+   it is too light to read on white.
 
-   Teal to cyan is reserved for "the line": the spine, its nodes, focus rings
-   and the smallest accents. Buttons are the inverse of the surface instead.
+   Two typefaces. Archivo is one variable family that runs from condensed to
+   wide: questions are set condensed, the answer is set wide and heavy.
+   B612 Mono, drawn for aircraft cockpit displays, sets every small label.
    ------------------------------------------------------------------------ */
 
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "B612 Mono";
+  src: url("/fonts/b612-mono-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "B612 Mono";
+  src: url("/fonts/b612-mono-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Stand-ins with the same proportions, so text does not jump when the real typefaces arrive. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("Helvetica Neue"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 101.5%;
+  ascent-override: 86.5%;
+  descent-override: 20.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "B612 Mono Fallback";
+  src: local("Menlo"), local("Consolas"), local("Liberation Mono"), local("Courier New");
+  size-adjust: 104%;
+  ascent-override: 92%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-sans: "Archivo", "Archivo Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "B612 Mono", "B612 Mono Fallback", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --color-ink-950: #050709;
-  --color-ink-900: #07090b;
-  --color-ink-850: #0b0e11;
-  --color-ink-800: #101418;
-  --color-ink-700: #181e24;
-  --color-ink-600: #252d35;
-  --color-ink-500: #3a444e;
+  /* The floor of the studio, and of every page. The world draws in exactly this colour. */
+  --color-paper: #f4f3ef;
+  /* A sheet of paper lying on it. */
+  --color-sheet: #ffffff;
+  --color-ink: #0a0a0b;
+  /* Running text that should sit back a little, and small labels. Both pass AA on paper. */
+  --color-ink-2: #39393b;
+  --color-ink-3: #696965;
+  --color-rule: #d8d7d0;
+  --color-rule-strong: #b9b8b0;
+  --color-orange: #ff4f00;
+  /* For the rare word that must be orange and readable. */
+  --color-orange-ink: #c23b00;
+  --color-ok: #1f7a4d;
+  --color-bad: #b3261e;
 
-  --color-paper-50: #fbf9f4;
-  --color-paper-100: #f5f2eb;
-  --color-paper-200: #ece8de;
-  --color-paper-300: #ddd8cb;
-  --color-paper-400: #c4beae;
-
-  --color-line-200: #99f6e4;
-  --color-line-300: #5eead4;
-  --color-line-400: #2dd4bf;
-  --color-line-500: #14b8a6;
-  --color-line-600: #0d9488;
-  --color-line-700: #0f766e;
-  --color-line-cyan: #22d3ee;
-
-  /* The scattered threads, before they converge. */
-  --color-thread-coral: #ff7a6b;
-  --color-thread-amber: #ffb454;
-  --color-thread-lime: #b8f26b;
-  --color-thread-blue: #5aa9ff;
-  --color-thread-violet: #a08cff;
-  --color-thread-pink: #f58ac8;
-
-  --color-signal-ok: #34d399;
-  --color-signal-warn: #fbbf24;
-  --color-signal-bad: #f87171;
-
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
   --breakpoint-3xl: 112rem;
 }
 
-@theme inline {
-  --color-bg: var(--bg);
-  --color-raised: var(--bg-raised);
-  --color-fg: var(--fg);
-  --color-muted: var(--muted);
-  --color-faint: var(--faint);
-  --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
-  --color-card: var(--card);
-  --color-accent: var(--accent);
-}
-
 :root {
-  /* Page gutter, and the rail the spine runs in. */
-  --edge: clamp(1.25rem, 4vw, 3rem);
-  --rail: 0rem;
-  --wrap: 82rem;
+  --gutter: clamp(1.25rem, 4.4vw, 4.5rem);
+  /* A hundredth of the window's width, or less when the window is short for its width:
+     the big type is sized in it, so a screen-high composition fits a low, wide window too. */
+  --vu: min(1vw, 1.8vh);
+  --size-ask: clamp(2.5rem, 1.35rem + 4.3 * var(--vu), 5.6rem);
+  --size-yes: clamp(5.75rem, 1.5rem + 17.5 * var(--vu), 19rem);
+  /* The answer where it shares the screen with a formation. */
+  --size-yes-2: clamp(5rem, 1.2rem + 12.5 * var(--vu), 13.5rem);
+  --wrap: 96rem;
   --header-h: 4.25rem;
+  /* Where the studio's light comes from, so sheets of paper on the page cast shadows the same way as the darts. */
+  --sun-x: -0.35;
+  --sun-y: 0.6;
+  color-scheme: light;
 }
 
 @media (min-width: 64rem) {
   :root {
-    --rail: 4.5rem;
+    --header-h: 5rem;
   }
-}
-
-:root,
-[data-theme="ink"] {
-  --bg: var(--color-ink-900);
-  --bg-raised: var(--color-ink-850);
-  --fg: #f4f1ea;
-  --muted: #a4abb3;
-  --faint: #808a94;
-  --rule: rgb(255 255 255 / 0.1);
-  --rule-strong: rgb(255 255 255 / 0.24);
-  --card: rgb(255 255 255 / 0.04);
-  --accent: var(--color-line-400);
-  --on-accent: #03110f;
-  color-scheme: dark;
-}
-
-[data-theme="paper"] {
-  --bg: var(--color-paper-100);
-  --bg-raised: var(--color-paper-50);
-  --fg: #0d1114;
-  --muted: #4d545c;
-  --faint: #666d75;
-  --rule: rgb(13 17 20 / 0.13);
-  --rule-strong: rgb(13 17 20 / 0.34);
-  --card: rgb(255 255 255 / 0.62);
-  --accent: var(--color-line-700);
-  --on-accent: #ffffff;
-  color-scheme: light;
-}
-
-[data-theme] {
-  background-color: var(--bg);
-  color: var(--fg);
 }
 
 /* ------------------------------------------------------------------------
    Base
    ------------------------------------------------------------------------ */
 
-@layer base {
-  html {
-    background: var(--color-ink-900);
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    scroll-padding-top: calc(var(--header-h) + 1.5rem);
-  }
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  overflow-x: clip;
+}
 
-  body {
-    min-height: 100dvh;
-    font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 1rem;
-    line-height: 1.6;
-    color: var(--fg);
-    background: var(--bg);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    overflow-x: clip;
-  }
+body {
+  min-height: 100dvh;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 430;
+  overflow-x: clip;
+}
 
-  ::selection {
-    background: var(--color-line-400);
-    color: #03110f;
-  }
+html.scroll-locked,
+html.scroll-locked body {
+  overflow: hidden;
+}
 
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
+::selection {
+  background: var(--color-orange);
+  color: var(--color-ink);
+}
 
-  h1,
-  h2,
-  h3,
-  h4 {
-    text-wrap: balance;
-  }
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
 
-  p {
-    text-wrap: pretty;
-  }
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
-  button,
-  [role="button"],
-  summary {
-    cursor: pointer;
-  }
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+ol,
+ul,
+figure,
+blockquote {
+  margin: 0;
+}
 
-  code,
-  kbd,
-  pre,
-  samp {
-    font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  }
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
 
-  img,
-  svg,
-  video,
-  canvas {
-    display: block;
-    max-width: 100%;
-  }
+button {
+  font: inherit;
+  color: inherit;
+}
 
-  /* Lenis (smooth scrolling on pointer devices). */
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-
-  .lenis.lenis-stopped {
-    overflow: clip;
-  }
+img,
+picture,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
 }
 
 /* ------------------------------------------------------------------------
    Layout
    ------------------------------------------------------------------------ */
 
-/* The content column. On wide screens its left edge is the spine's rail and
-   content starts `--rail` to the right of it. */
-@utility wrap {
-  width: min(100% - 2 * var(--edge), var(--wrap));
-  margin-inline: auto;
-  padding-left: var(--rail);
-}
-
-@utility wrap-flush {
-  width: min(100% - 2 * var(--edge), var(--wrap));
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
   margin-inline: auto;
 }
 
-@utility section-y {
-  padding-block: clamp(4.5rem, 3rem + 7vw, 9.5rem);
-}
-
-@utility section-y-sm {
-  padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ------------------------------------------------------------------------
    Type
    ------------------------------------------------------------------------ */
 
-@utility t-hero {
-  font-size: clamp(2.85rem, 1.05rem + 7.4vw, 7.75rem);
-  line-height: 0.93;
-  letter-spacing: -0.045em;
-  font-weight: 500;
-}
-
-@utility t-h1 {
-  font-size: clamp(2.5rem, 1.3rem + 4.8vw, 5.5rem);
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-  font-weight: 500;
-}
-
-@utility t-h2 {
-  font-size: clamp(2.05rem, 1.3rem + 3vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-weight: 500;
-}
-
-@utility t-h3 {
-  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 2.15rem);
-  line-height: 1.1;
-  letter-spacing: -0.028em;
-  font-weight: 500;
-}
-
-@utility t-h4 {
-  font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem);
-  line-height: 1.25;
-  letter-spacing: -0.018em;
-  font-weight: 550;
-}
-
-@utility t-lead {
-  font-size: clamp(1.1rem, 1rem + 0.55vw, 1.45rem);
-  line-height: 1.42;
+/* A question: condensed, tight, and large. */
+.t-ask {
+  font-size: var(--size-ask);
+  font-weight: 640;
+  font-stretch: 70%;
+  line-height: 0.94;
   letter-spacing: -0.012em;
+  text-wrap: balance;
 }
 
-@utility t-body {
-  font-size: 1rem;
-  line-height: 1.62;
+/* The same voice, one size down: titles of inner pages on small screens, section heads. */
+.t-ask-2 {
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.25rem);
+  font-weight: 640;
+  font-stretch: 72%;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-@utility t-small {
-  font-size: 0.875rem;
+/* The answer: as wide and heavy as the typeface goes. */
+.t-yes {
+  font-size: var(--size-yes);
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.76;
+  letter-spacing: -0.05em;
+}
+
+.t-lead {
+  font-size: clamp(1.15rem, 1.02rem + 0.5vw, 1.45rem);
+  line-height: 1.34;
+  font-weight: 440;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+
+.t-body {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.t-small {
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
-/* Instrument labels: small mono capitals. */
-@utility t-label {
-  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+/* Every small label: mono, capitals, a little air. */
+.t-label {
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.3;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 500;
-}
-
-/* Emphasis inside display type switches to the serif italic. */
-:is(.t-hero, .t-h1, .t-h2, .t-h3) em {
-  font-family: "Instrument Serif", ui-serif, Georgia, serif;
-  font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.02em;
-  font-size: 1.07em;
-  line-height: 0.9;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.t-mono {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+
+.text-ink-2 {
+  color: var(--color-ink-2);
+}
+
+.text-ink-3 {
+  color: var(--color-ink-3);
+}
+
+/* An ordinary link inside running text. */
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--color-rule-strong);
+  transition: text-decoration-color 0.2s;
+}
+
+.link:hover {
+  text-decoration-color: var(--color-orange);
 }
 
 /* ------------------------------------------------------------------------
-   Components shared by many pages
+   Buttons. A button is a small piece of paper: on hover, a corner folds.
    ------------------------------------------------------------------------ */
 
-@layer components {
-  .btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    min-height: 3rem;
-    padding: 0.7rem 1.4rem;
-    border-radius: 999px;
-    border: 1px solid transparent;
-    font-weight: 550;
-    font-size: 0.95rem;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    text-decoration: none;
-    transition:
-      background-color 0.25s var(--ease-out-quart),
-      color 0.25s var(--ease-out-quart),
-      border-color 0.25s var(--ease-out-quart),
-      transform 0.5s var(--ease-out-expo);
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .btn:disabled,
-  .btn[aria-disabled="true"] {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  .btn-primary {
-    background: var(--fg);
-    color: var(--bg);
-  }
-
-  .btn-primary:hover:not(:disabled) {
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-
-  .btn-secondary {
-    border-color: var(--rule-strong);
-    color: var(--fg);
-  }
-
-  .btn-secondary:hover:not(:disabled) {
-    border-color: var(--fg);
-    background: color-mix(in oklab, var(--fg) 7%, transparent);
-  }
-
-  .btn-sm {
-    min-height: 2.5rem;
-    padding: 0.5rem 1.05rem;
-    font-size: 0.875rem;
-  }
-
-  .btn-lg {
-    min-height: 3.5rem;
-    padding: 0.9rem 1.75rem;
-    font-size: 1.02rem;
-  }
-
-  .btn .btn-arrow {
-    transition: transform 0.45s var(--ease-out-expo);
-  }
-
-  .btn:hover:not(:disabled) .btn-arrow {
-    transform: translateX(3px);
-  }
-
-  /* A text link with a line that draws itself on hover. */
-  .link {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--fg);
-    text-decoration: none;
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 100% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    padding-bottom: 2px;
-    transition: background-size 0.5s var(--ease-out-expo), color 0.25s;
-  }
-
-  .link:hover {
-    background-size: 0% 1px;
-    background-position: 100% 100%;
-    color: var(--accent);
-  }
-
-  .card {
-    border: 1px solid var(--rule);
-    background: var(--card);
-    border-radius: 1.25rem;
-  }
-
-  .field {
-    width: 100%;
-    min-height: 3rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.8rem;
-    border: 1px solid var(--rule-strong);
-    background: color-mix(in oklab, var(--fg) 3%, transparent);
-    color: var(--fg);
-    font-size: 1rem;
-    line-height: 1.4;
-    transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
-  }
-
-  .field::placeholder {
-    color: var(--faint);
-  }
-
-  .field:hover {
-    border-color: var(--fg);
-  }
-
-  .field:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 28%, transparent);
-  }
-
-  .field[aria-invalid="true"] {
-    border-color: var(--color-signal-bad);
-  }
-
-  /* A grid whose cells are separated by hairlines, inside one rounded frame.
-     Cells left empty at the end of the last row stay empty, not grey. */
-  .ruled {
-    display: grid;
-    border: 1px solid var(--rule);
-    border-radius: 1.25rem;
-    overflow: hidden;
-  }
-
-  .ruled > * {
-    margin: 0 -1px -1px 0;
-    border-right: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  /* A small rounded tile that holds an icon. */
-  .icon-tile {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.8rem;
-    border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
-    background: color-mix(in oklab, var(--accent) 9%, transparent);
-    color: var(--accent);
-    font-size: 1.3rem;
-  }
-
-  .form-label {
-    display: block;
-    margin-bottom: 0.6rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .form-error {
-    margin-top: 0.45rem;
-    font-size: 0.875rem;
-    color: var(--color-signal-bad);
-  }
-
-  [data-theme="paper"] .form-error {
-    color: #b42318;
-  }
-
-  /* A field people never see. Bots fill it in; then the form is dropped. */
-  .form-trap {
-    position: absolute;
-    left: -200vw;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-
-  .form-failed {
-    padding: 1rem 1.1rem;
-    border-radius: 1rem;
-    border: 1px solid color-mix(in oklab, var(--color-signal-bad) 55%, transparent);
-    background: color-mix(in oklab, var(--color-signal-bad) 10%, transparent);
-  }
-
-  .sent-icon {
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 1.6rem;
-    animation: rise 0.7s var(--ease-out-expo) both;
-  }
-
-  /* Long-form text: legal pages, job descriptions. */
-  .prose-ybx {
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    color: var(--muted);
-  }
-
-  .prose-ybx > * + * {
-    margin-top: 1.1em;
-  }
-
-  .prose-ybx h2 {
-    margin-top: 2.6em;
-    color: var(--fg);
-    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-    line-height: 1.15;
-    letter-spacing: -0.028em;
-    font-weight: 500;
-  }
-
-  .prose-ybx h3 {
-    margin-top: 2.2em;
-    color: var(--fg);
-    font-size: 1.25rem;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    font-weight: 550;
-  }
-
-  .prose-ybx > :first-child {
-    margin-top: 0;
-  }
-
-  .prose-ybx strong {
-    color: var(--fg);
-    font-weight: 600;
-  }
-
-  .prose-ybx a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
-  }
-
-  .prose-ybx ul,
-  .prose-ybx ol {
-    display: grid;
-    gap: 0.6em;
-    padding-left: 1.4em;
-  }
-
-  .prose-ybx ul {
-    list-style: none;
-  }
-
-  .prose-ybx ul > li {
-    position: relative;
-  }
-
-  .prose-ybx ul > li::before {
-    content: "";
-    position: absolute;
-    left: -1.25em;
-    top: 0.72em;
-    width: 0.6em;
-    height: 1px;
-    background: var(--accent);
-  }
-
-  .prose-ybx ol {
-    list-style: decimal;
-  }
+@property --fold {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
 
-/* A faint film grain for the dark, cinematic surfaces. */
-@utility grain {
+.btn {
+  --fold: 0px;
   position: relative;
-  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0 1.35rem;
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 620;
+  font-stretch: 100%;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+  transition: --fold 0.28s var(--ease-out), background-color 0.2s, color 0.2s, transform 0.2s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
 
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.5;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
+/* The underside of the folded corner. */
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  background: linear-gradient(225deg, transparent 50%, rgb(255 255 255 / 0.34) 50%);
+  pointer-events: none;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  --fold: 0.85rem;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-orange {
+  background: var(--color-orange);
+  color: var(--color-ink);
+}
+
+.btn-orange::after {
+  background: linear-gradient(225deg, transparent 50%, rgb(120 30 0 / 0.5) 50%);
+}
+
+.btn-line {
+  background: transparent;
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+
+.btn-line::after {
+  background: linear-gradient(225deg, transparent 50%, var(--color-ink) 50%);
+}
+
+.btn-small {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+}
+
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  --fold: 0px;
+}
+
+.btn .btn-arrow {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.btn:hover .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* A quiet link with an arrow, for "read more" style actions. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--color-ink);
+  transition: gap 0.25s var(--ease-out), border-color 0.2s;
+}
+
+.go:hover {
+  gap: 0.8rem;
+  border-color: var(--color-orange);
 }
 
 /* ------------------------------------------------------------------------
-   Motion
-
-   Content is visible by default. Reveals only apply once the app has started
-   (`html.reveal-ready`), so nothing stays hidden if scripts fail, and nothing
-   moves for visitors who ask for reduced motion.
+   Paper: a white sheet lying on the floor, with a shadow that falls the way
+   the darts' shadows do.
    ------------------------------------------------------------------------ */
 
-html.reveal-ready [data-reveal]:not([data-in]) {
-  opacity: 0;
-  transform: translate3d(0, 1.4rem, 0);
+.sheet {
+  position: relative;
+  background: var(--color-sheet);
+  box-shadow:
+    0 0 0 1px rgb(10 10 11 / 0.06),
+    calc(var(--sun-x) * -10px) calc(var(--sun-y) * 12px) 26px rgb(38 42 58 / 0.11),
+    calc(var(--sun-x) * -2px) calc(var(--sun-y) * 2px) 3px rgb(38 42 58 / 0.1);
 }
 
-html.reveal-ready [data-reveal] {
-  transition:
-    opacity 0.8s var(--ease-out-quart),
-    transform 1s var(--ease-out-expo);
-  transition-delay: calc(var(--reveal-i, 0) * 70ms);
+/* ------------------------------------------------------------------------
+   Forms: fields are lines on paper.
+   ------------------------------------------------------------------------ */
+
+.field-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
 }
 
-html.reveal-ready [data-reveal="fade"]:not([data-in]) {
-  transform: none;
+.field {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.55rem 0 0.5rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-html.reveal-ready [data-reveal="scale"]:not([data-in]) {
-  transform: scale(0.965);
+textarea.field {
+  min-height: 5.5rem;
+  resize: vertical;
 }
 
-/* Words that rise out of a mask, one after another. */
-.split-word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding: 0.06em 0.05em 0.16em;
-  margin: -0.06em -0.05em -0.16em;
+.field::placeholder {
+  color: var(--color-ink-3);
+  opacity: 0.75;
 }
 
-.split-word > span {
-  display: inline-block;
+.field:focus-visible {
+  border-color: var(--color-orange);
+  box-shadow: 0 1.5px 0 0 var(--color-orange);
+  outline: none;
 }
 
-html.reveal-ready [data-split]:not([data-in]) .split-word > span {
-  transform: translate3d(0, 112%, 0) rotate(4deg);
+.field[aria-invalid="true"] {
+  border-color: var(--color-bad);
 }
 
-html.reveal-ready [data-split] .split-word > span {
-  transform-origin: 0 100%;
-  transition: transform 1.05s var(--ease-out-expo);
-  transition-delay: calc(var(--i, 0) * 42ms);
+.field-error {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--color-bad);
 }
 
-/* Elements at the top of a page animate on load, without waiting for scripts:
-   `.rise` for blocks (ordered by --d) and `.words-rise` for a Headline.
-   `.rise-solid` moves without fading: use it for the page's introduction, so
-   the main text can be read from the very first frame. */
-.rise {
-  animation: rise 0.9s var(--ease-out-expo) both;
-  animation-delay: calc(0.05s + var(--d, 0) * 0.07s);
+/* A choice among a few: looks like a tag you tear off. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.95rem;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--color-rule-strong);
+  font-size: 0.9375rem;
+  font-weight: 520;
+  line-height: 1;
+  cursor: pointer;
+  transition: box-shadow 0.18s, background-color 0.18s, color 0.18s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.rise-solid {
-  animation: rise-solid 0.9s var(--ease-out-expo) both;
-  animation-delay: calc(0.05s + var(--d, 0) * 0.07s);
+.chip:hover {
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
 }
 
-.words-rise .split-word > span {
-  animation: word-rise 1.05s var(--ease-out-expo) both;
-  animation-delay: calc(0.12s + var(--i, 0) * 0.045s);
+/* A chip that lies on the floor rather than on a sheet is paper itself. */
+.chip-sheet {
+  background: var(--color-sheet);
 }
 
-@keyframes word-rise {
-  from {
-    transform: translate3d(0, 112%, 0) rotate(4deg);
-  }
+.chip[aria-pressed="true"],
+.chip[aria-selected="true"],
+.chip[aria-current="true"] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
 }
 
-html.scroll-locked {
-  overflow: hidden;
+/* ------------------------------------------------------------------------
+   Long text: the policies and job descriptions.
+   ------------------------------------------------------------------------ */
+
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-ink-2);
 }
 
-/* Page transitions. */
-.page-enter-active,
-.page-leave-active {
-  transition:
-    opacity 0.32s var(--ease-out-quart),
-    transform 0.5s var(--ease-out-expo);
+.prose > * + * {
+  margin-top: 1.1em;
 }
 
-.page-enter-from {
+.prose h2 {
+  margin-top: 2.6em;
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+  font-weight: 640;
+  font-stretch: 78%;
+  line-height: 1.05;
+  color: var(--color-ink);
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.prose h3 {
+  margin-top: 2em;
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25rem;
+}
+
+.prose ul {
+  list-style: none;
+}
+
+.prose ul > li {
+  position: relative;
+}
+
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.1rem;
+  top: 0.72em;
+  width: 0.45rem;
+  height: 1.5px;
+  background: var(--color-ink);
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.45em;
+}
+
+.prose a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-rule-strong);
+}
+
+.prose a:hover {
+  text-decoration-color: var(--color-orange);
+}
+
+.prose strong {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+/* ------------------------------------------------------------------------
+   Words that arrive. Hidden only once the page's script is running
+   (`html.is-live`), so without it everything is simply there.
+   ------------------------------------------------------------------------ */
+
+html.is-live [data-rise] {
   opacity: 0;
   transform: translate3d(0, 0.9rem, 0);
+  transition: opacity 0.7s var(--ease-out), transform 0.9s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
 }
 
-.page-leave-to {
-  opacity: 0;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 1.25rem, 0);
-  }
-}
-
-@keyframes rise-solid {
-  from {
-    transform: translate3d(0, 1.25rem, 0);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
+html.is-live [data-rise][data-in] {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    animation-delay: 0s !important;
-    transition-duration: 0.001ms !important;
-    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 
-  html.reveal-ready [data-reveal]:not([data-in]),
-  html.reveal-ready [data-split]:not([data-in]) .split-word > span {
+  html.is-live [data-rise] {
     opacity: 1;
     transform: none;
   }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Pieces shared by several pages.
+   ------------------------------------------------------------------------ */
+
+/* The buttons at the foot of a page's first screen. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.6rem;
+  margin-top: 1.5rem;
+}
+
+/* A status in a word: "Live", "On request". */
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.5rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.status-tag[data-live]::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-orange);
+}
+
+/* The contact form and the application form: sheets of paper with ruled fields. */
+.contact-form,
+.application {
+  width: min(100%, 42rem);
+  padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+}
+
+.form-row {
+  display: grid;
+  gap: 1.2rem 1.25rem;
+}
+
+@media (min-width: 36rem) {
+  .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.form-block {
+  margin-top: 1.3rem;
+}
+
+.form-links {
+  display: grid;
+  gap: 1.2rem 1.25rem;
+  margin-top: 1.3rem;
+}
+
+@media (min-width: 36rem) {
+  .form-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.form-optional {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.form-hint {
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--color-ink-3);
+}
+
+.form-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-failed {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  box-shadow: inset 3px 0 0 var(--color-bad);
+  background: rgb(179 38 30 / 0.06);
+  font-size: 0.9375rem;
+}
+
+.form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.5rem;
+  margin-top: 1.6rem;
+}
+
+.form-foot p {
+  flex: 1 1 12rem;
+}
+
+.form-sent-number {
+  margin: 0.6rem 0 1rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.form-another {
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-3);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* A section under a page's first screen. It sits on the floor colour, over the world. */
+.below {
+  position: relative;
+  z-index: 1;
+  padding: clamp(3rem, 2rem + 5vw, 6rem) 0;
+  background: var(--color-paper);
+}
+
+/* A slim band under a one-screen page: a few facts, or what the work consists of. */
+.band {
+  padding: clamp(2rem, 1.5rem + 2vw, 3.25rem) 0 clamp(2.5rem, 2rem + 2.5vw, 4rem);
+}
+
+/* Pages change with a short fade; the world behind does the travelling. */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.22s linear;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+/* A page that is for reading: a policy, a job description. Plain paper; the world is not drawn behind it. */
+.reading {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--header-h) + 2.5rem) 0 5rem;
+  background: var(--color-paper);
+}
+
+.reading-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--color-ink-3);
+}
+
+.reading-back:hover {
+  color: var(--color-ink);
+}
+
+.reading-title {
+  max-width: 18ch;
+  margin-top: 0.8rem;
+}
+
+.reading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 3rem;
+  margin-top: 2rem;
+  padding-top: 1.1rem;
+  border-top: 1.5px solid var(--color-ink);
+}
+
+.reading-meta dt {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.reading-meta dd {
+  margin-top: 0.3rem;
+  font-size: 1.1rem;
+  font-weight: 560;
+}
+
+.reading-columns {
+  display: grid;
+  gap: 3rem;
+  margin-top: 3rem;
+}
+
+.reading-columns > .prose,
+.legal-body {
+  max-width: 44rem;
+}
+
+@media (min-width: 64rem) {
+  .reading-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .reading-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+
+  .reading-nav {
+    max-width: 18rem;
+    justify-self: end;
+  }
+}
+
+.reading-nav ol,
+.reading-nav ul {
+  margin-top: 0.7rem;
+  border-top: 1px solid var(--color-rule-strong);
+}
+
+.reading-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  border-bottom: 1px solid var(--color-rule);
+  font-size: 0.9375rem;
+  color: var(--color-ink-2);
+}
+
+.reading-nav a:hover {
+  color: var(--color-ink);
+  box-shadow: inset 2px 0 0 var(--color-orange);
+  padding-left: 0.6rem;
+}
+
+.reading-nav-more {
+  margin-top: 2rem;
 }

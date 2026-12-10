@@ -6,7 +6,7 @@ import { clampText } from '#shared/text'
  * description, canonical address, share image and whether it may be indexed.
  *
  * Only production builds are indexable. The share image is the pre-rendered
- * file in `public/og/` named after the page's address (see `npm run og`).
+ * file in `public/og/` named after the page's address (see `npm run stills`).
  */
 export function usePageSeo(options: {
   title: string
@@ -22,7 +22,7 @@ export function usePageSeo(options: {
   const fullTitle = options.title.includes(site.name) ? options.title : `${options.title} | ${site.name}`
   // Search engines show about 160 characters; a longer description is shortened at a sentence or a word.
   const description = clampText(options.description, 160)
-  const image = `${config.siteUrl}/og/${ogImageName(path)}.png`
+  const image = `${config.siteUrl}/og/${ogImageName(path)}.jpg`
   const indexable = config.siteEnv === 'production' && !options.noindex
 
   useSeoMeta({
@@ -35,6 +35,7 @@ export function usePageSeo(options: {
     ogSiteName: site.name,
     ogLocale: 'en_US',
     ogImage: image,
+    ogImageType: 'image/jpeg',
     ogImageWidth: 1200,
     ogImageHeight: 630,
     ogImageAlt: fullTitle,

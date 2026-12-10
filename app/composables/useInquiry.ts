@@ -20,7 +20,7 @@ export function rememberSource() {
   if (import.meta.server) return
   try {
     if (sessionStorage.getItem(SOURCE_KEY)) return
-    const params = new URLSearchParams(window.location.search)
+    const params = loadedUrl().searchParams
     const utm: Record<string, string> = {}
     for (const [key, value] of params) {
       if (key.startsWith('utm_') && value) utm[key.slice(4, 44)] = value.slice(0, 200)

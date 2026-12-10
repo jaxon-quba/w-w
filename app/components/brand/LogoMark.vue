@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { LOGO_MARK_PATH } from '~/utils/logo'
 
-/** The shard: the YBX Labs symbol on its own. Coloured by `currentColor`. */
+/** The mark on its own: a folded dart, cut into four. Coloured by `currentColor`. */
 defineProps<{ title?: string }>()
 </script>
 

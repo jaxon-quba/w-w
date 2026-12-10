@@ -27,8 +27,10 @@
  * The pages themselves (app/pages/payment/*) keep the markup and the logic
  * they had before the redesign, with one exception: the amount form opens in
  * US dollars. Their look is brought in line with the rest of the site from
- * here, by the style rules below, which override the pages' own colours and
- * shapes. Nothing in this file changes how a payment is made.
+ * here, by the style rules below, which override the pages' own colors and
+ * shapes. Nothing in this file changes how a payment is made. The world is
+ * not drawn behind these pages: nothing should stand between a visitor and a
+ * payment.
  */
 useHead({
   bodyAttrs: {
@@ -54,10 +56,10 @@ useHead({
   -webkit-overflow-scrolling: touch;
   /* Prevent bounce effect on iOS */
   overscroll-behavior: none;
-  background: #07090b;
+  background: var(--color-paper);
 }
 
-/* The bar above and the links below the payment card ------------------------ */
+/* The bar above and the links below the payment sheet ------------------------ */
 
 .payment-top,
 .payment-bottom {
@@ -67,13 +69,13 @@ useHead({
   z-index: 3;
   display: flex;
   align-items: center;
-  padding: 0 clamp(1.25rem, 4vw, 3rem);
-  color: #f4f1ea;
+  padding: 0 var(--gutter);
+  color: var(--color-ink);
 }
 
 .payment-top {
   top: 0;
-  height: 4.5rem;
+  height: var(--header-h);
   justify-content: space-between;
 }
 
@@ -87,15 +89,15 @@ useHead({
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #a4abb3;
+  color: var(--color-ink-3);
 }
 
 .payment-secure svg {
-  color: #2dd4bf;
+  color: var(--color-ink);
   font-size: 0.95rem;
 }
 
@@ -105,33 +107,37 @@ useHead({
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
 }
 
 .payment-bottom a {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
-  color: #a4abb3;
+  min-height: 2.75rem;
+  color: var(--color-ink-2);
   transition: color 0.2s;
 }
 
 .payment-bottom a:hover {
-  color: #f4f1ea;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-orange);
+  text-underline-offset: 0.25em;
 }
 
 /* The payment pages, restyled ------------------------------------------------
    Every rule starts with `body.payment-page` so that it outranks the pages'
-   own scoped styles without changing them. */
+   own scoped styles without changing them. The look is the rest of the
+   site's: a white sheet on the studio floor, ink, and one orange button. */
 
 body.payment-page .payment-background {
-  background-color: #07090b;
-  /* In the flow, so the layout is as tall as the card and the links below it stay below it. */
+  background-color: var(--color-paper);
+  /* In the flow, so the layout is as tall as the sheet and the links below it stay below it. */
   position: relative;
 }
 
 body.payment-page .payment-overlay {
-  background: rgb(7 9 11 / 0.35);
+  background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   padding-top: 5.5rem;
@@ -139,157 +145,164 @@ body.payment-page .payment-overlay {
 }
 
 body.payment-page :is(.payment-form, .gateway-form, .thank-you-content) {
-  background: #fbf9f4;
+  background: var(--color-sheet);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 1.5rem;
-  box-shadow: 0 50px 120px -30px rgb(0 0 0 / 0.75);
-  color: #0d1114;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 0 0 1px rgb(10 10 11 / 0.06),
+    3px 10px 28px rgb(38 42 58 / 0.13),
+    1px 2px 3px rgb(38 42 58 / 0.1);
+  color: var(--color-ink);
 }
 
 body.payment-page :is(.form-title, .payment-title, .thank-you-title) {
   background: none;
   -webkit-text-fill-color: currentColor;
-  color: #0d1114;
-  font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.1rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
+  font-weight: 640;
+  font-stretch: 72%;
+  letter-spacing: -0.01em;
+  line-height: 1;
 }
 
 body.payment-page :is(.form-subtitle, .summary-description, .payment-description, .preview-description, .gateway-description, .currency-name, .no-results) {
-  color: #4d545c;
+  color: var(--color-ink-2);
   opacity: 1;
-  font-weight: 400;
+  font-weight: 430;
 }
 
 body.payment-page :is(.input-label, .preview-header h3) {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-weight: 400;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #4d545c;
+  color: var(--color-ink-3);
 }
 
 /* Fields */
 body.payment-page :is(.amount-input, .currency-select-display, .currency-search-input) {
-  background: #ffffff;
+  background: var(--color-sheet);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgb(13 17 20 / 0.34);
-  border-radius: 0.8rem;
-  color: #0d1114;
-  font-weight: 500;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  color: var(--color-ink);
+  font-weight: 560;
   transform: none;
 }
 
 body.payment-page .amount-input-container:focus-within .amount-input,
 body.payment-page :is(.currency-select-display:hover, .currency-search-input:focus) {
-  border-color: #0f766e;
-  box-shadow: 0 0 0 3px rgb(15 118 110 / 0.18);
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 3px var(--color-orange);
   transform: none;
 }
 
 body.payment-page .amount-input-container.error .amount-input {
-  border-color: #b42318;
+  border-color: var(--color-bad);
 }
 
 body.payment-page :is(.amount-input.error, .error-text) {
-  color: #b42318;
+  color: var(--color-bad);
 }
 
 body.payment-page .currency-symbol {
-  background: #ece8de;
-  border: 1px solid rgb(13 17 20 / 0.13);
-  border-radius: 0.8rem;
-  color: #0d1114;
-  font-weight: 600;
+  background: var(--color-ink);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  color: var(--color-paper);
+  font-weight: 650;
 }
 
 body.payment-page .currency-display-text {
-  color: #0d1114;
+  color: var(--color-ink);
 }
 
 body.payment-page :is(.select-icon, .search-icon) {
-  color: #4d545c;
+  color: var(--color-ink-2);
 }
 
 body.payment-page .currency-dropdown {
-  background: #fbf9f4;
+  background: var(--color-sheet);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgb(13 17 20 / 0.2);
-  border-radius: 1rem;
-  box-shadow: 0 30px 60px -20px rgb(13 17 20 / 0.35);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: 4px 14px 34px rgb(38 42 58 / 0.2);
 }
 
 body.payment-page .currency-search {
-  border-bottom-color: rgb(13 17 20 / 0.13);
+  border-bottom-color: var(--color-rule);
 }
 
 body.payment-page .currency-option {
   background: transparent;
-  border-radius: 0.7rem;
+  border-radius: 0;
   transform: none;
 }
 
 body.payment-page .currency-option:hover {
-  background: rgb(13 17 20 / 0.05);
+  background: var(--color-paper);
   border-color: transparent;
   transform: none;
 }
 
 body.payment-page .currency-option.selected {
-  background: rgb(15 118 110 / 0.1);
-  border-color: #0f766e;
+  background: var(--color-paper);
+  border-color: var(--color-ink);
 }
 
 body.payment-page .currency-option.selected .currency-symbol {
-  background: #0f766e;
-  border-color: #0f766e;
-  color: #ffffff;
+  background: var(--color-orange);
+  border-color: var(--color-orange);
+  color: var(--color-ink);
 }
 
 body.payment-page .currency-code,
 body.payment-page .gateway-name {
-  color: #0d1114;
-  font-weight: 600;
+  color: var(--color-ink);
+  font-weight: 650;
 }
 
 body.payment-page .currency-option.selected :is(.currency-code, .currency-name) {
-  color: #0f766e;
-  font-weight: 600;
+  color: var(--color-ink);
+  font-weight: 650;
 }
 
 /* The amount, wherever it is shown */
 body.payment-page :is(.payment-preview, .payment-summary, .payment-success-details) {
-  background: #f1ede4;
+  background: var(--color-paper);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgb(13 17 20 / 0.12);
-  border-radius: 1rem;
+  border: 0;
+  border-top: 1.5px solid var(--color-ink);
+  border-radius: 0;
   box-shadow: none;
 }
 
 body.payment-page :is(.preview-amount, .summary-amount, .amount-text) {
   background: none;
   -webkit-text-fill-color: currentColor;
-  color: #0d1114;
-  font-weight: 500;
-  letter-spacing: -0.04em;
+  color: var(--color-ink);
+  font-weight: 700;
+  font-stretch: 80%;
+  letter-spacing: -0.01em;
 }
 
 /* Buttons */
 body.payment-page :is(.proceed-button, .pay-button, .home-button) {
-  background: #0d1114;
-  color: #f5f2eb;
-  border-radius: 999px;
+  background: var(--color-orange);
+  color: var(--color-ink);
+  border-radius: 0;
   box-shadow: none;
   font-size: 1rem;
-  font-weight: 550;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  letter-spacing: -0.005em;
   text-transform: none;
 }
 
@@ -299,26 +312,32 @@ body.payment-page .proceed-button::before {
 
 body.payment-page :is(.proceed-button, .pay-button):hover:not(:disabled),
 body.payment-page .home-button:hover {
-  background: #0f766e;
+  background: var(--color-ink);
+  color: var(--color-paper);
   box-shadow: none;
   transform: none;
+}
+
+body.payment-page :is(.proceed-button, .pay-button):disabled {
+  background: var(--color-rule-strong);
+  color: var(--color-ink-2);
 }
 
 body.payment-page :is(.cancel-button, .back-button) {
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 1px solid rgb(13 17 20 / 0.3);
-  border-radius: 999px;
-  color: #0d1114;
-  font-weight: 500;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+  color: var(--color-ink);
+  font-weight: 600;
   letter-spacing: 0;
 }
 
 body.payment-page :is(.cancel-button, .back-button):hover {
-  background: rgb(13 17 20 / 0.06);
-  border-color: #0d1114;
-  color: #0d1114;
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
   box-shadow: none;
   transform: none;
 }
@@ -330,32 +349,32 @@ body.payment-page .quick-amounts {
 
 /* Gateways */
 body.payment-page .gateway-option {
-  background: #ffffff;
-  border: 1px solid rgb(13 17 20 / 0.16);
-  border-radius: 1rem;
+  background: var(--color-sheet);
+  border: 1.5px solid var(--color-rule-strong);
+  border-radius: 0;
 }
 
 body.payment-page .gateway-option:hover {
-  border-color: #0d1114;
+  border-color: var(--color-ink);
   box-shadow: none;
 }
 
 body.payment-page .gateway-option.selected {
-  background: #f2f8f6;
-  border-color: #0f766e;
-  box-shadow: 0 0 0 3px rgb(15 118 110 / 0.16);
+  background: var(--color-paper);
+  border-color: var(--color-ink);
+  box-shadow: inset 4px 0 0 var(--color-orange);
 }
 
 body.payment-page .feature-tag {
-  background: #ece8de;
-  border-radius: 999px;
-  color: #4d545c;
+  background: var(--color-paper);
+  border-radius: 0;
+  color: var(--color-ink-2);
   padding: 0.25rem 0.6rem;
 }
 
 body.payment-page .gateway-option.selected .feature-tag {
-  background: rgb(15 118 110 / 0.12);
-  color: #0f766e;
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
 /* Notices */
@@ -364,32 +383,33 @@ body.payment-page .security-notice {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 0;
-  color: #4d545c;
+  color: var(--color-ink-2);
   font-weight: 500;
 }
 
 body.payment-page :is(.security-icon, .secure-text) {
-  color: #0f766e;
+  color: var(--color-ink);
 }
 
 body.payment-page .error-message {
-  background: #fdecea;
-  border: 1px solid rgb(180 35 24 / 0.3);
-  border-radius: 0.8rem;
-  color: #b42318;
+  background: rgb(179 38 30 / 0.06);
+  border: 0;
+  box-shadow: inset 3px 0 0 var(--color-bad);
+  border-radius: 0;
+  color: var(--color-bad);
 }
 
 body.payment-page .payment-success-details h3,
 body.payment-page .detail-value {
-  color: #0d1114;
+  color: var(--color-ink);
 }
 
 body.payment-page .detail-label {
-  color: #4d545c;
+  color: var(--color-ink-2);
 }
 
 body.payment-page .detail-row {
-  border-bottom-color: rgb(13 17 20 / 0.12);
+  border-bottom-color: var(--color-rule);
 }
 
 @media (max-width: 640px) {

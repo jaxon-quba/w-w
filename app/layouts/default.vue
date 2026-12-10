@@ -2,10 +2,8 @@
 import { site } from '#content'
 
 /**
- * The layout of every page except the payment pages.
- *
- * `SpineLine` draws the line over `<main>`; pages only place its markers
- * (see components/spine/SpineLine.vue).
+ * The layout of every page except the payment pages: the world behind, the
+ * header above, the page, the footer, and the status line.
  */
 const config = useRuntimeConfig().public
 
@@ -18,7 +16,6 @@ useStructuredData([
     'alternateName': site.formerName,
     'url': `${config.siteUrl}/`,
     'logo': `${config.siteUrl}/apple-touch-icon.png`,
-    'slogan': site.tagline,
     'description': site.description,
     'email': site.contact.email,
     'contactPoint': {
@@ -40,57 +37,40 @@ useStructuredData([
   },
 ])
 
-// The overlays are loaded the first time they are opened, and stay mounted
-// afterwards so their closing transitions can play.
-const { isOpen: briefOpen } = useBrief()
-const { isOpen: paletteOpen, toggle: togglePalette } = usePalette()
-const { isOpen: menuOpen } = useMobileNav()
-const used = reactive({ brief: false, palette: false, menu: false })
+// The board is loaded the first time it is opened, and stays so its closing can play.
+const { isOpen: boardOpen } = useBoard()
+const boardUsed = ref(false)
+watch(boardOpen, (open) => { if (open) boardUsed.value = true }, { immediate: true })
 
-watch(briefOpen, (open) => { if (open) used.brief = true }, { immediate: true })
-watch(paletteOpen, (open) => { if (open) used.palette = true }, { immediate: true })
-watch(menuOpen, (open) => { if (open) used.menu = true }, { immediate: true })
+// A visitor who has sent a brief before still has their dart in the flock.
+useOwnDart()
 
-function onKeydown(event: KeyboardEvent) {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-    event.preventDefault()
-    togglePalette()
-  }
-}
-
-onMounted(() => {
-  rememberSource()
-  document.addEventListener('keydown', onKeydown)
-})
-
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+onMounted(rememberSource)
 </script>
 
 <template>
-  <div class="site-shell" data-theme="ink">
+  <div class="site">
     <a href="#main" class="skip-link">Skip to content</a>
+    <WorldCanvas />
     <SiteHeader />
-    <div class="relative">
-      <main id="main" tabindex="-1">
-        <slot />
-      </main>
-      <SpineLine />
-    </div>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
     <SiteFooter />
-    <LazyMobileNav v-if="used.menu" />
-    <LazyBriefModal v-if="used.brief" />
-    <LazyCommandPalette v-if="used.palette" />
-    <LazyMobileActionBar hydrate-on-idle />
-    <LazyExitPrompt hydrate-on-idle />
+    <StatusLine />
+    <LazyDeparturesBoard v-if="boardUsed" />
   </div>
 </template>
 
 <style>
-.site-shell {
+.site {
+  position: relative;
   min-height: 100dvh;
 }
 
 #main {
+  position: relative;
+  z-index: 1;
   outline: none;
 }
 
@@ -99,14 +79,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   top: 0.75rem;
   left: 0.75rem;
   z-index: 100;
-  padding: 0.7rem 1.1rem;
-  border-radius: 999px;
-  background: var(--color-line-400);
-  color: #03110f;
+  padding: 0.8rem 1.1rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
   font-weight: 600;
-  font-size: 0.9rem;
-  transform: translateY(-200%);
-  transition: transform 0.25s var(--ease-out-quart);
+  font-size: 0.9375rem;
+  transform: translateY(-220%);
+  transition: transform 0.25s var(--ease-out);
 }
 
 .skip-link:focus {
