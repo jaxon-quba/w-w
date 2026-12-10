@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -62,6 +63,9 @@ const securityHeaders = {
 
 /** Loaded before the rest of the server, so settings are accepted under their plain names. */
 const envNamesFile = fileURLToPath(new URL('./server/boot/env-names.ts', import.meta.url))
+
+/** Where builds for Cloudflare and Node put their output. */
+const defaultOutputDir = fileURLToPath(new URL('./.output', import.meta.url))
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-09',
@@ -203,10 +207,18 @@ export default defineNuxtConfig({
   },
 
   hooks: {
-    // Adds `server/boot/env-names.ts` to the files Nitro loads first. It is
-    // added here, not under `nitro.unenv`, so the host preset's own list stays.
     'nitro:init'(nitro) {
+      // Adds `server/boot/env-names.ts` to the files Nitro loads first. It is
+      // added here, not under `nitro.unenv`, so the host preset's own list stays.
       nitro.options.unenv.push({ meta: { name: 'ybx-env-names' }, polyfill: [envNamesFile] })
+
+      // A build for Vercel writes to .vercel/output, but while it renders the
+      // pages it would serve any files still lying in .output/public from an
+      // earlier build for another host: a stale home page and robots.txt. So
+      // a build that does not own .output removes it first.
+      if (!nitro.options.dev && !nitro.options.output.dir.startsWith(defaultOutputDir)) {
+        rmSync(defaultOutputDir, { recursive: true, force: true })
+      }
     },
   },
 

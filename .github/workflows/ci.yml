@@ -37,6 +37,12 @@ jobs:
         run: npm run build
         env:
           NITRO_PRESET: vercel
+          VERCEL: '1'
+          VERCEL_ENV: production
+      - name: The Vercel build is a production build, with nothing left over from the Cloudflare build before it
+        run: |
+          grep -q 'content="index, follow' .vercel/output/static/index.html
+          grep -q '^Sitemap: ' .vercel/output/static/robots.txt
 
   e2e:
     name: Browser tests (desktop and phone)
