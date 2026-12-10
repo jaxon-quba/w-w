@@ -49,8 +49,12 @@ test('validates the brief, sends the chosen work and attribution, and labels a m
   const id = await confirmedReference(page, 'brief')
   const receipt = form.main.getByRole('status').filter({ hasText: id })
   await expect(receipt).toContainText(email)
-  await expect(receipt.locator('a[href^="mailto:hi@ybxlabs.com"]')).toHaveAttribute('href', new RegExp(id))
-  await expect(receipt.locator('a[href^="https://t.me/"]')).toHaveAttribute('href', new RegExp(id))
+  const mail = new URL((await receipt.getByRole('link', { name: 'Email us' }).getAttribute('href'))!)
+  expect(mail.protocol + mail.pathname).toBe('mailto:hi@ybxlabs.com')
+  expect(mail.searchParams.get('subject')).toBe(`Project brief ${id}`)
+  const telegram = new URL((await receipt.getByRole('link', { name: /Telegram/ }).getAttribute('href'))!)
+  expect(telegram.origin).toBe('https://t.me')
+  expect(telegram.searchParams.get('text')).toContain(id)
 
   const { body } = await expectWebhook(email)
   expect(body).toMatchObject({
@@ -137,7 +141,7 @@ test('an unavailable brief retains its contents, offers direct contact and succe
 
   const alert = form.main.getByRole('alert')
   await expect(alert).toBeVisible()
-  await expect(alert).toContainText(/could not|couldn.t|unavailable|unable/i)
+  await expect(alert).toContainText('We could not take your brief just now.')
   await expect(form.name).toHaveValue('Mira Chen')
   await expect(form.email).toHaveValue(email)
   await expect(form.message).toHaveValue(message)
@@ -145,7 +149,9 @@ test('an unavailable brief retains its contents, offers direct contact and succe
   for (const prefix of ['mailto:hi@ybxlabs.com', 'https://t.me/']) {
     const link = alert.locator(`a[href^="${prefix}"]`)
     await expect(link).toBeVisible()
-    expect(decodeURIComponent((await link.getAttribute('href'))!)).toContain(message)
+    const destination = new URL((await link.getAttribute('href'))!)
+    const draft = destination.searchParams.get(prefix.startsWith('mailto:') ? 'body' : 'text')
+    for (const original of [message, email, 'Mira Chen', 'Not sure yet']) expect(draft).toContain(original)
   }
   await expect(form.main.getByTestId('brief-reference')).toHaveCount(0)
   expect(await receivedFrom(email)).toEqual([])

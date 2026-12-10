@@ -163,10 +163,10 @@ test('the footer links to the policies, mailbox and public profiles', async ({ p
   await visit(page, '/about-us')
   const foot = page.getByRole('contentinfo')
   await expect(foot.getByRole('link', { name: site.contact.email })).toHaveAttribute('href', `mailto:${site.contact.email}`)
-  for (const { href } of legalLinks) {
+  for (const { href, label } of legalLinks) {
     const link = foot.locator(`a[href="${href}"]`)
     await expect(link).toBeVisible()
-    await expect(link).toHaveAccessibleName(/\S/)
+    await expect(link).toHaveAccessibleName(label)
   }
   for (const { name, url } of site.social) {
     const link = foot.locator(`a[href="${url}"]`)

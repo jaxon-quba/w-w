@@ -21,7 +21,7 @@ function preselect(raw: string | (string | null)[] | null | undefined) {
 
 onMounted(() => {
   // Prerendered HTML has no query. Only consult the document URL on initial
-  // hydration; after a client-side navigation it belongs to a different visit.
+  // hydration; after a client-side navigation it may belong to an earlier page.
   if (hydrating && route.query.interest === undefined) {
     const url = loadedUrl()
     if (url.pathname.replace(/\/$/, '') === route.path.replace(/\/$/, '')) {
@@ -87,6 +87,7 @@ const summary = computed(() => [
             :aria-pressed="form.needs.includes(choice.slug)"
             @click="toggle(choice.slug)"
           >
+            <span class="choice-mark" aria-hidden="true"><Icon v-if="form.needs.includes(choice.slug)" name="ph:check" /></span>
             {{ choice.label }}
           </button>
         </div>
@@ -110,4 +111,14 @@ const summary = computed(() => [
 .brief-interests { min-width: 0; margin: 0; padding: 0; border: 0; }
 .brief-choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .brief-choices .chip { max-width: 100%; white-space: normal; }
+.choice-mark {
+  display: inline-grid;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.chip[aria-pressed="true"] .choice-mark { background: var(--blue); color: white; border-color: var(--blue); }
 </style>

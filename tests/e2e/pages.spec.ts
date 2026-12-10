@@ -1,5 +1,5 @@
 import { listLegalDocuments, listPages } from '../../content'
-import { expect, expectNoSidewaysScroll, test, visit, watchForProblems } from './support/helpers'
+import { expect, expectNoSidewaysScroll, tabTo, test, visit, watchForProblems } from './support/helpers'
 
 const policies = new Set(listLegalDocuments().map(policy => `/${policy.slug}`))
 
@@ -103,6 +103,20 @@ for (const width of [320, 360, 414, 600, 768, 1024, 1280, 1920]) {
     for (const path of ['/', '/products/flavorgpt', '/products/flavorai-api', '/services/web3', '/careers', '/start']) {
       await visit(page, path)
       await page.evaluate(() => document.fonts.ready)
+      if (path === '/') {
+        // A breakpoint where both navigation patterns disappear is a failure
+        // even if the remaining page has no horizontal overflow.
+        const header = page.getByRole('banner')
+        const summary = header.locator('details.phone-nav > summary')
+        if (await summary.isVisible()) {
+          await expect(header.getByRole('navigation', { name: 'Primary', exact: true })).toBeHidden()
+          await tabTo(page, summary)
+          await page.keyboard.press('Enter')
+        }
+        const services = header.getByRole('link', { name: 'Services', exact: true })
+        await tabTo(page, services)
+        await expect(services).toBeInViewport()
+      }
       await expectNoSidewaysScroll(page)
       const clipped = await page.evaluate(() => {
         const viewport = document.documentElement.clientWidth
