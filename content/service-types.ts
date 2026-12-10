@@ -23,8 +23,11 @@ export interface Service {
   slug: string
   name: string
   short: string
+  /** Stable catalog description for structured data and discovery. */
   summary: string
   seo: Seo
+  /** Editorial introduction to the service on the home page. */
+  fit: string
   lead: string
   scope: Passage
   decisions: Passage

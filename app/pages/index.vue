@@ -39,7 +39,7 @@ useStructuredData({
         <li v-for="(service, i) in services" :key="service.slug">
           <NuxtLink :to="`/services/${service.slug}`" class="service-row">
             <span class="entry-no" aria-hidden="true">{{ `0${i + 1}` }}</span>
-            <div><h3>{{ service.name }}</h3><p>{{ service.summary }}</p></div>
+            <div><h3>{{ service.name }}</h3><p>{{ service.fit }}</p></div>
             <Icon name="ph:arrow-up-right" class="entry-arrow" />
           </NuxtLink>
         </li>

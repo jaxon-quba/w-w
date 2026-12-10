@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isSafeHref, parseInline, plainText, splitWords } from '#shared/inline'
+import { isSafeHref, parseInline, plainText } from '#shared/inline'
 
 describe('inline markup', () => {
   it('parses strong, emphasis and links', () => {
@@ -22,10 +22,13 @@ describe('inline markup', () => {
     expect(plainText('Many models. _One_ answer, see [terms](/terms-conditions).')).toBe('Many models. One answer, see terms.')
   })
 
-  it('keeps punctuation attached to the word before it', () => {
-    const words = splitWords('We bring it into _one line_.')
-    expect(words.map(word => word.map(part => part.text).join(''))).toEqual(['We', 'bring', 'it', 'into', 'one', 'line.'])
-    expect(words[5]).toEqual([{ text: 'line', em: true }, { text: '.', em: false }])
+  it('keeps the legal destinations and punctuation in an editorial passage', () => {
+    const passage = 'Read the [privacy policy](/privacy-policy), then the [terms](/terms-conditions).'
+    expect(plainText(passage)).toBe('Read the privacy policy, then the terms.')
+    expect(parseInline(passage).filter(part => part.type === 'link')).toEqual([
+      { type: 'link', text: 'privacy policy', href: '/privacy-policy' },
+      { type: 'link', text: 'terms', href: '/terms-conditions' },
+    ])
   })
 
   it('only accepts link targets that are safe to render', () => {
