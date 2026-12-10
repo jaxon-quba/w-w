@@ -10,6 +10,8 @@ const props = withDefaults(defineProps<{
   name: string
   /** Optional real crop for a narrow screen, encoded by the same pipeline. */
   narrowName?: string
+  /** When the narrow crop is used. Keep it equal to the breakpoint of the layout around the picture. */
+  narrowMedia?: string
   alt: string
   /** The `sizes` attribute: how wide the picture is shown at each breakpoint. */
   sizes?: string
@@ -19,6 +21,7 @@ const props = withDefaults(defineProps<{
   imgClass?: string
 }>(), {
   narrowName: undefined,
+  narrowMedia: '(max-width: 41.99rem)',
   sizes: '100vw',
   eager: false,
   imgClass: '',
@@ -43,8 +46,8 @@ const fallback = computed(() => {
 <template>
   <picture>
     <template v-if="narrow">
-      <source media="(max-width: 41.99rem)" type="image/avif" :srcset="srcset(narrow.avif)" :sizes="sizes" :width="narrow.w" :height="narrow.h">
-      <source media="(max-width: 41.99rem)" type="image/webp" :srcset="srcset(narrow.webp)" :sizes="sizes" :width="narrow.w" :height="narrow.h">
+      <source :media="narrowMedia" type="image/avif" :srcset="srcset(narrow.avif)" :sizes="sizes" :width="narrow.w" :height="narrow.h">
+      <source :media="narrowMedia" type="image/webp" :srcset="srcset(narrow.webp)" :sizes="sizes" :width="narrow.w" :height="narrow.h">
     </template>
     <source type="image/avif" :srcset="srcset(entry.avif)" :sizes="sizes">
     <source type="image/webp" :srcset="srcset(entry.webp)" :sizes="sizes">
