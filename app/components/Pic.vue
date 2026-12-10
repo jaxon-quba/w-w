@@ -57,7 +57,7 @@ const fallback = computed(() => {
       :fetchpriority="eager ? 'high' : undefined"
       decoding="async"
       :class="imgClass"
-      :style="{ backgroundImage: `url(${entry.blur})`, backgroundSize: 'cover', backgroundPosition: 'center' }"
+      :style="entry.blur ? { backgroundImage: `url(${entry.blur})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined"
     >
   </picture>
 </template>

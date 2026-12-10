@@ -1,5 +1,5 @@
 {
-  "about": "Source register for the real product screenshots. The annotated workspace and model catalog use crops of these originals; the interface has not been recreated.",
+  "about": "Source register for the product pictures. Every master is a real screen of a real product; none has been redrawn. Crops and marks laid over them are presentation.",
   "pictures": {
     "flavorgpt/chat": {
       "origin": "screenshot",
@@ -12,6 +12,22 @@
     "flavorgpt/white-label": {
       "origin": "screenshot",
       "source": "FlavorGPT admin, carried from the previous ybxlabs.com"
+    },
+    "sayso/signing": {
+      "origin": "screenshot",
+      "source": "Product film on https://sayso.ybxlabs.com/, chapter “Sign”: the customer's phone with the signature drawn and the full name written. Taken December 10, 2026 with `npm run sayso-captures`. Demo data: Sayso states that Linh and Emma are made up."
+    },
+    "sayso/sealed": {
+      "origin": "screenshot",
+      "source": "Product film on https://sayso.ybxlabs.com/, end of chapter “Sign”: the customer's phone once the agreement is sealed, with the record fingerprint and the PDF download. Taken December 10, 2026 with `npm run sayso-captures`. Demo data; Sayso states that Emma's face was made by a computer."
+    },
+    "sayso/record": {
+      "origin": "screenshot",
+      "source": "Product film on https://sayso.ybxlabs.com/, chapter “Done”: the counter's phone with the signed record open (consent video, passport, signature). Taken December 10, 2026 with `npm run sayso-captures`. Demo data; Sayso states that Emma's face and voice were made by a computer. The passport is a specimen."
+    },
+    "sayso/board": {
+      "origin": "screenshot",
+      "source": "Product film on https://sayso.ybxlabs.com/, last frame: the counter's board with the new rental filed under “Out now”. Taken December 10, 2026 with `npm run sayso-captures`. Demo data."
     }
   }
 }

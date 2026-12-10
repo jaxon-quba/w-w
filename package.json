@@ -22,6 +22,7 @@
     "test:e2e": "npm run build:e2e && playwright test",
     "check": "npm run lint && npm run typecheck && npm run test && npm run content:audit -- --check",
     "share-images": "node scripts/share-images.mjs",
+    "sayso-captures": "node scripts/sayso-captures.mjs",
     "content:audit": "node scripts/content-audit.mjs"
   },
   "dependencies": {

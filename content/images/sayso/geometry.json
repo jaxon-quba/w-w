@@ -1,0 +1,52 @@
+{
+  "about": "Written by scripts/sayso-captures.mjs; do not edit by hand. Crops are in pixels of the master they are cut from. Marks are fractions of the picture named: the signature box, and the height at which the signature's stroke is centred.",
+  "source": "https://sayso.ybxlabs.com/",
+  "capturedAt": "2026-12-10",
+  "crops": {
+    "sayso/record": {
+      "detail": {
+        "left": 74,
+        "top": 1389,
+        "width": 1856,
+        "height": 2099
+      }
+    },
+    "sayso/signing": {
+      "close": {
+        "left": 74,
+        "top": 1784,
+        "width": 1856,
+        "height": 1475
+      }
+    }
+  },
+  "marks": {
+    "sayso/signing": {
+      "signature": {
+        "x": 0.0868,
+        "y": 0.4808,
+        "w": 0.8283,
+        "h": 0.1947
+      },
+      "baseline": 0.5782
+    },
+    "sayso/signing-close": {
+      "signature": {
+        "x": 0.0538,
+        "y": 0.1288,
+        "w": 0.8924,
+        "h": 0.5419
+      },
+      "baseline": 0.3997
+    },
+    "sayso/record-detail": {
+      "signature": {
+        "x": 0.5467,
+        "y": 0.6988,
+        "w": 0.3669,
+        "h": 0.2054
+      },
+      "baseline": 0.8015
+    }
+  }
+}

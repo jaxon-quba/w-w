@@ -21,8 +21,15 @@ const WIDTHS = [480, 800, 1200, 1800]
 const MASTER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp'])
 const NAME_PATTERN = /^[a-z0-9][a-z0-9/_-]*$/
 
-// Coordinates in the original 3840 × 2160 product captures. Narrow art
-// direction keeps the actual selector and status cells legible on a phone.
+/**
+ * Crops. A crop is cut from its master at build time and becomes a picture of
+ * its own, named `<master>-<crop>` (for example `flavorgpt/chat-detail`).
+ *
+ * The FlavorGPT crops are given here, in pixels of the original 3840 × 2160
+ * captures. A folder can also carry a `geometry.json` whose `crops` have the
+ * same shape; the Sayso stills do, written by `npm run sayso-captures`, so
+ * their crops always match the pictures they were measured on.
+ */
 const details: Record<string, Record<string, Region>> = {
   'flavorgpt/chat': {
     'detail': { left: 1472, top: 690, width: 1500, height: 824 },
@@ -34,22 +41,25 @@ const details: Record<string, Record<string, Region>> = {
   },
 }
 
+const GEOMETRY_FILE = 'geometry.json'
+
 export interface ImageEntry {
   /** Intrinsic width and height of the master, for layout without shift. */
   w: number
   h: number
-  /** A tiny blurred preview as a data URL, shown while the picture loads. */
+  /** A tiny blurred preview as a data URL, shown while the picture loads. Empty for cut-out pictures. */
   blur: string
   avif: [width: number, url: string][]
   webp: [width: number, url: string][]
 }
 
-function walk(dir: string, files: string[] = []): string[] {
+function walk(dir: string, files: string[] = [], crops: typeof details = {}): string[] {
   if (!existsSync(dir)) return files
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry)
-    if (statSync(path).isDirectory()) walk(path, files)
+    if (statSync(path).isDirectory()) walk(path, files, crops)
     else if (MASTER_EXTENSIONS.has(extname(entry).toLowerCase())) files.push(path)
+    else if (entry === GEOMETRY_FILE) Object.assign(crops, JSON.parse(readFileSync(path, 'utf8')).crops)
   }
   return files
 }
@@ -76,15 +86,18 @@ export default defineNuxtModule({
     async function register(name: string, input: Buffer) {
       if (manifest[name]) throw new Error(`[images] Two masters are named "${name}". Keep one.`)
       const hash = createHash('sha1').update(SETTINGS_VERSION).update(input).digest('hex').slice(0, 10)
-      const { width, height } = await sharp(input).metadata()
+      const { width, height, hasAlpha } = await sharp(input).metadata()
       if (!width || !height) throw new Error(`[images] Could not read the size of ${name}.`)
 
       const widths = WIDTHS.filter(w => w < width)
       if (widths.length < WIDTHS.length) widths.push(width)
 
       const entry: ImageEntry = { w: width, h: height, blur: '', avif: [], webp: [] }
-      const blur = await sharp(input).resize({ width: 24 }).blur(1.2).webp({ quality: 40 }).toBuffer()
-      entry.blur = `data:image/webp;base64,${blur.toString('base64')}`
+      // A cut-out picture gets no preview: it would stay visible through the transparent parts.
+      if (!hasAlpha) {
+        const blur = await sharp(input).resize({ width: 24 }).blur(1.2).webp({ quality: 40 }).toBuffer()
+        entry.blur = `data:image/webp;base64,${blur.toString('base64')}`
+      }
 
       for (const w of widths) {
         for (const format of ['avif', 'webp'] as const) {
@@ -97,12 +110,13 @@ export default defineNuxtModule({
       manifest[name] = entry
     }
 
-    for (const master of walk(mastersDir).sort()) {
+    const crops = { ...details }
+    for (const master of walk(mastersDir, [], crops).sort()) {
       const name = relative(mastersDir, master).replace(/\\/g, '/').replace(/\.[^.]+$/, '')
       if (!NAME_PATTERN.test(name)) throw new Error(`[images] Invalid picture name: ${name}`)
       const input = readFileSync(master)
       await register(name, input)
-      for (const [view, region] of Object.entries(details[name] ?? {})) {
+      for (const [view, region] of Object.entries(crops[name] ?? {})) {
         await register(`${name}-${view}`, await sharp(input).extract(region).png().toBuffer())
       }
     }
