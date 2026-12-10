@@ -11,7 +11,7 @@ const roles = listRoles()
     <div class="wrap">
       <div class="home-careers-inner">
         <div>
-          <SpineLabel index="07" :label="copy.label" />
+          <SpineLabel index="08" :label="copy.label" />
           <Headline :text="copy.title" class="t-h2 mt-7" />
           <p class="t-lead mt-6 max-w-md text-muted" data-reveal>
             {{ copy.body }}

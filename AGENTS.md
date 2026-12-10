@@ -14,7 +14,7 @@ The website of YBX Labs (`ybxlabs.com`): a marketing site for four products (Fla
 ### Rules that keep it working
 
 1. **Content lives in `content/`.** Pages and components never contain copy about the company, a product or a service. They read it through `#content` (`content/index.ts`).
-2. **Nothing invented may look real.** Placeholder content carries `sample: true`, is shown with a "Sample" tag on staging and is hidden on production. No invented clients, logos, certifications, numbers or quotes outside `content/samples.ts`.
+2. **Nothing is invented.** No placeholder clients, logos, certifications, numbers or quotes, not even marked as samples. Proof on the site is something a visitor can check: `content/proof.ts` lists products that are public and running, and each item says only what its own public page says and links to it. A client story is added only when the client has agreed to be named.
 3. **Do not change payment logic.** `app/pages/payment/**`, `app/pages/pay.vue`, `server/api/payment/**`, `server/utils/{env,razorpay,turnstile,zoho-payments}.ts`, `app/composables/useTurnstile*.ts`, `app/utils/payment-checkout-backdrop.ts` and the logic in `app/components/TurnstileChallengeModal.vue` are carried over unchanged. Their look is changed only from `app/layouts/payment.vue` (rules prefixed `body.payment-page`).
 4. **The legal texts are word for word.** Edit `content/legal/*.ts` only when the company changes a policy.
 5. **Every colour comes from the surface.** A section sets `data-theme="ink"` or `data-theme="paper"`; everything inside uses the semantic colours (`bg-bg`, `text-fg`, `text-muted`, `border-rule`, `text-accent`). Teal is reserved for the line and the smallest accents. Buttons are the inverse of the surface.
@@ -37,7 +37,7 @@ Node 22.22 or newer (`.nvmrc`). Install with `npm ci`.
 | `npm run deploy -- --dry-run` | Builds and lets Wrangler validate everything. Uploads nothing, needs no account. |
 | `npm run smoke -- <address>` | Checks a running copy of the site (pages, redirects, API, robots, features). |
 | `npm run og` | Redraws the share images in `public/og/`. Run after adding a page or changing a title. |
-| `npm run content:audit` | Rewrites `docs/content-audit.md` (where content comes from, sample items, pictures). |
+| `npm run content:audit` | Rewrites `docs/content-audit.md` (where content comes from, proof and its sources, pictures). |
 | `npm run build` | Builds for the host it detects (Vercel, Cloudflare Workers Builds) or for Node. |
 
 The scripts set environment variables the Unix way (`NAME=value command`). On Windows use WSL.
@@ -54,7 +54,7 @@ content/                 Everything a visitor reads. Typed data, no logic.
   pages/                 Copy for the home, about, engagement models and trust pages.
   legal/                 The three policies, word for word.
   scenes.ts              Data for the interactive product scenes.
-  samples.ts             Placeholder case studies and quotes (all `sample: true`).
+  proof.ts               Proof a visitor can check: live products with their sources, and client stories.
   bodies.ts              Long texts, loaded only by the pages that show them.
   images/                Picture masters (+ sources.json: where each one comes from).
 
@@ -96,7 +96,7 @@ Aliases: `#content` is `content/`, `#shared` is `shared/`, `~` is `app/`.
 
 All text supports light markup: `**strong**`, `_emphasis_` (set in the serif italic in headlines) and `[label](href)`.
 
-Each content file exports a `provenance` note saying where its content comes from (`carried`, `new`, `mixed` or `sample`). Keep it true when you edit the file, then run `npm run content:audit`.
+Each content file exports a `provenance` note saying where its content comes from (`carried`, `new` or `mixed`). Keep it true when you edit the file, then run `npm run content:audit`.
 
 ### Add or change a product, a service or a role
 
@@ -122,9 +122,12 @@ To remove a role that has been filled, delete it from both `careers.ts` and `rol
 - **Pictures:** put the largest version you have in `content/images/` and show it with `<Pic name="folder/name" alt="..." sizes="..." />`. AVIF and WebP at four widths are made at build time. Restart `npm run dev` after adding a file. Record its origin in `content/images/sources.json`.
 - **Icons:** write `<Icon name="ph:arrow-right" />` (Phosphor) or `simple-icons:github` (brand marks). Only icons that are used are bundled. A name that does not exist stops the build and says which file asked for it.
 
-### Sample content
+### Proof and client stories
 
-`content/samples.ts` holds invented case studies and quotes. Replace an item with a real one and delete its `sample: true`, or delete the item. The sections that show them disappear on production while they are empty. `docs/content-audit.md` lists every sample item.
+`content/proof.ts` feeds the "In production" section of the home page.
+
+- `liveProducts`: products of ours that are public. Each item quotes its product's own site and links to it; a unit test fails if the link is not the product's public URL. When a product site changes, change the item to match. A product with no public page does not go here.
+- `clientStories`: empty today. Add an entry (client, sector, title, body, results, services, optional quote with the name and role of the person quoted) when a client has agreed to be named, and it appears under the live products. Never add an invented one.
 
 ## 5. Building pages: the parts to reuse
 
@@ -137,7 +140,7 @@ To remove a role that has been filled, delete it from both `careers.ts` and `rol
 | `<Btn brief>` / `<Btn :brief="{ interests: ['web3'] }">` | Opens the project brief (optionally with choices made). `<Btn to="/trust">` is a link. |
 | `<CtaBand>` | Closes every page. The line ends here. |
 | `<FeatureGrid>`, `<StepLine>`, `<FaqList>`, `<FactRow>`, `<LinkCards>`, `<PlanList>` | Lists of features, steps, questions, numbers, links, plans. `<FaqList>` also writes the FAQ structured data. |
-| `<Pic>`, `<Icon>`, `<SampleTag>`, `<TrustNotes>` | Pictures, icons, the "Sample" tag, the four trust notes shown beside forms. |
+| `<Pic>`, `<Icon>`, `<TrustNotes>` | Pictures, icons, the four trust notes shown beside forms. |
 
 A section is: `<section data-theme="paper" class="section-y"><div class="wrap"> ... </div></section>`. Alternate `ink` and `paper` down the page.
 
@@ -251,9 +254,8 @@ Server-side settings are listed with explanations in **`.dev.vars.example`**; bu
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | The security check on forms and payments. Set both. |
 | `HEALTH_TOKEN` | Lets `/api/health` list features on production (header `x-health-token`). |
 | `RAZORPAY_*`, `PHONEPE_*`, `ZOHO_*` | Payments. See `PAYMENT_SETUP.md`. |
-| `NUXT_SITE_ENV` (build) | `production`, `staging` or `development`. Only production is indexable and hides samples. Anything not explicitly production is staging. |
+| `NUXT_SITE_ENV` (build) | `production`, `staging` or `development`. Only production is indexable. Anything not explicitly production is staging. |
 | `NUXT_SITE_URL` (build) | The public address, for canonical links, the sitemap and share images. |
-| `NUXT_PUBLIC_SHOW_SAMPLES` (build) | Force sample content on or off. |
 
 Every server-side name also works with a `NUXT_` prefix. On Cloudflare, set them on the Worker:
 
@@ -282,7 +284,7 @@ The script checks the account, runs lint, types and unit tests, builds for Cloud
 
 **From GitHub.** Actions, "Deploy to Cloudflare", Run workflow, choose staging or production. Needs the repository secrets `CLOUDFLARE_API_TOKEN` (permissions: Workers Scripts Edit, D1 Edit) and `CLOUDFLARE_ACCOUNT_ID`.
 
-**The "Deploy to Cloudflare" button** in `README.md`. Cloudflare copies the repository and builds it with `npm run build`. That build is a staging build (not indexable, samples shown) until the build variable `NUXT_SITE_ENV=production` is set in the Worker's build settings.
+**The "Deploy to Cloudflare" button** in `README.md`. Cloudflare copies the repository and builds it with `npm run build`. That build is a staging build (not indexable) until the build variable `NUXT_SITE_ENV=production` is set in the Worker's build settings.
 
 Neither Worker is attached to `ybxlabs.com`. Staging and production are separate Workers with separate databases and separate settings.
 
@@ -310,7 +312,7 @@ The site has been hosted on Vercel, and this code still builds for it (`npm run 
 | Check | Command | Covers |
 | --- | --- | --- |
 | Lint and types | `npm run lint`, `npm run typecheck` | All code, including tests. |
-| Unit tests | `npm test` | The inquiry contract, delivery and storage; content rules (slugs, links, pictures, samples, share images, title lengths); build helpers. |
+| Unit tests | `npm test` | The inquiry contract, delivery and storage; content rules (slugs, links, pictures, proof sources, positioning, share images, title lengths); build helpers. |
 | Browser tests | `npm run test:e2e` | Every page on a desktop and a phone (loads, no script errors, no sideways scroll, everything revealed); menus, search, the brief end to end with the signed webhook, the forms, the product scenes, the payment pages; axe-core accessibility checks. |
 | Workers runtime | `npm run preview:cf` then `npm run smoke -- http://localhost:8787` | The Worker itself, with a local D1. |
 | Deploy dry run | `npm run deploy -- --dry-run` | Wrangler accepts the build. |
@@ -322,7 +324,7 @@ The browser tests run against a real build with a stand-in for the backend. They
 ### Definition of done
 
 - `npm run check` passes, and `npm run test:e2e` passes if a visitor can see the change.
-- New copy is in `content/`, with a truthful `provenance`. Nothing invented is unmarked.
+- New copy is in `content/`, with a truthful `provenance`. Nothing is invented, and there are no prices or local-market details.
 - It works on a 360 px wide phone and at 1920 px, with a keyboard alone, and with reduced motion.
 - Text contrast meets WCAG AA on both surfaces; images have `alt`; controls are named by their visible text.
 - A new page has `usePageSeo`, is in `listPages()`, and has a share image.
@@ -330,12 +332,12 @@ The browser tests run against a real build with a stand-in for the backend. They
 
 ## 12. Before launch
 
-`docs/content-audit.md` is the list: sample items to replace, files with new wording to read, generated pictures, company facts to check. Beyond content:
+`docs/content-audit.md` is the list: files with new wording to read, proof sources to re-check, generated pictures, company facts to confirm. Beyond content:
 
 - Set the production settings (email, webhook, Turnstile, payments) and confirm with `/api/health`.
-- Replace the sample case studies and quotes, or accept those sections staying hidden.
+- Add real client stories to `content/proof.ts` when clients agree to be named.
 - Make sure the `hi@ybxlabs.com` mailbox exists and is read: it is the public contact address and the default recipient of form emails.
-- Read the new "AI and Machine Learning" service page and the Trust page.
+- Read the new "AI and Machine Learning" service page, the Trust page and the Engagement models page.
 
 ## 13. Things that are easy to get wrong
 

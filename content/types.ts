@@ -21,17 +21,13 @@ export type Block =
  * - `carried`: facts and wording taken from the previous ybxlabs.com or from a product's own site.
  * - `new`: new wording about things that exist. Read it once before launch.
  * - `mixed`: carried facts with new wording around them.
- * - `sample`: invented placeholders. Every item also carries `sample: true` and is hidden in production.
+ *
+ * There is no status for invented content, because the site has none.
  */
 export interface Provenance {
-  status: 'carried' | 'new' | 'mixed' | 'sample'
+  status: 'carried' | 'new' | 'mixed'
   source?: string
   note?: string
-}
-
-/** Marks invented placeholder data. Hidden in production unless NUXT_PUBLIC_SHOW_SAMPLES=true. */
-export interface Sampled {
-  sample?: true
 }
 
 export interface Seo {
@@ -57,7 +53,7 @@ export interface Action {
   brief?: BriefPreset
 }
 
-export interface Fact extends Sampled {
+export interface Fact {
   value: string
   label: string
 }
@@ -164,18 +160,34 @@ export interface LegalDocument {
   seo: Seo
 }
 
-export interface CaseSnapshot extends Sampled {
+/**
+ * Proof a visitor can check: one of our products, public and running, with the
+ * page where each statement about it is made.
+ */
+export interface LiveProduct {
+  /** Slug of the product. */
+  product: string
+  label: string
+  /** The headline. `_word_` is set in the serif italic. */
+  title: Inline
+  body: string
+  facts: Fact[]
+  /** The product's own public page, where a visitor can check all of the above. */
+  source: { label: string, url: string }
+}
+
+/** Work done for a client, published with the client's agreement. */
+export interface ClientStory {
+  /** The client, named as they agreed to be named. */
+  client: string
   sector: string
   title: string
   body: string
-  metrics: { value: string, label: string }[]
+  results: Fact[]
+  /** Slugs of the services involved. */
   services: string[]
-}
-
-export interface Quote extends Sampled {
-  text: string
-  name: string
-  role: string
+  /** What the client said, and who said it. */
+  quote?: { text: string, name: string, role: string }
 }
 
 export interface NavLink {

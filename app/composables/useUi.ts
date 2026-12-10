@@ -21,12 +21,6 @@ export function useMobileNav() {
   }
 }
 
-/** Whether invented placeholder content is shown in this build. */
-export function useSamples() {
-  const showSamples = useRuntimeConfig().public.showSamples === true
-  return { showSamples }
-}
-
 /** What the visitor's device asks for: less motion, and whether it has a mouse. */
 export function useDevice() {
   const reducedMotion = ref(false)

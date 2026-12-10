@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
-  aboutPage, careers, engagementPage, homePage, listCaseSnapshots, listLegalDocuments, listPages, listProducts, listQuotes,
+  aboutPage, careers, engagementPage, homePage, listClientStories, listLegalDocuments, listLiveProducts, listPages, listProducts,
   listRoles, listServices, navigation, scenes, site, trustPage,
 } from '#content'
 import { findLegalBody, findRoleBody } from '#content/bodies'
@@ -119,7 +119,7 @@ describe('global positioning', () => {
   const { registeredOffice: _office, ...publicSite } = site
   const copy = strings([
     products, services, roles, roleBodies, homePage, aboutPage, engagementPage, trustPage, careers, scenes,
-    navigation(), pages, publicSite,
+    listLiveProducts(), listClientStories(), navigation(), pages, publicSite,
   ])
 
   it('keeps local-market details out of the copy', () => {
@@ -148,19 +148,33 @@ describe('global positioning', () => {
   })
 })
 
-describe('sample content', () => {
-  it('is all marked as sample, so none of it can reach production', () => {
-    for (const item of [...listCaseSnapshots(true), ...listQuotes(true)]) expect(item.sample).toBe(true)
+describe('proof', () => {
+  it('points every statement at the product\'s own public page', () => {
+    const live = listLiveProducts()
+    expect(live.length).toBeGreaterThan(0)
+    for (const item of live) {
+      const product = products.find(candidate => candidate.slug === item.product)
+      expect(product, item.product).toBeDefined()
+      expect(item.source.url, item.product).toMatch(/^https:\/\//)
+      // A product with no public site of its own cannot be shown as proof.
+      expect(item.source.url, item.product).toBe(product!.url)
+      expect(item.source.url).toContain(item.source.label)
+      expect(item.facts.length, item.product).toBeGreaterThan(0)
+    }
   })
 
-  it('is hidden when samples are switched off', () => {
-    expect(listCaseSnapshots(false)).toHaveLength(0)
-    expect(listQuotes(false)).toHaveLength(0)
-    expect(listCaseSnapshots(true).length).toBeGreaterThan(0)
-  })
-
-  it('is never mixed into products, services or page copy', () => {
-    expect(JSON.stringify([products, services, homePage, aboutPage, engagementPage, trustPage])).not.toContain('"sample":true')
+  it('names the client, and the person quoted, in every client story', () => {
+    const invented = /placeholder|sample|lorem|example|to be confirmed|tbc|tbd/i
+    const serviceSlugs = new Set(services.map(service => service.slug))
+    for (const story of listClientStories()) {
+      expect(story.client.trim().length, story.title).toBeGreaterThan(1)
+      expect(story.client, story.title).not.toMatch(invented)
+      for (const slug of story.services) expect(serviceSlugs, story.title).toContain(slug)
+      if (story.quote) {
+        expect(story.quote.name.trim().length, story.title).toBeGreaterThan(1)
+        expect(story.quote.name, story.title).not.toMatch(invented)
+      }
+    }
   })
 })
 

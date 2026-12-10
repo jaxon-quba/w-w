@@ -3,9 +3,8 @@ import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 
 /**
- * Site environment. It decides three things at build time:
+ * Site environment. It decides two things at build time:
  *   - whether search engines may index the build (production only),
- *   - whether sample content is shown (everything except production),
  *   - the name of the Cloudflare Worker (see `cloudflareName` below).
  *
  * A build is production only when it says so: NUXT_SITE_ENV=production, or a
@@ -30,10 +29,6 @@ const siteUrl = (
   || (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '')
   || (siteEnv === 'development' ? 'http://localhost:3000' : 'https://ybxlabs.com')
 ).replace(/\/+$/, '')
-
-const showSamples = process.env.NUXT_PUBLIC_SHOW_SAMPLES
-  ? process.env.NUXT_PUBLIC_SHOW_SAMPLES === 'true'
-  : siteEnv !== 'production'
 
 // Cloudflare Workers Builds (the "Deploy to Cloudflare" button and Git
 // integration) runs `npm run build` without a preset, so pick it for them.
@@ -202,7 +197,6 @@ export default defineNuxtConfig({
     public: {
       siteUrl,
       siteEnv,
-      showSamples,
       turnstileSiteKey: process.env.NUXT_TURNSTILE_SITE_KEY || process.env.TURNSTILE_SITE_KEY || '',
     },
   },

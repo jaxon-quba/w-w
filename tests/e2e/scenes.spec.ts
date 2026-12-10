@@ -136,10 +136,15 @@ test.describe('the home page', () => {
     expect(await page.locator('[data-spine-node].is-reached').count()).toBeGreaterThan(0)
   })
 
-  test('sample content is labelled as sample', async ({ page }) => {
+  test('shows live products as proof, each with the public page to check it on', async ({ page }) => {
     await visit(page, '/')
-    const tags = page.locator('.sample-tag')
-    expect(await tags.count()).toBeGreaterThan(0)
-    await expect(tags.first()).toContainText('Sample')
+    const cards = page.locator('.proof-live .proof-card')
+    await expect(cards).toHaveCount(2)
+    await expect(cards.nth(0).getByRole('link', { name: /Check it at sayso\.ybxlabs\.com/ })).toHaveAttribute('href', 'https://sayso.ybxlabs.com/')
+    await expect(cards.nth(1).getByRole('link', { name: /Check it at flavor-ai\.tech/ })).toHaveAttribute('href', 'https://flavor-ai.tech/')
+    await expect(cards.nth(0).getByRole('link', { name: 'About Sayso' })).toHaveAttribute('href', '/products/sayso')
+
+    // Nothing on the page is a placeholder.
+    await expect(page.getByText(/\bSample\b|Placeholder name/)).toHaveCount(0)
   })
 })

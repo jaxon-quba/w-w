@@ -4,7 +4,8 @@ export const provenance: Provenance = {
   status: 'mixed',
   source: 'https://ybxlabs.com',
   note:
-    'The numbers, the process steps and the trust statements are carried from the previous site and its policies. The headlines and the "problem" paragraph are new marketing wording.',
+    'The numbers, the process steps and the trust statements are carried from the previous site and its policies. The headlines and the "problem" paragraph are new marketing wording. '
+    + 'The "In production" section takes its items from content/proof.ts.',
 }
 
 interface TrustItem {
@@ -100,8 +101,10 @@ export const home = {
   },
 
   proof: {
-    label: 'In practice',
-    title: 'What an engagement _looks like_.' satisfies Inline,
+    label: 'In production',
+    title: 'Live today. _See_ for yourself.' satisfies Inline,
+    intro: 'These products of ours are public. Open them, use them, and judge the engineering for yourself.',
+    stories: 'Client work',
   },
 
   careers: {

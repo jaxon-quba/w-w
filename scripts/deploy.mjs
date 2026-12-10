@@ -19,7 +19,7 @@
  * AGENTS.md, so both commands are safe to run at any time.
  *
  * Options
- *   --production     deploy the production Worker (indexable, sample content hidden)
+ *   --production     deploy the production Worker (the only build search engines may index)
  *   --skip-checks    skip lint, type checks and unit tests
  *   --no-smoke       skip the smoke test
  *   --dry-run        build and let Wrangler validate everything, but upload nothing

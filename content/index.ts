@@ -16,11 +16,11 @@ import { engagement } from './pages/engagement'
 import { home } from './pages/home'
 import { trust } from './pages/trust'
 import { products } from './products'
-import { caseSnapshots, quotes } from './samples'
+import { clientStories, liveProducts } from './proof'
 import { routerModels, routerTasks, saysoStory, verifyCase, workspaceShots } from './scenes'
 import { services } from './services'
 import { companyLinks, legalLinks, site } from './site'
-import type { CaseSnapshot, LegalDocument, NavGroup, Product, Quote, Role, Sampled, Service } from './types'
+import type { ClientStory, LegalDocument, LiveProduct, NavGroup, Product, Role, Service } from './types'
 
 export type * from './types'
 export { careers, companyLinks, legalLinks, site }
@@ -70,19 +70,16 @@ export function findLegalDocument(slug: string): LegalDocument | undefined {
   return legalDocuments.find(document => document.slug === slug)
 }
 
-/* Samples ------------------------------------------------------------------ */
+/* Proof --------------------------------------------------------------------- */
 
-/** Drops invented placeholder items unless samples are switched on for this build. */
-export function withoutSamples<T extends Sampled>(items: T[], showSamples: boolean): T[] {
-  return showSamples ? items : items.filter(item => !item.sample)
+/** Our products that are public and running, each with the page that proves it. */
+export function listLiveProducts(): LiveProduct[] {
+  return liveProducts
 }
 
-export function listCaseSnapshots(showSamples: boolean): CaseSnapshot[] {
-  return withoutSamples(caseSnapshots, showSamples)
-}
-
-export function listQuotes(showSamples: boolean): Quote[] {
-  return withoutSamples(quotes, showSamples)
+/** Client work published with the client's agreement. Empty until there is some. */
+export function listClientStories(): ClientStory[] {
+  return clientStories
 }
 
 /* Interactive scenes ------------------------------------------------------- */

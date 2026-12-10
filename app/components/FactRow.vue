@@ -30,9 +30,12 @@ defineProps<{ items: Fact[] }>()
   }
 }
 
+/* Reversed so the value shows above its label; "flex-end" is then the top,
+   which keeps the values on one line when the labels differ in length. */
 .fact-row > div {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: 0.45rem;
 }
 
