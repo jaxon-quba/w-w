@@ -10,17 +10,17 @@
  * are read through content/bodies.ts instead, so other pages do not load them.
  */
 import { roles } from './careers'
-import { film } from './film'
+import { home, workspaceNote } from './home'
 import { legalDocuments } from './legal'
 import { about } from './pages/about'
 import { careersPage, contactPage, notFoundPage, startPage } from './pages/company'
 import { products } from './products'
 import { services } from './services'
 import { legalLinks, site } from './site'
-import type { BoardRow, LegalDocument, Product, Role, Service } from './types'
+import type { LegalDocument, Product, Role, Service } from './types'
 
 export type * from './types'
-export { careersPage, contactPage, film, legalLinks, notFoundPage, site, startPage }
+export { careersPage, contactPage, home, legalLinks, notFoundPage, site, startPage, workspaceNote }
 export { about as aboutPage }
 
 /* Products ----------------------------------------------------------------- */
@@ -63,35 +63,6 @@ export function findLegalDocument(slug: string): LegalDocument | undefined {
   return legalDocuments.find(document => document.slug === slug)
 }
 
-/* The departures board: the site's menu --------------------------------------
-   One row for everything a visitor can go to, each with its true status. A
-   product with a public site of its own is "Live" and links there too. */
-
-export function departuresBoard(): BoardRow[] {
-  const host = (url: string) => new URL(url).host
-  return [
-    ...products.map((product): BoardRow => ({
-      to: `/products/${product.slug}`,
-      name: product.name,
-      remark: product.kind,
-      status: product.url ? 'Live' : 'On request',
-      live: product.url ? { label: host(product.url), url: product.url } : undefined,
-      group: 'Products',
-    })),
-    ...services.map((service): BoardRow => ({
-      to: `/services/${service.slug}`,
-      name: service.short,
-      remark: service.tag,
-      status: 'Open',
-      group: 'Services',
-    })),
-    { to: '/about-us', name: 'About', remark: site.workingModel, status: 'One team', group: 'Company' },
-    { to: '/careers', name: 'Careers', remark: roles.length === 1 ? '1 role' : `${roles.length} roles`, status: roles.length ? 'Hiring' : 'Closed', group: 'Company' },
-    { to: '/contact-us', name: 'Contact', remark: site.contact.email, status: '24 h reply', group: 'Company' },
-    { to: '/start', name: 'Start a project', remark: 'One sheet', status: 'Boarding', group: 'Company' },
-  ]
-}
-
 /* Every public page, for the sitemap, llms.txt and the browser tests. -------- */
 
 export interface PageEntry {
@@ -105,7 +76,7 @@ export interface PageEntry {
 
 export function listPages(): PageEntry[] {
   return [
-    { path: '/', title: 'YBX Labs', description: film.seo.description, group: 'Company' },
+    { path: '/', title: home.seo.title, description: home.seo.description, group: 'Company' },
     ...products.map((product): PageEntry => ({
       path: `/products/${product.slug}`,
       title: product.name,

@@ -3,6 +3,7 @@
 const { modalOpen } = useTurnstileChallenge()
 const securityCheckUsed = ref(false)
 watch(modalOpen, (open) => { if (open) securityCheckUsed.value = true }, { immediate: true })
+onMounted(() => { document.documentElement.dataset.appReady = 'true' })
 </script>
 
 <template>

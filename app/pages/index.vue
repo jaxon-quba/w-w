@@ -1,247 +1,124 @@
 <script setup lang="ts">
-import { film as copy, listProducts, listServices, type Product } from '#content'
-import { gatherAndRelease, provideFilm, smoothstep } from '~/composables/useFilm'
-import type { WorldState } from '~/world/scene'
+import { home, listProducts, listServices } from '#content'
 
-/**
- * The home page: seven questions, each answered "Yes." It is a film driven
- * by the scroll position (composables/useFilm.ts): the camera flies down the
- * runway from station to station, and at each one the flock gathers into a
- * formation as the answer is given.
- */
-const config = useRuntimeConfig().public
-const products = listProducts()
 const services = listServices()
-const film = provideFilm()
-
-usePageSeo(copy.seo)
-
+const products = listProducts()
+const config = useRuntimeConfig().public
+const titleParts = home.title.split(', ')
+usePageSeo(home.seo)
 useStructuredData({
   '@type': 'WebPage',
   '@id': `${config.siteUrl}/#webpage`,
   'url': `${config.siteUrl}/`,
-  'name': copy.seo.title,
-  'description': copy.seo.description,
+  'name': home.title,
+  'description': home.seo.description,
   'isPartOf': { '@id': `${config.siteUrl}/#website` },
   'about': { '@id': `${config.siteUrl}/#organization` },
 })
-
-const two = (index: number) => String(index).padStart(2, '0')
-
-/* 01. Arrival: the flock holds the mark, then breaks into flight, and the answer is given. */
-const assembled = ref(true)
-let breakTimer: ReturnType<typeof setTimeout> | undefined
-const world = useWorld()
-
-function holdThenBreak() {
-  clearTimeout(breakTimer)
-  assembled.value = true
-  film.refresh()
-  breakTimer = setTimeout(() => {
-    assembled.value = false
-    film.refresh()
-  }, 1700)
-}
-
-onMounted(() => {
-  if (!film.on.value) {
-    assembled.value = false
-    return
-  }
-  // The mark is held from the first frame; it breaks a moment after the world is running.
-  // If the world is slow to start, the answer does not wait for it.
-  breakTimer = setTimeout(() => { assembled.value = false }, 4000)
-  if (world.status.value === 'live') holdThenBreak()
-  const stop = watch(world.status, (status) => {
-    if (status === 'live') holdThenBreak()
-    else if (status === 'still') assembled.value = false
-    if (status === 'live' || status === 'still') nextTick(() => stop())
-  })
-})
-onBeforeUnmount(() => clearTimeout(breakTimer))
-
-let leftTop = false
-const arrivalScore = (progress: number): Partial<WorldState> => {
-  // Coming back to the very top after scrolling away plays the arrival again.
-  if (progress > 0.3) leftTop = true
-  else if (progress < 0.01 && leftTop && !assembled.value) {
-    leftTop = false
-    holdThenBreak()
-  }
-  return { lock: assembled.value ? 1 - smoothstep(0.02, 0.25, progress) : 0 }
-}
-
-/* 02 to 05. The products. */
-const dissenter = ref(4)
-const sealed = ref(false)
-const screen = ref(0)
-const model = ref(1)
-watch([dissenter, sealed, model], () => film.refresh())
-const hostOf = (url: string) => new URL(url).host
-/** The still frame behind a product's chapter. FlavorGPT's follows the screen that was picked. */
-const stillOf = (product: Product) => (product.screens && screen.value ? `${product.formation}-${screen.value}` : undefined)
-/** On a phone, how much of the screen's height each formation needs for itself. */
-const reserve: Record<string, number> = { 'flavorai': 0.255, 'flavorai-api': 0.26, 'flavorgpt': 0.28, 'sayso': 0.265 }
-
-const productScore: Record<string, (progress: number) => Partial<WorldState>> = {
-  'flavorai': progress => ({ lock: gatherAndRelease(progress), phase: smoothstep(0.46, 0.7, progress), variant: dissenter.value }),
-  'flavorai-api': progress => ({ lock: gatherAndRelease(progress), variant: model.value }),
-  'flavorgpt': progress => ({
-    lock: gatherAndRelease(progress),
-    mosaic: smoothstep(0.36, 0.48, progress),
-    picture: smoothstep(0.48, 0.6, progress) * (1 - smoothstep(0.86, 0.94, progress)),
-  }),
-  'sayso': progress => ({ lock: gatherAndRelease(progress), phase: sealed.value ? 1 : smoothstep(0.62, 0.8, progress) }),
-}
-
-/* 06. Build with us: four shapes, one per service. Scrolling walks through them; a click picks one. */
-const chosenService = ref<number | null>(null)
-const buildProgress = ref(0)
-const shownService = computed(() => chosenService.value ?? Math.min(services.length - 1, Math.floor(smoothstep(0.3, 0.86, buildProgress.value) * services.length * 0.999)))
-const buildScore = (progress: number): Partial<WorldState> => {
-  buildProgress.value = progress
-  return { lock: gatherAndRelease(progress), variant: services[shownService.value]!.shape }
-}
-watch(shownService, () => film.refresh())
-
 </script>
 
 <template>
-  <div class="film">
-    <FilmChapter
-      id="arrival"
-      station="arrival"
-      number="01"
-      :label="copy.arrival.label"
-      :ask="copy.arrival.ask"
-      :because="copy.arrival.because"
-      :length="1.8"
-      :said="!assembled"
-      :score="arrivalScore"
-      first
-    >
-      <template #links>
-        <NuxtLink to="/start" class="btn btn-orange">
-          {{ copy.arrival.action }} <Icon name="ph:arrow-right" class="btn-arrow" />
-        </NuxtLink>
-      </template>
-    </FilmChapter>
+  <div class="home">
+    <section id="arrival" class="opening wrap" aria-labelledby="opening-title">
+      <div class="opening-copy">
+        <p class="eyebrow"><span class="ink-rule" /> Engineering practice</p>
+        <h1 id="opening-title">{{ titleParts[0] }}, <em>{{ titleParts[1] }}</em></h1>
+        <p class="opening-lead">{{ home.lead }}</p>
+        <NuxtLink to="/start" class="btn">Discuss a project <Icon name="ph:arrow-up-right" /></NuxtLink>
+      </div>
+      <WorkspaceFigure eager />
+    </section>
 
-    <FilmChapter
-      v-for="(product, index) in products"
-      :id="product.slug"
-      :key="product.slug"
-      :station="product.formation"
-      :still="stillOf(product)"
-      :number="two(index + 2)"
-      :label="product.name"
-      :ask="product.ask"
-      :because="copy.products[product.slug]"
-      :length="3"
-      :reserve="reserve[product.slug]"
-      :score="productScore[product.slug]!"
-    >
-      <template #default="{ progress }">
-        <VerifyTouch v-if="product.slug === 'flavorai'" v-model:dissenter="dissenter" />
-        <RouterTouch v-else-if="product.slug === 'flavorai-api'" v-model:chosen="model" />
-        <ScreenTouch v-else-if="product.screens" v-model:chosen="screen" :screens="product.screens" :active="progress > 0.15 && progress < 0.99" />
-        <SignTouch v-else-if="product.slug === 'sayso'" v-model:sealed="sealed" />
-      </template>
-      <template #links>
-        <NuxtLink :to="`/products/${product.slug}`" class="go">
-          {{ product.name }} <Icon name="ph:arrow-right" />
-        </NuxtLink>
-        <a v-if="product.url" :href="product.url" class="go" target="_blank" rel="noopener">
-          {{ hostOf(product.url) }} <Icon name="ph:arrow-up-right" /><span class="sr-only">(opens in a new tab)</span>
-        </a>
-      </template>
-    </FilmChapter>
-
-    <FilmChapter
-      id="build"
-      station="build"
-      :still="`build-${services[0]!.shape}`"
-      :number="two(products.length + 2)"
-      :label="copy.build.label"
-      :ask="copy.build.ask"
-      :because="copy.build.because"
-      :length="3.4"
-      :reserve="0.31"
-      :score="buildScore"
-    >
-      <ul class="build-list">
-        <li v-for="(service, index) in services" :key="service.slug">
-          <NuxtLink
-            :to="`/services/${service.slug}`"
-            class="build-item"
-            :aria-current="shownService === index ? 'true' : undefined"
-            @pointerenter="chosenService = index"
-            @focus="chosenService = index"
-            @pointerleave="chosenService = null"
-            @blur="chosenService = null"
-          >
-            <span class="build-name">{{ service.short }}</span>
-            <span class="build-line">{{ service.line }}</span>
+    <section id="build" class="home-section wrap" data-section="services" aria-labelledby="services-title">
+      <div class="index-intro">
+        <p class="eyebrow"><span class="section-no">01</span> Practice areas</p>
+        <h2 id="services-title">{{ home.services.title }}</h2>
+        <p class="section-lead">{{ home.services.lead }}</p>
+      </div>
+      <ul class="service-index">
+        <li v-for="(service, i) in services" :key="service.slug">
+          <NuxtLink :to="`/services/${service.slug}`" class="service-row">
+            <span class="entry-no" aria-hidden="true">{{ `0${i + 1}` }}</span>
+            <div><h3>{{ service.name }}</h3><p>{{ service.summary }}</p></div>
+            <Icon name="ph:arrow-up-right" class="entry-arrow" />
           </NuxtLink>
         </li>
       </ul>
-    </FilmChapter>
+    </section>
 
-    <FilmStart :number="two(products.length + 3)" />
+    <section id="products" class="product-section" data-section="products" aria-labelledby="products-title">
+      <div class="wrap">
+        <div class="product-intro">
+          <div><p class="eyebrow"><span class="section-no">02</span> Product portfolio</p><h2 id="products-title">{{ home.products.title }}</h2></div>
+          <p class="section-lead">{{ home.products.lead }}</p>
+        </div>
+        <ul class="product-index">
+          <li v-for="(product, i) in products" :id="product.slug" :key="product.slug">
+            <NuxtLink :to="`/products/${product.slug}`" class="product-entry">
+              <span class="product-meta"><span>Product {{ `0${i + 1}` }}</span><span>{{ product.url ? 'Public product' : 'On request' }}</span></span>
+              <h3>{{ product.name }} <Icon name="ph:arrow-up-right" class="entry-arrow" /></h3>
+              <p>{{ product.summary }}</p>
+            </NuxtLink>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="start" class="project-invite" aria-labelledby="invite-title">
+      <div class="wrap invite-inner">
+        <div><p class="eyebrow"><span class="ink-rule" /> Project inquiries</p><h2 id="invite-title">{{ home.next.title }}</h2><p>{{ home.next.lead }}</p></div>
+        <NuxtLink to="/start" class="btn">Discuss a project <Icon name="ph:arrow-up-right" /></NuxtLink>
+      </div>
+    </section>
   </div>
 </template>
 
-<style>
-/* The four services: a strip under the formation on a wide screen, two by two on a phone. */
-.build-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
+<style scoped>
+.opening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 5.3vw, 5.4rem); align-items: center; padding-block: clamp(3rem, 5.5vw, 6rem); }
+.opening h1 { font-family: var(--serif); font-size: clamp(3.35rem, 4.85vw, 5.05rem); font-weight: 450; letter-spacing: -.05em; line-height: .99; margin-block: 1.65rem 1.25rem; text-wrap: pretty; }
+.opening h1 em { font-weight: 420; }
+.opening-lead, .section-lead, .invite-inner > div > p:last-child { color: var(--muted); line-height: 1.62; font-size: clamp(1.02rem, 1.18vw, 1.19rem); }
+.opening-lead { max-width: 46ch; }
+.opening .btn { margin-top: 1.6rem; }
+.home-section { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.64fr); gap: clamp(2rem, 6vw, 6rem); border-top: 1px solid var(--ink); padding-block: clamp(2.5rem, 5vw, 5rem); }
+.home h2 { font: 450 clamp(2.65rem, 4.2vw, 4.5rem)/1.01 var(--serif); letter-spacing: -.045em; margin-block: 1.05rem .85rem; text-wrap: balance; }
+.index-intro .section-lead { max-width: 32ch; }
+.section-no { border-right: 1px solid #aeb9ca; padding-right: .65rem; }
+.service-index { border-top: 1px solid var(--line); }
+.service-row { display: grid; grid-template-columns: 1.6rem 1fr 1.4rem; align-items: baseline; gap: clamp(.55rem, 1.2vw, 1.3rem); padding: 1.55rem 0 1.65rem; border-bottom: 1px solid var(--line); }
+.entry-no { color: var(--blue); font: italic 450 1.05rem var(--serif); }
+.service-row h3, .product-entry h3 { font: 470 clamp(1.75rem, 2.45vw, 2.55rem)/1.08 var(--serif); letter-spacing: -.035em; }
+.service-row p, .product-entry p { max-width: 61ch; padding-top: .55rem; font-size: 1rem; line-height: 1.55; color: var(--muted); }
+.entry-arrow { width: 1.2rem; height: 1.2rem; color: var(--blue); }
+.service-row:hover h3, .product-entry:hover h3 { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.product-section { padding-block: clamp(3rem, 5.6vw, 6rem); background: var(--surface); border-block: 1px solid var(--line); }
+.product-intro { display: grid; grid-template-columns: 1.2fr 1fr; align-items: end; gap: 2rem; }
+.product-intro h2 { margin-bottom: 0; }
+.product-intro .section-lead { max-width: 51ch; }
+.product-index { margin-top: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(1.4rem, 5vw, 5rem); }
+.product-entry { display: block; padding-block: 1.35rem 2rem; border-top: 1px solid var(--ink); height: 100%; }
+.product-meta { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: .79rem; }
+.product-meta span:first-child { color: var(--blue); }
+.product-entry h3 { margin-top: 1.3rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.project-invite { background: var(--blue); color: var(--paper); }
+.invite-inner { display: flex; justify-content: space-between; align-items: center; gap: 2.5rem; padding-block: clamp(3rem, 6vw, 6rem); }
+.invite-inner .eyebrow { color: #d7e3fc; }
+.invite-inner > div > p:last-child { color: #e2e8f4; max-width: 54ch; }
+.invite-inner .btn { background: var(--paper); color: var(--blue); flex-shrink: 0; }
+@media (max-width: 59.99rem) {
+  .opening { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; }
+  .opening h1 { font-size: clamp(2.85rem, 8.8vw, 4.6rem); max-width: 19ch; }
+  .opening-lead { max-width: 54ch; }
+  .opening :deep(.workspace-figure) { max-width: 43rem; }
+  .home-section { grid-template-columns: 1fr 1.45fr; gap: 1.75rem; }
 }
-
-.build-item {
-  display: grid;
-  align-content: start;
-  gap: 0.3rem;
-  height: 100%;
-  min-height: 2.75rem;
-  padding: 0.7rem 0.85rem 0.75rem;
-  background: var(--color-sheet);
-  box-shadow: inset 0 0 0 1px rgb(10 10 11 / 0.08), inset 0 3px 0 var(--color-rule-strong);
-  transition: box-shadow 0.25s var(--ease-out), background-color 0.25s;
-}
-
-.build-name {
-  font-weight: 650;
-  font-stretch: 88%;
-  font-size: 1.1rem;
-  line-height: 1.15;
-}
-
-.build-line {
-  display: none;
-  color: var(--color-ink-2);
-  font-size: 0.875rem;
-  line-height: 1.35;
-}
-
-/* The one whose shape the flock is holding. */
-.build-item[aria-current="true"] {
-  box-shadow: inset 0 0 0 1px rgb(10 10 11 / 0.08), inset 0 3px 0 var(--color-orange);
-}
-
-.build-item:hover {
-  background: #fff;
-}
-
-@media (min-aspect-ratio: 4/5) and (min-width: 48rem) {
-  .build-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: min(100%, 35rem);
-  }
-
-  .build-line {
-    display: block;
-  }
+@media (max-width: 42rem) {
+  .opening { padding-block: 2.1rem 2.5rem; }
+  .opening h1 { margin-top: 1.35rem; }
+  .home-section, .product-intro, .product-index { grid-template-columns: minmax(0,1fr); }
+  .index-intro .section-lead { max-width: none; }
+  .product-intro { gap: .85rem; }
+  .invite-inner { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+  .service-row { padding-block: 1.25rem; grid-template-columns: 1.3rem 1fr 1rem; }
 }
 </style>

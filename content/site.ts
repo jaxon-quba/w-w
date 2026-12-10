@@ -13,7 +13,7 @@ export const site = {
   name: 'YBX Labs',
   formerName: 'YesbhautikX',
   description:
-    'YBX Labs builds AI platforms, Web3 systems and high-concurrency backends, and ships products of its own: FlavorAI, FlavorGPT and Sayso.',
+    'YBX Labs builds AI platforms and blockchain systems, designs backend architecture and works on open-source software. Its products are FlavorAI, FlavorAI API, FlavorGPT and Sayso.',
   productionUrl: 'https://ybxlabs.com',
 
   workingModel: 'Remote-first',

@@ -97,28 +97,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'format-detection', content: 'telephone=no' },
-        { name: 'theme-color', content: '#f4f3ef' },
-      ],
-      script: [
-        {
-          // Runs before the first paint. `is-live`: the script is running, so what "arrives" may start
-          // hidden. `film`: this visit gets the live world and the home page as a film (not with
-          // reduced motion or data saver, not where the world cannot run, not with `?world=0`).
-          // Deciding it here means nothing is shown and then withdrawn. If the app has not started
-          // eight seconds later, both are taken back, and everything is simply there.
-          key: 'first-paint',
-          tagPosition: 'head',
-          innerHTML: [
-            '(function(){var c=document.documentElement.classList;c.add("is-live");',
-            'try{var n=navigator.connection;',
-            'if(new URLSearchParams(location.search).get("world")!=="0"',
-            '&&!matchMedia("(prefers-reduced-motion: reduce)").matches',
-            '&&!(n&&n.saveData===true)',
-            '&&typeof Worker!=="undefined"&&typeof OffscreenCanvas!=="undefined"',
-            '&&"transferControlToOffscreen" in HTMLCanvasElement.prototype)c.add("film")}catch(e){}',
-            'setTimeout(function(){if(!window.__ybxStarted){c.remove("is-live");c.remove("film")}},8000)})()',
-          ].join(''),
-        },
+        { name: 'theme-color', content: '#f8f6f1' },
       ],
       link: [
         // The one typeface every first screen needs, fetched before the stylesheet asks for it.
@@ -128,7 +107,6 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
     },
-    pageTransition: { name: 'page', mode: 'out-in' },
   },
 
   turnstile: {

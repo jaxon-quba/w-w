@@ -6,7 +6,7 @@ import { clampText } from '#shared/text'
  * description, canonical address, share image and whether it may be indexed.
  *
  * Only production builds are indexable. The share image is the pre-rendered
- * file in `public/og/` named after the page's address (see `npm run stills`).
+ * file in `public/og/` named after the page's address (see `npm run share-images`).
  */
 export function usePageSeo(options: {
   title: string

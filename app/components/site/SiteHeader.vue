@@ -1,140 +1,59 @@
 <script setup lang="ts">
-/** The bar at the top of every page: the logo, the way to start, and the menu. */
-const board = useBoard()
+const links = [
+  { label: 'Services', href: '/#build' },
+  { label: 'Products', href: '/#products' },
+  { label: 'Company', href: '/about-us' },
+  { label: 'Careers', href: '/careers' },
+  { label: 'Contact', href: '/contact-us' },
+]
+const menu = ref<HTMLDetailsElement>()
+const route = useRoute()
+function closeMenu(restoreFocus = false) {
+  if (!menu.value?.open) return
+  menu.value.open = false
+  if (restoreFocus) menu.value.querySelector('summary')?.focus()
+}
+watch(() => route.fullPath, () => closeMenu())
 </script>
 
 <template>
-  <header class="top no-print">
-    <NuxtLink to="/" class="top-logo" aria-label="YBX Labs home">
-      <LogoFull />
-    </NuxtLink>
-    <div class="top-actions">
-      <NuxtLink to="/start" class="btn btn-orange btn-small top-start" data-start>
-        <span>Start<span class="top-start-more"> a project</span></span>
-      </NuxtLink>
-      <button
-        type="button"
-        class="top-menu"
-        aria-haspopup="dialog"
-        :aria-expanded="board.isOpen.value"
-        aria-controls="departures"
-        @click="board.toggle()"
-      >
-        <span class="top-menu-glyph" aria-hidden="true"><i /><i /><i /></span>
-        <span class="t-label">Menu</span>
-      </button>
+  <header class="masthead no-print" @keydown.esc="closeMenu(true)">
+    <div class="wrap masthead-inner">
+      <NuxtLink to="/" class="wordmark" aria-label="YBX Labs home" @click="closeMenu()"><LogoFull /></NuxtLink>
+      <nav class="wide-nav" aria-label="Primary">
+        <NuxtLink v-for="item in links" :key="item.href" :to="item.href">{{ item.label }}</NuxtLink>
+      </nav>
+      <NuxtLink to="/start" class="header-project">Discuss a project <Icon name="ph:arrow-up-right" /></NuxtLink>
+      <details ref="menu" class="phone-nav">
+        <summary>Menu <Icon name="ph:list" /></summary>
+        <nav aria-label="Mobile">
+          <NuxtLink v-for="item in links" :key="item.href" :to="item.href" @click="closeMenu()">{{ item.label }}</NuxtLink>
+          <NuxtLink to="/start" class="phone-project" @click="closeMenu()">Discuss a project <Icon name="ph:arrow-up-right" /></NuxtLink>
+        </nav>
+      </details>
     </div>
   </header>
 </template>
 
-<style>
-.top {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: var(--header-h);
-  padding: 0 var(--gutter);
-  pointer-events: none;
-}
-
-.top > * {
-  pointer-events: auto;
-}
-
-/* The logo sits on a small plate of frosted paper, so a page scrolling under it never runs into it. */
-.top-logo {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  margin-left: -0.6rem;
-  padding: 0 0.6rem;
-  background: rgb(244 243 239 / 0.8);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: var(--color-ink);
-}
-
-.top-logo svg {
-  width: auto;
-  height: 1.5rem;
-}
-
-.top-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* On a narrow screen the button shows "Start"; it still says "Start a project" to a screen reader. */
-.top-start-more {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.top-menu {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 2.75rem;
-  padding: 0 0.9rem;
-  border: 0;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Three short rows, like the lines of the board it opens. */
-.top-menu-glyph {
-  display: grid;
-  gap: 3px;
-  width: 1rem;
-}
-
-.top-menu-glyph i {
-  display: block;
-  height: 2px;
-  background: currentColor;
-  transform-origin: left center;
-  transition: transform 0.3s var(--ease-out);
-}
-
-.top-menu-glyph i:nth-child(2) {
-  transform: scaleX(0.62);
-}
-
-.top-menu:hover .top-menu-glyph i:nth-child(2) {
-  transform: scaleX(1);
-}
-
-.top-menu:hover .top-menu-glyph i:nth-child(3) {
-  transform: scaleX(0.62);
-}
-
-@media (min-width: 40rem) {
-  .top-logo svg {
-    height: 1.7rem;
-  }
-
-  .top-start-more {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-
-  .top-actions {
-    gap: 0.6rem;
-  }
+<style scoped>
+.masthead { position: relative; z-index: 4; background: var(--paper); }
+.masthead-inner { min-height: 5.2rem; display: flex; align-items: center; gap: clamp(1.3rem, 3.8vw, 4rem); border-bottom: 1px solid var(--ink); }
+.wordmark { display: grid; align-items: center; min-height: 44px; margin-right: auto; }
+.wordmark svg { width: clamp(6.6rem, 9.5vw, 8.6rem); height: auto; }
+.wide-nav { display: flex; align-items: center; gap: clamp(.9rem, 2.2vw, 2.2rem); }
+.wide-nav a, .header-project, summary { display: inline-flex; gap: .55rem; align-items: center; min-height: 44px; font-size: .94rem; font-weight: 500; }
+.wide-nav a:hover, .wide-nav a[aria-current=page], .header-project:hover { color: var(--blue); text-decoration: underline; text-underline-offset: .3em; }
+.header-project { color: var(--blue); padding-left: clamp(1rem, 2.4vw, 2.5rem); border-left: 1px solid var(--line); }
+.phone-nav { display: none; }
+@media (max-width: 53.99rem) {
+  .masthead-inner { min-height: 4rem; position: relative; }
+  .wide-nav, .header-project { display: none; }
+  .phone-nav { display: block; }
+  summary { cursor: pointer; list-style: none; color: var(--blue); padding: 0 .4rem; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { width: 1.25rem; height: 1.25rem; }
+  .phone-nav nav { position: absolute; inset: 100% 0 auto; display: grid; padding: .5rem 1rem; border: 1px solid var(--line); border-top: 2px solid var(--blue); background: var(--surface); box-shadow: 0 14px 28px #262d3815; }
+  .phone-nav nav a { display: flex; justify-content: space-between; align-items: center; min-height: 3rem; border-bottom: 1px solid var(--line); }
+  .phone-nav nav a:last-child { border-bottom: 0; color: var(--blue); }
 }
 </style>

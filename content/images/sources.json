@@ -1,5 +1,5 @@
 {
-  "about": "Where every picture in this folder comes from. Every one is a real screen of a real product. Nothing on the site is a stock or generated picture: the world is drawn by code. Add a line here for every picture you add: a unit test fails while one is missing.",
+  "about": "Source register for the real product screenshots. The annotated workspace and model catalog use crops of these originals; the interface has not been recreated.",
   "pictures": {
     "flavorgpt/chat": {
       "origin": "screenshot",

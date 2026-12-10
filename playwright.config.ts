@@ -29,8 +29,6 @@ export default defineConfig({
     trace: 'retain-on-failure',
     launchOptions: {
       executablePath: systemChrome,
-      // Software WebGL, so the hero scene runs the same everywhere.
-      args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--ignore-gpu-blocklist'],
     },
   },
 
