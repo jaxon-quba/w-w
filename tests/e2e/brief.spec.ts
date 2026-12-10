@@ -75,7 +75,7 @@ test.describe('the brief', () => {
     expect(body).toMatchObject({ type: 'project', details: { services: ['not-sure'] }, source: { page: expect.stringMatching(/^\//) } })
   })
 
-  test('folds and flies when the world is running, and still leaves the reference', async ({ page }) => {
+  test('folds and flies when the world is running, and still leaves the reference', async ({ page, isMobile }) => {
     const email = uniqueEmail('fold')
     await visit(page, '/start', { world: 1 })
     const brief = page.locator('.brief')
@@ -89,6 +89,15 @@ test.describe('the brief', () => {
     await expect(brief.getByTestId('brief-reference')).toHaveText(REFERENCE, { timeout: 15_000 })
     await expect(brief.locator('.fold')).toHaveCount(0)
     await expectWebhook(email)
+
+    // The sender's dart stays in the flock: a later visit finds it, and the readings name it.
+    const reference = (await brief.getByTestId('brief-reference').textContent())!.trim()
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ybx:dart') ?? '{}').reference)).toBe(reference)
+    await visit(page, '/about-us', { world: 1 })
+    // On a phone the readings are in the menu.
+    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click()
+    const readings = isMobile ? page.getByRole('dialog', { name: 'Menu' }) : page.getByRole('complementary', { name: 'Readings' })
+    await expect(readings.getByText(`Your dart ${reference}`)).toBeVisible()
   })
 
   test('keeps what was typed and offers direct contact when the server cannot take it', async ({ page }) => {
