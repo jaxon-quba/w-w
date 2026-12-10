@@ -1,129 +1,138 @@
 <script setup lang="ts">
-import { findProduct, findService, site } from '#content'
+import { findProduct } from '#content'
+import type { StationName } from '~/world/config'
 
+/** A product, on one screen: its question, the answer, three facts, and something to touch. */
 const route = useRoute()
 const product = findProduct(String(route.params.slug))
 
 if (!product) {
-  throw createError({ statusCode: 404, statusMessage: 'Product not found', fatal: true })
+  throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 }
 
-const { canonical } = usePageSeo(product.seo)
-
-const related = product.related
-  .map(slug => findService(slug))
-  .filter(service => service !== undefined)
-  .map(service => ({
-    href: `/services/${service.slug}`,
-    kicker: 'Service',
-    title: service.short,
-    body: service.summary,
-  }))
-
-const primary = product.actions[0]!
 const config = useRuntimeConfig().public
+const { canonical } = usePageSeo(product.seo)
 
 useStructuredData([
   {
     '@type': 'SoftwareApplication',
+    '@id': `${canonical}#product`,
     'name': product.name,
     'description': product.summary,
+    'url': product.url ?? canonical,
     'applicationCategory': 'BusinessApplication',
     'operatingSystem': 'Web',
-    'url': product.url ?? canonical,
-    'publisher': { '@type': 'Organization', 'name': site.name, 'url': config.siteUrl },
+    'publisher': { '@id': `${config.siteUrl}/#organization` },
   },
   {
     '@type': 'BreadcrumbList',
     'itemListElement': [
-      { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': `${config.siteUrl}/` },
-      { '@type': 'ListItem', 'position': 2, 'name': 'Products', 'item': `${config.siteUrl}/products` },
-      { '@type': 'ListItem', 'position': 3, 'name': product.name, 'item': canonical },
+      { '@type': 'ListItem', 'position': 1, 'name': 'YBX Labs', 'item': `${config.siteUrl}/` },
+      { '@type': 'ListItem', 'position': 2, 'name': product.name, 'item': canonical },
     ],
   },
 ])
+
+/* What the flock does here. Each product's formation has its own finished state. */
+const dissenter = ref(4)
+const sealed = ref(false)
+const screen = ref(0)
+const model = ref(1)
+/** The still frame behind the page. FlavorGPT's follows the screen that was picked. */
+const still = computed(() => (product.screens && screen.value ? `${product.formation}-${screen.value}` : product.formation))
+const finished = computed(() => {
+  switch (product.slug) {
+    case 'flavorai': return { phase: 1, variant: dissenter.value }
+    case 'flavorai-api': return { variant: model.value }
+    case 'flavorgpt': return { mosaic: 1, picture: 1 }
+    case 'sayso': return { phase: sealed.value ? 1 : 0 }
+    default: return {}
+  }
+})
+const { said, world } = useStation(product.formation as StationName, finished.value)
+watch(finished, state => world.set(state))
 </script>
 
 <template>
-  <div v-if="product">
-    <PageHero
-      :label="product.name"
-      :parent="{ label: 'Products', href: '/products' }"
-      :title="product.headline"
-      :lead="product.lead"
-    >
-      <template #actions>
-        <ActionButtons :actions="product.actions" size="lg" />
+  <OneScreen
+    v-if="product"
+    :still="still"
+    :label="product.name"
+    :kind="product.kind"
+    :ask="product.ask"
+    :because="product.because"
+    :said="said"
+  >
+    <template #status>
+      <span class="status-tag" :data-live="product.url ? '' : undefined">{{ product.url ? 'Live' : 'On request' }}</span>
+    </template>
+
+    <p class="actions">
+      <template v-for="(action, index) in product.actions" :key="action.href">
+        <a
+          v-if="action.external"
+          :href="action.href"
+          :class="index === 0 ? 'btn btn-orange' : 'go'"
+          target="_blank"
+          rel="noopener"
+        >
+          {{ action.label }} <Icon name="ph:arrow-up-right" class="btn-arrow" /><span class="sr-only">(opens in a new tab)</span>
+        </a>
+        <NuxtLink v-else :to="action.href" :class="index === 0 ? 'btn btn-orange' : 'go'">
+          {{ action.label }} <Icon name="ph:arrow-right" class="btn-arrow" />
+        </NuxtLink>
       </template>
-      <FactRow :items="product.facts" />
-    </PageHero>
+    </p>
 
-    <section data-theme="ink" class="pb-[clamp(4.5rem,3rem+7vw,9.5rem)]">
-      <div class="wrap">
-        <SpineLabel index="01" :label="product.scene === 'workspace' ? 'See it' : 'Try it'" />
-        <div class="mt-8" data-reveal="scale">
-          <LazyProductScene :name="product.scene" hydrate-on-visible />
+    <template #aside>
+      <VerifyTouch v-if="product.slug === 'flavorai'" v-model:dissenter="dissenter" />
+      <RouterTouch v-else-if="product.slug === 'flavorai-api'" v-model:chosen="model" />
+      <ScreenTouch v-else-if="product.screens" v-model:chosen="screen" :screens="product.screens" active />
+      <SignTouch v-else-if="product.slug === 'sayso'" v-model:sealed="sealed" />
+    </template>
+
+    <template #below>
+      <section class="below band" :aria-label="`${product.name} in three facts`">
+        <div class="wrap">
+          <FactList :items="product.facts" />
+          <ul v-if="product.screens" class="screens">
+            <li v-for="(shot, index) in product.screens" :key="shot.picture" data-rise :style="{ '--i': index }">
+              <figure>
+                <div class="screens-shot sheet">
+                  <Pic :name="shot.picture" :alt="shot.alt" sizes="(min-width: 48rem) 31vw, 92vw" />
+                </div>
+                <figcaption class="t-label text-ink-3">
+                  {{ shot.label }}
+                </figcaption>
+              </figure>
+            </li>
+          </ul>
         </div>
-      </div>
-    </section>
-
-    <section data-theme="paper" class="section-y">
-      <div class="wrap">
-        <SectionHead index="02" label="What it does" :title="product.featuresTitle" />
-        <FeatureGrid :items="product.features" :columns="product.features.length % 3 === 0 ? 3 : product.features.length % 4 === 0 ? 4 : 3" class="mt-[clamp(2.5rem,2rem+3vw,4.5rem)]" />
-      </div>
-    </section>
-
-    <section v-if="product.steps" data-theme="ink" class="section-y grain">
-      <div class="wrap">
-        <SectionHead index="03" label="How it works" :title="product.steps.title" />
-        <StepLine :items="product.steps.items" class="mt-[clamp(2.5rem,2rem+3vw,4.5rem)]" />
-      </div>
-    </section>
-
-    <section v-if="product.extras" data-theme="paper" class="section-y">
-      <div class="wrap">
-        <SectionHead label="The rest of the desk" :title="product.extras.title" :intro="product.extras.intro" />
-        <FeatureGrid :items="product.extras.items" class="mt-[clamp(2.5rem,2rem+3vw,4.5rem)]" />
-      </div>
-    </section>
-
-    <section v-if="product.plans" data-theme="ink" class="section-y">
-      <div class="wrap">
-        <SectionHead label="Plans" :title="product.plans.title" :intro="product.plans.intro" />
-        <PlanList :plans="product.plans.items" class="mt-[clamp(2.5rem,2rem+3vw,4.5rem)]" />
-        <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted" data-reveal>
-          <span>{{ product.plans.note }}</span>
-          <a :href="product.plans.href" target="_blank" rel="noopener" class="link">
-            See the plans on the {{ product.name }} site <Icon name="ph:arrow-up-right" />
-            <span class="sr-only">(opens in a new tab)</span>
-          </a>
-        </p>
-      </div>
-    </section>
-
-    <section v-if="product.faq?.length" data-theme="paper" class="section-y">
-      <div class="wrap">
-        <div class="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-          <SectionHead label="Questions" title="What people ask _first_." size="h3" />
-          <FaqList :items="product.faq" />
-        </div>
-      </div>
-    </section>
-
-    <section data-theme="ink" class="section-y">
-      <div class="wrap">
-        <SectionHead label="The engineering behind it" title="Built by the team you can _hire_." intro="Each product runs on the same disciplines we offer as services." size="h3" />
-        <LinkCards :items="related" class="mt-12" />
-      </div>
-    </section>
-
-    <CtaBand
-      :label="product.name"
-      :title="product.url ? `See ${product.name} for _yourself_.` : `Put ${product.name} to _work_.`"
-      :body="`Tell us where ${product.name} would fit in your business. A person reads it and replies within 24 hours on business days.`"
-      :action="primary.brief ? primary.label : `Ask about ${product.name}`"
-      :preset="{ type: 'product', product: product.slug, interests: [product.slug] }"
-    />
-  </div>
+      </section>
+    </template>
+  </OneScreen>
 </template>
+
+<style>
+/* The product's real screens, flat, so they can be read. */
+.screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+}
+
+.screens-shot {
+  padding: 0.3rem;
+}
+
+.screens-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.screens figcaption {
+  margin-top: 0.7rem;
+}
+</style>

@@ -1,158 +1,147 @@
 <script setup lang="ts">
-import { careers, listRoles, site } from '#content'
+import { careersPage as copy, listRoles, site } from '#content'
 
+/** Careers: are we hiring, and for what. The flock flies a V with one place open per role. */
 const roles = listRoles()
+const config = useRuntimeConfig().public
+const { canonical } = usePageSeo(copy.seo)
 
-usePageSeo({
-  title: 'Careers at YBX Labs',
-  description: `Join the YBX Labs team. ${roles.length} open roles in engineering, AI, design and business development. Remote-first, with open source as part of the job.`,
+useStructuredData({
+  '@type': 'CollectionPage',
+  '@id': `${canonical}#webpage`,
+  'url': canonical,
+  'name': copy.seo.title,
+  'description': copy.seo.description,
+  'isPartOf': { '@id': `${config.siteUrl}/#website` },
 })
+
+const { said, world } = useStation('careers')
+onMounted(() => world.setOpenRoles(roles.length))
 </script>
 
 <template>
-  <div>
-    <PageHero label="Careers" :title="careers.heading" :lead="careers.subtitle">
-      <template #actions>
-        <Btn to="#roles" size="lg" :arrow="false">
-          See {{ roles.length }} open roles
-        </Btn>
-      </template>
-    </PageHero>
+  <OneScreen still="careers" :label="copy.label" :kind="site.workingModel" :ask="copy.ask" :because="copy.because" :said="said">
+    <p class="actions">
+      <a href="#roles" class="btn btn-orange">
+        {{ roles.length }} open {{ roles.length === 1 ? 'role' : 'roles' }} <Icon name="ph:arrow-down" class="btn-arrow" />
+      </a>
+    </p>
 
-    <section data-theme="paper" class="section-y">
-      <div class="wrap">
-        <SectionHead index="01" label="Why here" title="Real work, from the _first_ week." />
-        <FeatureGrid :items="careers.perks" :columns="4" class="mt-12" />
-
-        <div id="roles" class="mt-[clamp(4rem,3rem+5vw,7rem)] scroll-mt-28">
-          <SectionHead index="02" label="Open roles" :title="`${roles.length} roles, all _remote_.`" />
-          <ul class="role-list">
-            <li v-for="(role, index) in roles" :key="role.slug" data-reveal :style="{ '--reveal-i': index % 3 }">
+    <template #below>
+      <section id="roles" class="below">
+        <div class="wrap">
+          <ul class="roles">
+            <li v-for="(role, index) in roles" :key="role.slug" data-rise :style="{ '--i': index % 4 }">
               <NuxtLink :to="`/careers/${role.slug}`" class="role-row">
-                <span class="role-row-main">
-                  <span class="t-h3">{{ role.title }}</span>
-                  <span class="mt-2 block max-w-2xl text-muted">{{ role.summary }}</span>
-                </span>
-                <span class="role-row-meta">
-                  <span>{{ role.department }}</span>
-                  <span>{{ role.location }} · {{ role.employmentType }}</span>
-                  <span>{{ role.experience }}</span>
-                </span>
-                <span class="role-row-arrow" aria-hidden="true"><Icon name="ph:arrow-right" /></span>
+                <span class="t-label text-ink-3">{{ String(index + 1).padStart(2, '0') }}</span>
+                <span class="role-title">{{ role.title }}</span>
+                <span class="role-meta t-label">{{ role.department }} · {{ role.employmentType }} · {{ role.location }}</span>
+                <Icon name="ph:arrow-right" class="role-arrow" />
               </NuxtLink>
             </li>
           </ul>
-        </div>
-      </div>
-    </section>
 
-    <section data-theme="ink" class="section-y grain">
-      <div class="wrap">
-        <SectionHead index="03" label="How to apply" title="Three steps. No _cover letter_." />
-        <StepLine :items="careers.applySteps" class="mt-[clamp(2.5rem,2rem+3vw,4.5rem)]" />
-
-        <div class="careers-open" data-reveal>
-          <div>
-            <h2 class="t-h3">
-              Don't see a perfect fit?
-            </h2>
-            <p class="mt-3 max-w-xl text-muted">
-              {{ careers.openApplication }}
+          <div class="apply">
+            <ol class="apply-steps">
+              <li v-for="(step, index) in copy.steps" :key="step" data-rise :style="{ '--i': index }">
+                <span class="t-label text-ink-3">{{ String(index + 1).padStart(2, '0') }}</span>
+                <p>{{ step }}</p>
+              </li>
+            </ol>
+            <p class="t-body text-ink-2" data-rise>
+              {{ copy.open }}
+              <a :href="`mailto:${site.contact.email}`" class="link">{{ site.contact.email }}</a>
             </p>
           </div>
-          <div class="flex flex-wrap gap-3">
-            <Btn :to="careers.telegramUrl" variant="secondary">
-              Message us on Telegram
-            </Btn>
-            <Btn :to="`mailto:${site.contact.email}?subject=Open%20application`" variant="secondary" :arrow="false">
-              Email us
-            </Btn>
-          </div>
         </div>
-      </div>
-    </section>
-
-    <CtaBand
-      label="Not looking for a job?"
-      title="Hire the team _instead_."
-      body="If you have a project and not a CV, tell us what you are building. A person replies within 24 hours on business days."
-    />
-  </div>
+      </section>
+    </template>
+  </OneScreen>
 </template>
 
 <style>
-.role-list {
-  margin-top: 3rem;
-  border-top: 1px solid var(--rule);
-}
-
-.role-list > li {
-  border-bottom: 1px solid var(--rule);
+.roles {
+  border-top: 1.5px solid var(--color-ink);
 }
 
 .role-row {
   display: grid;
-  gap: 1rem 2rem;
-  padding: 1.75rem 0;
-  transition: padding 0.5s var(--ease-out-expo);
+  grid-template-columns: 2rem 1fr auto;
+  grid-template-areas: "no title arrow" ". meta meta";
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--color-rule-strong);
+  transition: padding 0.3s var(--ease-out), box-shadow 0.2s;
 }
 
-@media (min-width: 64rem) {
+.role-row > :first-child {
+  grid-area: no;
+}
+
+.role-title {
+  grid-area: title;
+  font-size: clamp(1.3rem, 1.1rem + 1vw, 1.9rem);
+  font-weight: 640;
+  font-stretch: 78%;
+  line-height: 1.05;
+}
+
+.role-meta {
+  grid-area: meta;
+  color: var(--color-ink-3);
+}
+
+.role-arrow {
+  grid-area: arrow;
+  align-self: center;
+  font-size: 1.2rem;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.role-row:hover,
+.role-row:focus-visible {
+  padding-left: 0.9rem;
+  box-shadow: inset 3px 0 0 var(--color-orange);
+}
+
+.role-row:hover .role-arrow {
+  transform: translateX(4px);
+}
+
+@media (min-width: 56rem) {
   .role-row {
-    grid-template-columns: minmax(0, 1fr) 16rem auto;
-    align-items: center;
-  }
-
-  .role-row:hover {
-    padding-left: 0.75rem;
+    grid-template-columns: 2rem minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    grid-template-areas: "no title meta arrow";
   }
 }
 
-.role-row-meta {
+.apply {
   display: grid;
-  gap: 0.2rem;
-  font-size: 0.9rem;
-  color: var(--muted);
+  gap: 2rem;
+  margin-top: 4rem;
 }
 
-.role-row-arrow {
-  display: none;
-}
-
-@media (min-width: 64rem) {
-  .role-row-arrow {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    border: 1px solid var(--rule-strong);
-    transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.5s var(--ease-out-expo);
-  }
-
-  .role-row:hover .role-row-arrow,
-  .role-row:focus-visible .role-row-arrow {
-    background: var(--fg);
-    border-color: var(--fg);
-    color: var(--bg);
-    transform: rotate(-45deg);
-  }
-}
-
-.careers-open {
+.apply-steps {
   display: grid;
   gap: 1.5rem;
-  margin-top: clamp(3.5rem, 3rem + 3vw, 6rem);
-  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
-  border-radius: 1.25rem;
-  border: 1px solid var(--rule);
-  background: var(--card);
 }
 
-@media (min-width: 64rem) {
-  .careers-open {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
+.apply-steps li {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 20rem;
+}
+
+.apply-steps p {
+  font-weight: 520;
+  line-height: 1.35;
+}
+
+@media (min-width: 56rem) {
+  .apply-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
   }
 }
 </style>
