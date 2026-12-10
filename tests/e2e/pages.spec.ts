@@ -88,6 +88,34 @@ test('a page that does not exist says "No." and offers the way back', async ({ p
   await expect(page.locator('h1')).toContainText('Can one team')
 })
 
+test('fits every width from 320 to 1920 pixels', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the widths are set by hand here')
+  test.setTimeout(120_000)
+  for (const width of [320, 360, 414, 600, 768, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: width < 700 ? 640 : 800 })
+    for (const path of ['/', '/products/flavorai-api', '/services/web3', '/careers', '/start']) {
+      await visit(page, path)
+      const where = `${path} at ${width} px`
+      await expectNoSidewaysScroll(page)
+      // The header's two controls are on screen.
+      for (const control of [page.locator('header.top [data-start]'), page.getByRole('button', { name: 'Menu' })]) {
+        const box = (await control.boundingBox())!
+        expect(box.x, where).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width, where).toBeLessThanOrEqual(width)
+      }
+      // Nothing a reader needs reaches past either edge of the window.
+      const reach = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('main h1, main h2, main p, main a, main button, main .sheet, footer a')]
+          .filter(element => (element as HTMLElement).offsetParent !== null && !element.closest('.sr-only'))
+          .map(element => element.getBoundingClientRect())
+        return { left: Math.min(...boxes.map(box => box.left)), right: Math.max(...boxes.map(box => box.right)) }
+      })
+      expect(reach.left, where).toBeGreaterThanOrEqual(0)
+      expect(reach.right, where).toBeLessThanOrEqual(width + 1)
+    }
+  }
+})
+
 test('a product or a service is one screen on a laptop: nothing of it is under the fold', async ({ page, isMobile }) => {
   test.skip(isMobile, 'a phone scrolls')
   for (const size of [{ width: 1366, height: 643 }, { width: 1536, height: 739 }, { width: 1920, height: 955 }]) {
