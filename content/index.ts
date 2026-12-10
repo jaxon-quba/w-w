@@ -20,6 +20,7 @@ import { legalLinks, site } from './site'
 import type { LegalDocument, Product, Role, Service } from './types'
 
 export type * from './types'
+export { servicePassages } from './service-types'
 export { careersPage, contactPage, home, legalLinks, notFoundPage, site, startPage, workspaceNote }
 export { about as aboutPage }
 

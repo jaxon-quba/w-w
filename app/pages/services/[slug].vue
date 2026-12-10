@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { findProduct, listServices, site } from '#content'
+import { findProduct, listServices, servicePassages, site } from '#content'
 
 definePageMeta({ key: route => route.path })
 
@@ -20,11 +20,13 @@ const actions = [{ href: brief, label: 'Start a project' }]
 const related = service.shownBy ? findProduct(service.shownBy) : undefined
 if (related) actions.push({ href: `/products/${related.slug}`, label: `About ${related.name}` })
 
-const passages = [
-  { id: 'scope', ...service.scope },
-  { id: 'decisions', ...service.decisions },
-  { id: 'handover', ...service.handover },
-]
+const following = services[(position + 1) % services.length]!
+const next = { label: following.short, href: `/services/${following.slug}` }
+
+// The page's reading order. The signs to watch for sit between the limits and the handover.
+const passages = servicePassages.map((part, i) => ({ ...part, ...service[part.key], no: i < 4 ? i + 1 : i + 2 }))
+const beforeWatch = passages.slice(0, 4)
+const handover = passages[4]!
 
 useStructuredData([
   {
@@ -50,40 +52,142 @@ useStructuredData([
   <ArticleSheet
     v-if="service"
     section="Services"
+    :index="indexLabel"
     :title="service.name"
+    :statement="service.situation"
     :lead="service.lead"
     :actions="actions"
-    :index="indexLabel"
+    :next="next"
   >
-    <template #figure>
-      <ServiceFigure :example="service.example" />
-    </template>
+    <ArticleRow v-for="part in beforeWatch" :key="part.key" :no="part.no" :label="part.label" :heading="part.heading">
+      <p v-for="paragraph in part.paragraphs" :key="paragraph" class="rich"><RichInline :text="paragraph" /></p>
+      <template v-if="part.key === 'decision'" #after>
+        <ServiceFigure :example="service.example" class="service-example" />
+      </template>
+    </ArticleRow>
 
-    <template v-for="passage in passages" :key="passage.id">
-      <h2 :id="passage.id">{{ passage.heading }}</h2>
-      <p v-for="paragraph in passage.paragraphs" :key="paragraph" class="service-paragraph">
-        <RichInline :text="paragraph" />
-      </p>
-    </template>
+    <ArticleRow :no="5" label="When to step in" :heading="service.watch.heading">
+      <template #after>
+        <table class="watch">
+          <thead>
+            <tr>
+              <th scope="col">The sign</th>
+              <th scope="col">What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in service.watch.rows" :key="row.sign">
+              <th scope="row">{{ row.sign }}</th>
+              <td>{{ row.meaning }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
+    </ArticleRow>
 
-    <template #aside>
-      <div class="article-note">
-        <h2>For your project brief</h2>
-        <p>{{ service.briefNote }}</p>
-        <NuxtLink :to="brief" class="text-link">Open the project brief</NuxtLink>
-      </div>
+    <ArticleRow :no="handover.no" :label="handover.label" :heading="handover.heading">
+      <p v-for="paragraph in handover.paragraphs" :key="paragraph" class="rich"><RichInline :text="paragraph" /></p>
+    </ArticleRow>
+
+    <template #closing>
+      <aside class="brief-note" aria-labelledby="brief-note-title">
+        <div>
+          <h2 id="brief-note-title" class="eyebrow">For your project brief</h2>
+          <p class="brief-note-text">{{ service.briefNote }}</p>
+        </div>
+        <NuxtLink :to="brief" class="btn">Open the project brief <Icon name="ph:arrow-right" /></NuxtLink>
+      </aside>
     </template>
   </ArticleSheet>
 </template>
 
 <style scoped>
-.service-paragraph :deep(a) {
-  color: var(--blue);
-  text-decoration: underline;
-  text-underline-offset: 0.21em;
+.service-example {
+  max-width: 50rem;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
 }
 
-.service-paragraph :deep(a:hover) {
-  text-decoration-thickness: 2px;
+/* What the people running the system see, and what each sign means. */
+.watch {
+  width: 100%;
+  max-width: 50rem;
+  margin-top: clamp(1.25rem, 2vw, 1.75rem);
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.watch thead th {
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--ink);
+  color: var(--muted);
+  font: 560 0.78rem/1.4 var(--sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.watch tbody :is(th, td) {
+  padding-block: 1.05rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.watch tbody th {
+  width: 44%;
+  padding-right: clamp(1.25rem, 3vw, 2.5rem);
+  font-weight: 520;
+}
+
+.watch tbody td {
+  color: var(--muted);
+}
+
+.brief-note {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  align-items: end;
+}
+
+.brief-note-text {
+  max-width: 34em;
+  margin-top: 0.9rem;
+  font: 460 clamp(1.3rem, 1vw + 1rem, 1.75rem)/1.28 var(--sans);
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+.brief-note .btn {
+  justify-self: start;
+}
+
+@media (min-width: 60rem) {
+  .brief-note {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .watch thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .watch tbody :is(th, td) {
+    display: block;
+    width: auto;
+    padding-right: 0;
+  }
+
+  .watch tbody th {
+    padding-bottom: 0.25rem;
+    border-bottom: 0;
+  }
+
+  .watch tbody td {
+    padding-top: 0;
+  }
 }
 </style>
