@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/newsreader";
-@import "@fontsource-variable/newsreader/italic.css";
+@import "@fontsource-variable/newsreader/wght-italic.css";
 
 @font-face {
   font-family: Archivo;

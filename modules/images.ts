@@ -21,6 +21,19 @@ const WIDTHS = [480, 800, 1200, 1800]
 const MASTER_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp'])
 const NAME_PATTERN = /^[a-z0-9][a-z0-9/_-]*$/
 
+// Coordinates in the original 3840 × 2160 product captures. Narrow art
+// direction keeps the actual selector and status cells legible on a phone.
+const details: Record<string, Record<string, sharp.Region>> = {
+  'flavorgpt/chat': {
+    'detail': { left: 1472, top: 690, width: 1500, height: 824 },
+    'mobile': { left: 2080, top: 950, width: 832, height: 570 },
+  },
+  'flavorgpt/admin-models': {
+    'detail': { left: 916, top: 883, width: 1490, height: 819 },
+    'mobile': { left: 1556, top: 921, width: 832, height: 570 },
+  },
+}
+
 export interface ImageEntry {
   /** Intrinsic width and height of the master, for layout without shift. */
   w: number
@@ -60,17 +73,11 @@ export default defineNuxtModule({
     const wanted = new Set<string>()
     const jobs: { input: Buffer, width: number, format: 'avif' | 'webp', file: string }[] = []
 
-    for (const master of walk(mastersDir).sort()) {
-      const name = relative(mastersDir, master).replace(/\\/g, '/').replace(/\.[^.]+$/, '')
-      if (!NAME_PATTERN.test(name)) {
-        throw new Error(`[images] "${relative(nuxt.options.rootDir, master)}": use lowercase letters, digits, hyphens and underscores in picture names.`)
-      }
+    async function register(name: string, input: Buffer) {
       if (manifest[name]) throw new Error(`[images] Two masters are named "${name}". Keep one.`)
-
-      const input = readFileSync(master)
       const hash = createHash('sha1').update(SETTINGS_VERSION).update(input).digest('hex').slice(0, 10)
       const { width, height } = await sharp(input).metadata()
-      if (!width || !height) throw new Error(`[images] Could not read the size of ${master}.`)
+      if (!width || !height) throw new Error(`[images] Could not read the size of ${name}.`)
 
       const widths = WIDTHS.filter(w => w < width)
       if (widths.length < WIDTHS.length) widths.push(width)
@@ -88,6 +95,16 @@ export default defineNuxtModule({
         }
       }
       manifest[name] = entry
+    }
+
+    for (const master of walk(mastersDir).sort()) {
+      const name = relative(mastersDir, master).replace(/\\/g, '/').replace(/\.[^.]+$/, '')
+      if (!NAME_PATTERN.test(name)) throw new Error(`[images] Invalid picture name: ${name}`)
+      const input = readFileSync(master)
+      await register(name, input)
+      for (const [view, region] of Object.entries(details[name] ?? {})) {
+        await register(`${name}-${view}`, await sharp(input).extract(region).png().toBuffer())
+      }
     }
 
     if (jobs.length) {

@@ -8,6 +8,8 @@ import { images } from '#build/ybx-images.mjs'
 const props = withDefaults(defineProps<{
   /** Name of the master without its extension, for example `flavorgpt/chat`. */
   name: string
+  /** Optional real crop for a narrow screen, encoded by the same pipeline. */
+  narrowName?: string
   alt: string
   /** The `sizes` attribute: how wide the picture is shown at each breakpoint. */
   sizes?: string
@@ -21,11 +23,13 @@ const props = withDefaults(defineProps<{
   imgClass: '',
 })
 
-const entry = computed(() => {
-  const found = (images as Record<string, typeof images[keyof typeof images]>)[props.name]
-  if (!found) throw new Error(`[Pic] No picture named "${props.name}" in content/images/.`)
+function lookup(name: string) {
+  const found = (images as Record<string, typeof images[keyof typeof images]>)[name]
+  if (!found) throw new Error(`[Pic] No picture named "${name}" in the image manifest.`)
   return found
-})
+}
+const entry = computed(() => lookup(props.name))
+const narrow = computed(() => props.narrowName ? lookup(props.narrowName) : undefined)
 
 const srcset = (variants: [number, string][]) => variants.map(([width, url]) => `${url} ${width}w`).join(', ')
 
@@ -37,6 +41,10 @@ const fallback = computed(() => {
 
 <template>
   <picture>
+    <template v-if="narrow">
+      <source media="(max-width: 41.99rem)" type="image/avif" :srcset="srcset(narrow.avif)" :sizes="sizes" :width="narrow.w" :height="narrow.h">
+      <source media="(max-width: 41.99rem)" type="image/webp" :srcset="srcset(narrow.webp)" :sizes="sizes" :width="narrow.w" :height="narrow.h">
+    </template>
     <source type="image/avif" :srcset="srcset(entry.avif)" :sizes="sizes">
     <source type="image/webp" :srcset="srcset(entry.webp)" :sizes="sizes">
     <img
