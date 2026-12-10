@@ -2,27 +2,44 @@
 
 ## What this is
 
-An editorial site for an enterprise engineering team. Visitors can read the entire service scope, follow an engineering example and see what they would operate after handover. The identity belongs in the masthead, footer and legal context; the design is about the work.
+The website of YBX Labs, an engineering practice with four services and four products of its own. It is written for a business leader deciding whether to bring YBX a project, so every page starts from the side of the person who runs the software and only then explains the engineering.
 
-The home page opens with a real FlavorGPT workspace crop. Its disclosure shows the administrator's corresponding model catalog. Services come before products. Keep native scrolling, an ordinary navigation bar and usable links with scripts disabled. The site does not use a graphics runtime.
+Three ideas hold the site together. Keep them when you change it.
+
+1. **Say it plainly, then show the work.** The home page says what YBX builds, offers one action ("Discuss a project"), and then shows one real product, Sayso, from both sides at once: the renter's phone at the signing step and an enlarged detail of the record staff open at the counter. The two pictures are placed so the signature sits on one line in both. Captions tell the story; the "Trace the signature" switch only lights the connection, so nothing depends on pressing it.
+2. **Business first, engineering second.** A service page reads in a fixed order: the situation, the problem, what the team gets, the decision, its limits, the signs the people running it watch for, and the handover. A product page leads with the situation it answers and names who each part is for.
+3. **Real pictures and examples are never confused.** Product pictures are real screens, credited, with demo data named. Engineering examples are set in type under the label "Illustrative example". The site has no invented clients, numbers, prices or endorsements.
+
+The look is graphite type on a pale stone ground, one typeface (Host Grotesk), and one accent, a deep burgundy, kept for actions and the current place in the navigation. Product pictures keep their own colors. Navigation is conventional, scrolling is native, and nothing moves until a visitor asks it to. Pages are pre-rendered and readable with scripts off. The company's name and mark identify the firm in the header, footer and icons; no part of the design is built on them.
 
 ## Editing the site
 
 | Area | Source and conventions |
 | --- | --- |
-| Home | `content/home.ts`, `app/pages/index.vue`, `WorkspaceFigure.vue`. Keep the annotation and screenshot together on narrow screens. |
-| Services | `content/services.ts`, `service-types.ts` and `app/pages/services/[slug].vue`. AI and ML, Web3 and Blockchain, Architecture Planning and Engineering, Open Source. Explain fit, technical choices, scope and handover. Label illustrative scenarios; never present them as engagements. |
-| Products | `content/products.ts`, `product-types.ts` and `app/pages/products/[slug].vue`. FlavorGPT and Sayso link to their public sites; FlavorAI and FlavorAI API offer a brief with that interest preselected. Use only evidenced product capabilities. |
-| About, Careers and Contact | `content/pages/`, `content/careers.ts`, `content/role-bodies.ts`. Roles have an application form. The merchant office and phone are shown on Contact. |
+| Home | `content/home.ts`, `app/pages/index.vue`, `app/components/home/SaysoPortrait.vue`. Sections in order, with the fragment each answers to: introduction (`#arrival`), the Sayso portrait (`#work`), four situations (`#build`), four products (`#products`, and each product's slug), the conversation (`#start`). The introduction has exactly one link. |
+| Sayso portrait | The two pictures and where each signature sits come from `content/images/sayso/` (see Pictures below). The alignment is arithmetic on those measurements in `SaysoPortrait.vue`; do not nudge it by hand. The switch is a checkbox styled with `:has()`: no script. On screens under 60rem two close crops are stacked. |
+| Services | `content/services.ts`, `service-types.ts`, `app/pages/services/[slug].vue`. AI and ML, Web3 and Blockchain, Architecture Planning and Engineering, Open Source: these four only. Each has `situation` (one sentence, in the client's words), `fit`, then `problem`, `outcome`, `decision`, `limits`, `watch` (signs and what each means) and `handover`. Say what a decision does not do as plainly as what it does. |
+| Products | `content/products.ts`, `product-types.ts`, `app/pages/products/[slug].vue`. FlavorGPT and Sayso link to their public sites; FlavorAI and FlavorAI API offer a brief with that interest preselected. A section may carry a real `screen`; an `exhibit` is either real pictures (`stills`, `workspace`) or a labeled example (`trace`, `request`). State only what the product's own site or the screenshots show, including its limits. |
+| Article frame | `ArticleSheet.vue` (head, optional picture, rows, closing, next page) and `ArticleRow.vue` (a numbered, named part). Service and product pages use nothing else for layout. `ServiceFigure.vue` and `ProductExhibit.vue` draw the illustrative examples. |
+| About, Careers and Contact | `content/pages/`, `content/careers.ts`, `content/role-bodies.ts`. Roles have an application form. The merchant office and phone are shown on Contact only. |
 | Project brief and forms | `/start?interest=<slug>`, `app/components/brief/`, `app/components/forms/`, `app/composables/useInquiry.ts`. Preserve source, validation, errors, retry, receipt and reference. |
 | Policies | `content/legal/` and `LegalPage.vue`. Preserve policy wording; it is not marketing copy. |
 | Payments | Keep gateway logic, query handling, default currency, callback and Turnstile behavior intact. Visual changes belong in `app/layouts/payment.vue`. See [PAYMENT_SETUP.md](PAYMENT_SETUP.md). |
-| Navigation and layout | `app/components/site/`, `layouts/default.vue` and `ArticleSheet.vue`. Native links and mobile menu; newsprint serif titles, readable sans body, paper and blue annotations in `app/assets/css/main.css`. Do not hide essential article text in disclosures. |
-| Discovery | `content/index.ts` supplies `listPages()`, sitemap and `llms.txt`; `usePageSeo` controls titles, canonicals, indexing and share cards. Keep retired paths redirecting and inbound home fragments resolving to their original subject. |
+| Navigation and layout | `app/components/site/` and `layouts/default.vue`. The header stays in view; the footer lists every service, product and company page. Native links and a `<details>` phone menu. |
+| Style | `app/assets/css/main.css` holds the tokens (`--ground`, `--ink`, `--muted`, `--line`, `--accent` and so on) and the shared classes (`.wrap`, `.eyebrow`, `.display-title`, `.section-title`, `.lead`, `.btn`, `.text-link`, form classes). Components use the tokens, never a literal color, and the accent only for something a visitor can act on. |
+| Discovery | `content/index.ts` supplies `listPages()`, the sitemap and `llms.txt`; `usePageSeo` controls titles, canonicals, indexing and share cards. Keep retired paths redirecting and inbound home fragments resolving to their original subject. |
 
-Use the typed catalog through `#content`. Long descriptions and policies are loaded from `content/bodies.ts`. Keep each content file's provenance accurate. Do not invent clients, endorsements, metrics or prices. Explain with enough prose to make a decision understandable: there is no one-screen limit or word budget.
+Use the typed catalog through `#content`. Long descriptions and policies are loaded from `content/bodies.ts`. Keep each content file's `provenance` note accurate. Global positioning: no prices, no currency amounts and no local-market details in copy; US spelling. Write enough for a decision to be understood, and no more: there is no one-screen limit and no word quota.
 
-Use `<Pic name="flavorgpt/chat" alt="..." sizes="..." />` for screenshots. Add the original to `content/images/` and its source to `sources.json`. Build-time modules encode responsive AVIF/WebP and collect the inline icons the app uses. Use `npm run share-images` after changing share art or the public page list; commit the generated JPEGs and payment backdrop. No screenshot is evidence of current usage counts or service levels.
+### Pictures
+
+Masters live in `content/images/` and every one is listed with its origin in `content/images/sources.json`. Use `<Pic name="flavorgpt/chat" alt="..." sizes="..." />`; build-time modules encode responsive AVIF/WebP and collect the inline icons the app uses.
+
+- **Sayso stills.** `npm run sayso-captures` retakes the four pictures from the product film on Sayso's public home page (it needs Chrome; set `CHROME_PATH` to use an installed one) and rewrites `content/images/sayso/geometry.json`: the crops the image module cuts (`sayso/record-detail`, `sayso/signing-close`) and where the signature sits in each picture. The film's people and shop are Sayso's demo data; wherever a still appears, the credit line says so. Restart the dev server after a retake.
+- **Crops.** A crop becomes a picture named `<master>-<crop>`. FlavorGPT's are listed in `modules/images.ts`; a folder's `geometry.json` can supply its own.
+- **Share images and icons.** `npm run share-images` redraws `public/og/` (one 1200 × 630 JPEG per public page), the payment backdrop and the site icons, in the site's typeface from `scripts/fonts/`. Run it after changing a title, a situation, the page list or the palette, and commit the results.
+
+No picture is evidence of usage counts or service levels, and none is recreated or retouched: a crop, a mask around a handset and a mark laid over a picture are the only changes made.
 
 ## Running and checking
 
@@ -30,9 +47,9 @@ Node 22.22.3 or newer supported LTS; `npm ci`, then `npm run dev`. Nuxt 4 / Vue 
 
 - `npm run content:audit`: regenerate [the source register](docs/content-audit.md).
 - `npm run check`: lint, type-check, unit tests (catalog, content sources, intake and server) and verify the source register.
-- `npm run test:e2e`: production-like build and Playwright, including page discovery, keyboard and phone navigation, native annotations, forms with a signed mock webhook, payment routes, responsive overflow and accessibility.
+- `npm run test:e2e`: production-like build and Playwright, on a desktop and a phone. `tests/e2e/editorial.spec.ts` runs with scripts off and checks what a visitor must be able to read and do without them: one action in the introduction, the Sayso outcome from two pictures and their captions with the switch untouched, both signatures on one line, the switch from the keyboard, and the reading order of every service and product page. The other specs cover page discovery, keyboard and phone navigation, forms with a signed mock webhook, payment routes, widths from 320 to 1920 px and accessibility.
 - `npm run preview`, then `npm run smoke -- http://localhost:8787`: local Workers runtime. `npm run deploy -- --dry-run` validates the deployment bundle without uploading it.
-- Assess the actual typography, reading order and screenshot crop in a browser. Check from 320 px up, with reduced motion and keyboard only. `html[data-app-ready]` is for interactive tests, not for gating content.
+- Look at the result in a browser, on a desktop and a phone: the typography, the reading order and how the two Sayso pictures sit together. Check from 320 px up, with reduced motion and with the keyboard only. `html[data-app-ready]` is for interactive tests, not for gating content.
 
 Deep-link queries need care: a prerendered page hydrates without its original query. Use `loadedUrl()` or watch the route for `interest` and attribution. On Workers use manual redirect handling for the webhook; `fetch` with `redirect: 'error'` is not supported there. Do not commit a D1 ID to the shared Wrangler file: `npm run deploy` resolves the correct binding for its target.
 

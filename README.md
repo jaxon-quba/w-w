@@ -2,7 +2,7 @@
 
 The website of [YBX Labs](https://ybxlabs.com): engineering services, product articles, careers, project inquiries and payments.
 
-The homepage pairs a real FlavorGPT workspace detail with its corresponding administrator view. Service articles explain when to engage, a technical decision and what the operating team takes over; product articles separate public products from those available by inquiry.
+The home page says what YBX builds and then shows one product, Sayso, from both sides at once: the renter's phone at the signing step, and the record staff open at the counter. Service pages start with the situation a client is in, then the engineering decision, its limits and what the client takes over. Product pages show real screens where they exist and keep illustrative examples labeled.
 
 Built with Nuxt 4, Vue 3, Tailwind CSS 4 and TypeScript. Pages are rendered ahead of time and served as static files; a Cloudflare Worker runs the API and keeps inquiries in D1. Content is typed files in `content/`, with no CMS.
 
@@ -34,7 +34,8 @@ It can also be run from GitHub (Actions, "Deploy to Cloudflare", Run workflow) o
 ```bash
 npm run check        # lint, types, unit tests, content audit
 npm run test:e2e     # browser tests on a desktop and a phone, with accessibility checks
-npm run share-images # regenerate page share images and the payment backdrop
+npm run share-images # redraw the page share images, the payment backdrop and the site icons
+npm run sayso-captures # retake the Sayso stills from its public product film (needs Chrome)
 ```
 
 ## Where things are
