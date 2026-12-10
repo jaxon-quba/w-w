@@ -14,7 +14,8 @@ export const services: Service[] = [
     slug: 'ai-ml',
     name: 'AI and Machine Learning',
     short: 'AI and ML',
-    summary: 'When an answer depends on your own documents, a model alone isn’t enough. We connect it to the right sources and help your team test whether an answer is supported.',
+    summary: 'Context-aware AI workflows and large-scale model integrations, built on your data and operated by your team.',
+    fit: 'When an answer depends on your own documents, a model alone isn’t enough. We connect it to the right sources and help your team test whether an answer is supported.',
     lead: 'A model can write a convincing reply from last year’s manual. We build AI workflows around the sources a person is allowed to see, the tools a model may use, and the evidence a reviewer needs before acting on its output.',
     scope: {
       heading: 'Scope: models, sources and tools',
@@ -26,7 +27,7 @@ export const services: Service[] = [
     decisions: {
       heading: 'Trace an error to its source',
       paragraphs: [
-        'Before comparing models, collect requests with answers a reviewer has checked. Include an obsolete document, a restricted document and a request the collection cannot answer. Inspect the retrieved passage separately from the reply. Finding the wrong revision needs a different fix from misreading the right one.',
+        'Before comparing models, build a set of requests with a reviewer. Include a manual and its replacement, a useful passage the reader lacks permission to see, and a request that no document answers. Check the retrieved evidence separately from the reply. Selecting the wrong revision needs a different fix from misreading the right one.',
         'Compare response time and usage alongside answer quality. A smaller model might handle ticket labels well but struggle to reconcile two manuals. Two models can also agree on a claim that neither manual supports. Decide where the workflow should stop and hand the material to a person; your team remains responsible for verifying outputs.',
       ],
     },
@@ -39,13 +40,13 @@ export const services: Service[] = [
     },
     example: {
       kind: 'source-check',
-      title: 'Two sources, one import instruction',
-      context: 'A support writer needs to tell a customer which file to upload. Two documents mention the importer.',
+      title: 'A released guide and a draft',
+      context: 'A support writer is preparing instructions for restoring an archived folder. Two documents describe different permissions.',
       sources: [
-        { label: 'Import guide, §2 · Released', text: 'The batch importer accepts CSV files.' },
-        { label: 'Planning note · Draft', text: 'Spreadsheet uploads are planned for a later release.' },
+        { label: 'Operator guide, §2 · Released', text: 'Only a workspace owner can restore an archived folder.' },
+        { label: 'Planning note · Draft', text: 'Editors will be able to restore folders in a future release.' },
       ],
-      result: { label: 'Reply for review', text: 'Save the file as CSV before uploading it (Import guide, §2).' },
+      result: { label: 'Reply for review', text: 'Contact the workspace owner to restore the folder (Operator guide, §2).' },
     },
     briefNote: 'Describe a recurring task, who may see its source material, and a wrong answer that would matter. A redacted input and the output you would accept are useful starting points.',
     shownBy: 'flavorai',
@@ -58,7 +59,8 @@ export const services: Service[] = [
     slug: 'web3',
     name: 'Web3 and Blockchain',
     short: 'Web3',
-    summary: 'If a contract releases funds, the application needs to know when a transfer is final. We design and audit the contract alongside the systems that act on it.',
+    summary: 'Secure, high-throughput blockchain architecture and decentralized finance applications for real operations.',
+    fit: 'If a contract releases funds, the application needs to know when a transfer is final. We design and audit the contract alongside the systems that act on it.',
     lead: 'A wallet can show a transaction hash while a transfer is still pending. We design the contract, application and node services together so an operator can distinguish an approval from a change that has actually settled on the ledger.',
     scope: {
       heading: 'Scope: the contract and the systems around it',
@@ -71,13 +73,13 @@ export const services: Service[] = [
       heading: 'Define when a release counts',
       paragraphs: [
         'Submission is not inclusion, and inclusion is not successful execution. On some networks even a block containing a successful release can be replaced before it becomes final. Choose the settlement rule alongside the business action it authorizes. An application can display a pending transfer without marking an invoice paid.',
-        'Review the permitted signing roles and the contract’s behavior on both approved and rejected releases. At the application boundary, consider a node that is behind the network: its last known balance may be accurate for an old block. Contract review and node monitoring answer different problems, and neither removes the risk of a third-party protocol.',
+        'Review the permitted signing roles and the contract’s behavior on both approved and rejected releases. At the application boundary, consider a node that is behind the network: its last known balance may be accurate for an old block. A clean review of the release rules says little about a stale node or a separate contract the application calls.',
       ],
     },
     handover: {
       heading: 'Handover: follow one transaction',
       paragraphs: [
-        'A handover for an escrow application could include the reviewed contract version, addresses paired with their networks, audit findings and instructions for tracing an approval to the corresponding event. With that record, an operator can distinguish a rejected call from a missing event or a node that has stopped catching up.',
+        'An address alone is easy to misread. A deployment record can pair each address with its network and reviewed code version, and link to unresolved audit findings. For the escrow example, handover should let an operator start with an approval, find the expected release event and check whether the node reporting it is caught up.',
         'Document which roles can sign, without putting signing keys in the handover. Your team secures its credentials and private keys. Node maintenance and any service level are matters for the project agreement; the [blockchain terms](/terms-conditions) explain the limits around irreversible transactions and third-party protocols.',
       ],
     },
@@ -102,7 +104,8 @@ export const services: Service[] = [
     slug: 'architectural-planning',
     name: 'Architecture Planning and Engineering',
     short: 'Architecture',
-    summary: 'When a long-running job slows down ordinary requests, the bottleneck may not be the code that looks busy. We trace the request, design the boundaries and define what operators should measure.',
+    summary: 'Multi-threaded backend systems designed for high concurrency, security and growth without friction.',
+    fit: 'When a long-running job slows down ordinary requests, the bottleneck may not be the code that looks busy. We trace the request, design the boundaries and define what operators should measure.',
     lead: 'A saturated database and a busy processor can both look like a slow request from the outside. We plan and build backends by following the request through the system: where it waits, which data it may reach and what must finish before the user gets a response.',
     scope: {
       heading: 'Scope: service boundaries through deployment',
@@ -114,14 +117,14 @@ export const services: Service[] = [
     decisions: {
       heading: 'Separate waiting from doing the work',
       paragraphs: [
-        'Moving a long export into a queue lets a web request return sooner. It does not make the export cheaper to run. Save the job before telling the caller it was accepted. Carry the requesting account’s access limits into the worker, and check access again when someone downloads the file.',
+        'Moving a long export into a queue lets a web request return sooner. It does not make the export cheaper to run. Save the job before acknowledging it. A worker might finish writing the file and stop before marking the job complete; decide how its replacement will recognize that file. Check access when building the export and again at download.',
         'Choose a limit on simultaneous exports that leaves room for interactive queries. Compare the age of the oldest queued job, the time workers wait for database connections and the response time for an ordinary read. Adding workers can shorten the queue, or it can move the same queue into the database.',
       ],
     },
     handover: {
       heading: 'Handover: the assumptions behind the limits',
       paragraphs: [
-        'For this design, a useful handover would pair the service map and deployment configuration with the workload used to choose the worker limit. Include the steps to release and revert a compatible build, and the readings that would justify changing the limit. A new operator needs more than a number in a configuration file.',
+        'Keep the original workload beside the chosen worker limit. For the export design, the handover could pair the service map and deployment configuration with the steps to release or revert a compatible build. Record the readings that would justify changing the limit; a new operator needs more than a number in a configuration file.',
         'An acceptance exercise could restart a worker during an export, retry the original request and check that the requester can retrieve one completed file while another account cannot. A throughput or recovery target needs a workload, an environment and an acceptance test in the agreed scope.',
       ],
     },
@@ -146,7 +149,8 @@ export const services: Service[] = [
     slug: 'open-source',
     name: 'Open Source',
     short: 'Open source',
-    summary: 'A dependency may be almost right, except for one behavior your product needs. We compare adopting it unchanged, contributing a fix and maintaining your own version.',
+    summary: 'Open-source software adopted safely: selection, security and license audits, custom changes and long-term maintenance.',
+    fit: 'A dependency may be almost right, except for one behavior your product needs. We compare adopting it unchanged, contributing a fix and maintaining your own version.',
     lead: 'Adopting a library also means adopting its release schedule, its dependencies and the terms on which it can be used. We help teams select, review and adapt open-source software, including deciding when to leave the upstream code alone.',
     scope: {
       heading: 'Scope: the version you intend to ship',
@@ -165,7 +169,7 @@ export const services: Service[] = [
     handover: {
       heading: 'Handover: make the next upgrade possible',
       paragraphs: [
-        'For a modified dependency, handover material could include the exact release and patch, build instructions, a dependency and license inventory, and the regression file that shows whether the patch is still needed. A future maintainer should be able to rebuild the version in use without reconstructing the decision from old messages.',
+        'The next maintainer should be able to rebuild the version in use without reconstructing the decision from old messages. For a modified dependency, the handover could name the exact release, preserve the patch and its regression file, and include build instructions and a dependency and license inventory.',
         'Where ongoing maintenance is in scope, name who watches upstream releases, who prepares a candidate build and who authorizes deployment. Testing an upstream release without the local patch is part of that work. A custom modification does not replace the licenses on the underlying software.',
       ],
     },

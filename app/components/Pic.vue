@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<{
   /** Classes for the <img> element. */
   imgClass?: string
 }>(), {
+  narrowName: undefined,
   sizes: '100vw',
   eager: false,
   imgClass: '',

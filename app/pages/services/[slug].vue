@@ -67,17 +67,23 @@ useStructuredData([
     </template>
 
     <template #aside>
-      <p class="eyebrow">For your project brief</p>
-      <p>{{ service.briefNote }}</p>
-      <NuxtLink :to="brief" class="text-link">Open the project brief</NuxtLink>
+      <div class="article-note">
+        <h2>For your project brief</h2>
+        <p>{{ service.briefNote }}</p>
+        <NuxtLink :to="brief" class="text-link">Open the project brief</NuxtLink>
+      </div>
     </template>
   </ArticleSheet>
 </template>
 
 <style scoped>
 .service-paragraph :deep(a) {
-  color: #193e80;
+  color: var(--blue);
   text-decoration: underline;
-  text-underline-offset: 0.15em;
+  text-underline-offset: 0.21em;
+}
+
+.service-paragraph :deep(a:hover) {
+  text-decoration-thickness: 2px;
 }
 </style>

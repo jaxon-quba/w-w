@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
 import { addTemplate, addTypeTemplate, defineNuxtModule, useLogger } from '@nuxt/kit'
-import sharp from 'sharp'
+import sharp, { type Region } from 'sharp'
 
 /**
  * Pictures.
@@ -23,7 +23,7 @@ const NAME_PATTERN = /^[a-z0-9][a-z0-9/_-]*$/
 
 // Coordinates in the original 3840 × 2160 product captures. Narrow art
 // direction keeps the actual selector and status cells legible on a phone.
-const details: Record<string, Record<string, sharp.Region>> = {
+const details: Record<string, Record<string, Region>> = {
   'flavorgpt/chat': {
     'detail': { left: 1472, top: 690, width: 1500, height: 824 },
     'mobile': { left: 2080, top: 950, width: 832, height: 570 },

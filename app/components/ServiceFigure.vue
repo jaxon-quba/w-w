@@ -28,10 +28,8 @@ defineProps<{ example: Service['example'] }>()
     <ol v-else-if="example.kind === 'settlement'" class="exhibit-states" role="list">
       <li v-for="(state, index) in example.states" :key="state.label">
         <span class="exhibit-ordinal" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-        <div>
-          <strong>{{ state.label }}</strong>
-          <p>{{ state.text }}</p>
-        </div>
+        <strong>{{ state.label }}</strong>
+        <p>{{ state.text }}</p>
       </li>
     </ol>
 
@@ -72,19 +70,17 @@ defineProps<{ example: Service['example'] }>()
 
 <style scoped>
 .service-exhibit {
-  --exhibit-blue: #193e80;
-  --exhibit-rule: #c4c7ca;
   box-sizing: border-box;
   container-type: inline-size;
   inline-size: 100%;
   min-inline-size: 0;
   margin: 0;
   padding: clamp(1rem, 2.4vw, 1.65rem);
-  border-block: 2px solid var(--exhibit-blue);
-  border-block-end: 1px solid var(--exhibit-rule);
-  background: #f8f6f1;
-  color: #242824;
-  font: normal 0.96rem/1.5 var(--sans, system-ui, sans-serif);
+  border-block-start: 2px solid var(--blue);
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: normal 0.96rem/1.5 var(--sans);
   overflow-wrap: anywhere;
 }
 
@@ -99,8 +95,8 @@ defineProps<{ example: Service['example'] }>()
 
 .exhibit-label,
 .service-exhibit dt {
-  color: var(--exhibit-blue);
-  font: 650 0.75rem/1.4 var(--sans, system-ui, sans-serif);
+  color: var(--blue);
+  font: 650 0.75rem/1.4 var(--sans);
   letter-spacing: 0.075em;
   text-transform: uppercase;
 }
@@ -108,8 +104,13 @@ defineProps<{ example: Service['example'] }>()
 .exhibit-title {
   display: block;
   margin-block-start: 0.45rem;
-  font: 400 clamp(1.55rem, 1.27rem + 0.8vw, 2.1rem)/1.12 var(--serif, Georgia, serif);
+  font: 400 clamp(1.55rem, 1.27rem + 0.8vw, 2.1rem)/1.12 var(--serif);
   text-wrap: balance;
+}
+
+.exhibit-context,
+.exhibit-conclusion dd {
+  max-inline-size: 64ch;
 }
 
 .service-exhibit .exhibit-context {
@@ -127,7 +128,7 @@ defineProps<{ example: Service['example'] }>()
 .exhibit-states li,
 .exhibit-fixture {
   padding-block: 0.7rem;
-  border-block-start: 1px solid var(--exhibit-rule);
+  border-block-start: 1px solid var(--line);
 }
 
 .service-exhibit dd {
@@ -135,24 +136,29 @@ defineProps<{ example: Service['example'] }>()
 }
 
 .exhibit-sources q {
-  font: 400 1.16rem/1.3 var(--serif, Georgia, serif);
+  font: 400 1.16rem/1.3 var(--serif);
 }
 
 .service-exhibit .exhibit-conclusion {
   margin-block-start: 0.7rem;
   padding-inline-start: 0.9rem;
-  border-inline-start: 2px solid var(--exhibit-blue);
+  border-inline-start: 2px solid var(--blue);
 }
 
 .exhibit-states li {
   display: grid;
   grid-template-columns: 1.8rem minmax(0, 1fr);
-  gap: 0.45rem;
+  gap: 0.15rem 0.45rem;
+  align-items: baseline;
+}
+
+.exhibit-states p {
+  grid-column: 2;
 }
 
 .exhibit-ordinal {
-  color: var(--exhibit-blue);
-  font: italic 1.15rem/1.35 var(--serif, Georgia, serif);
+  color: var(--blue);
+  font: italic 1.15rem/1.35 var(--serif);
   font-variant-numeric: tabular-nums;
 }
 
@@ -164,11 +170,11 @@ defineProps<{ example: Service['example'] }>()
 
 .exhibit-arrow {
   margin-inline-end: 0.28rem;
-  color: var(--exhibit-blue);
+  color: var(--blue);
 }
 
 .exhibit-fixture samp {
-  color: var(--exhibit-blue);
+  color: var(--blue);
   font: 500 1.45rem/1.25 ui-monospace, monospace;
 }
 
@@ -178,14 +184,25 @@ defineProps<{ example: Service['example'] }>()
     gap: 1.25rem;
   }
 
-  .exhibit-register > div {
+  .exhibit-register > div,
+  .exhibit-paths > div {
+    display: grid;
     grid-template-columns: 8rem minmax(0, 1fr);
     gap: 0.85rem;
     align-items: baseline;
   }
 
-  .exhibit-register dd {
+  .exhibit-register dd,
+  .exhibit-paths dd {
     margin: 0;
+  }
+
+  .exhibit-states li {
+    grid-template-columns: 2rem 6.25rem minmax(0, 1fr);
+  }
+
+  .exhibit-states p {
+    grid-column: 3;
   }
 }
 </style>

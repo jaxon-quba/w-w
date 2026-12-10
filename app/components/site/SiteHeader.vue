@@ -34,7 +34,7 @@ watch(() => route.fullPath, () => closeMenu())
       <NuxtLink to="/" class="wordmark" aria-label="YBX Labs home" @click="closeMenu()"><LogoFull /></NuxtLink>
       <nav class="wide-nav" aria-label="Primary">
         <NuxtLink v-for="item in links" :key="item.href" v-slot="{ href, navigate }" :to="item.href" custom>
-          <a :href="href" :aria-current="current(item.href)" @click="navigate">{{ item.label }}</a>
+          <a :href="href ?? item.href" :aria-current="current(item.href)" @click="navigate">{{ item.label }}</a>
         </NuxtLink>
       </nav>
       <NuxtLink to="/start" class="header-project">Discuss a project <Icon name="ph:arrow-up-right" /></NuxtLink>
@@ -42,7 +42,7 @@ watch(() => route.fullPath, () => closeMenu())
         <summary>Menu <Icon name="ph:list" /></summary>
         <nav aria-label="Mobile">
           <NuxtLink v-for="item in links" :key="item.href" v-slot="{ href, navigate }" :to="item.href" custom>
-            <a :href="href" :aria-current="current(item.href)" @click="closeMenu(); navigate($event)">{{ item.label }}</a>
+            <a :href="href ?? item.href" :aria-current="current(item.href)" @click="closeMenu(); navigate($event)">{{ item.label }}</a>
           </NuxtLink>
           <NuxtLink to="/start" class="phone-project" @click="closeMenu()">Discuss a project <Icon name="ph:arrow-up-right" /></NuxtLink>
         </nav>
