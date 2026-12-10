@@ -2,33 +2,56 @@ import type { Provenance, Seo } from '../types'
 
 export const provenance: Provenance = {
   status: 'mixed',
-  source: 'https://ybxlabs.com/about-us, /terms-conditions, /privacy-policy',
-  note: 'Facts carried from the previous About page and the policies, in new and much shorter wording. Nothing here is a new promise.',
+  source: 'https://ybxlabs.com/about-us, /products, /terms-conditions, /privacy-policy',
+  note: 'New editorial copy based on the company’s published work. The descriptions of ownership, licensing and client data follow the terms and privacy policy.',
 }
 
-export const about = {
+export const aboutPage = {
   seo: {
     title: 'About YBX Labs',
-    description:
-      'YBX Labs builds technology infrastructure for companies: AI, Web3 and the backends under them, as products of its own and as client work. Formerly YesbhautikX.',
+    description: 'Meet the remote-first engineering team behind FlavorAI and Sayso. Learn what YBX Labs builds with clients and how we handle ownership and data.',
   } satisfies Seo,
 
-  label: 'About',
-  ask: 'Is it one team, from the first line to the last?',
-  because: 'YBX Labs builds AI, Web3 and backend systems for companies. The engineers who make our own products are the ones who build yours.',
+  label: 'About YBX Labs',
+  title: 'The engineers behind the products.',
+  lead: 'We build software for other teams and run products of our own. The people who decide how a request moves through FlavorAI bring that same experience to a client’s backend.',
 
-  facts: [
-    { label: 'Before', value: 'YesbhautikX. The Y was always for yes.' },
-    { label: 'Where', value: 'Remote-first.' },
-    { label: 'Products', value: 'FlavorAI, FlavorAI API, FlavorGPT, Sayso.' },
-    { label: 'Contracts', value: 'Every engagement runs on a signed Statement of Work.' },
-    { label: 'Ownership', value: 'On full payment, what we build for you is yours.' },
-    { label: 'Your data', value: 'Never sold. Never used to train public models.' },
+  workTitle: 'Two examples from our own work',
+  work: [
+    {
+      name: 'FlavorAI API',
+      description: 'A team can switch AI providers without rewriting every application. The API speaks the OpenAI format and runs on the team’s own servers.',
+      href: '/products/flavorai-api',
+    },
+    {
+      name: 'Sayso',
+      description: 'At a rental counter, the hard part is getting an agreement signed while the customer is standing there. Sayso lets them verify their identity and sign from their phone.',
+      href: '/products/sayso',
+    },
   ],
 
-  principles: [
-    'No hype. If a simpler system solves it, we build the simpler system.',
-    'Performance is the product.',
-    'Security is engineering, not paperwork.',
+  practiceTitle: 'Working with us',
+  practiceLead: 'Our client work spans AI and machine learning, Web3, backend architecture and open-source software. A project can start with one decision: which model to use, what to keep on your servers, or how to make an existing service handle more traffic.',
+  terms: [
+    {
+      title: 'Agree on the work',
+      description: 'For custom work, a statement of work or enterprise agreement sets out the deliverables, schedule and any service commitments.',
+      link: 'Scope of services',
+      href: '/terms-conditions#2-scope-of-services',
+    },
+    {
+      title: 'Know what you own',
+      description: 'On full payment, you own the custom deliverables named in your agreement. Our existing products and frameworks are licensed separately.',
+      link: 'Intellectual property terms',
+      href: '/terms-conditions#3-intellectual-property-rights',
+    },
+    {
+      title: 'Keep control of your data',
+      description: 'You keep ownership of the data you bring to a project. We don’t sell personal or enterprise data, or use private client data to train public models.',
+      link: 'How we use your information',
+      href: '/privacy-policy#3-how-we-use-your-information',
+    },
   ],
 }
+
+export { aboutPage as about }

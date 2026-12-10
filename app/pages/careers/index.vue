@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { careersPage as copy, listRoles, site } from '#content'
 
-/** Careers: are we hiring, and for what. The flock flies a V with one place open per role. */
 const roles = listRoles()
 const config = useRuntimeConfig().public
 const { canonical } = usePageSeo(copy.seo)
@@ -14,134 +13,125 @@ useStructuredData({
   'description': copy.seo.description,
   'isPartOf': { '@id': `${config.siteUrl}/#website` },
 })
-
-const { said, world } = useStation('careers')
-onMounted(() => world.setOpenRoles(roles.length))
 </script>
 
 <template>
-  <OneScreen still="careers" :label="copy.label" :kind="site.workingModel" :ask="copy.ask" :because="copy.because" :said="said">
-    <p class="actions">
-      <a href="#roles" class="btn btn-orange">
-        {{ roles.length }} open {{ roles.length === 1 ? 'role' : 'roles' }} <Icon name="ph:arrow-down" class="btn-arrow" />
-      </a>
-    </p>
+  <article class="careers-page wrap">
+    <header class="careers-hero">
+      <p class="eyebrow">{{ copy.label }}</p>
+      <h1 class="display-title">{{ copy.title }}</h1>
+      <p class="lead">{{ copy.lead }}</p>
+      <div class="actions">
+        <a href="#roles" class="btn">View open roles <Icon name="ph:arrow-down" /></a>
+        <a href="#applying" class="text-link">How to apply</a>
+      </div>
+    </header>
 
-    <template #below>
-      <section id="roles" class="below">
-        <div class="wrap">
-          <ul class="roles">
-            <li v-for="(role, index) in roles" :key="role.slug" data-rise :style="{ '--i': index % 4 }">
-              <NuxtLink :to="`/careers/${role.slug}`" class="role-row">
-                <span class="t-label text-ink-3">{{ String(index + 1).padStart(2, '0') }}</span>
-                <span class="role-title">{{ role.title }}</span>
-                <span class="role-meta t-label">{{ role.department }} · {{ role.employmentType }} · {{ role.location }}</span>
-                <Icon name="ph:arrow-right" class="role-arrow" />
-              </NuxtLink>
-            </li>
-          </ul>
+    <section id="roles" aria-labelledby="roles-heading">
+      <div class="roles-heading">
+        <h2 id="roles-heading">Open roles</h2>
+        <span>{{ roles.length }} {{ roles.length === 1 ? 'opening' : 'openings' }}</span>
+      </div>
+      <ul v-if="roles.length" class="roles-list">
+        <li v-for="role in roles" :key="role.slug">
+          <NuxtLink :to="`/careers/${role.slug}`" class="role-row" :data-role="role.slug">
+            <div class="role-info">
+              <h3>{{ role.title }}</h3>
+              <p>{{ role.department }}</p>
+            </div>
+            <span class="role-meta">{{ role.location }} · {{ role.employmentType }}</span>
+            <Icon name="ph:arrow-right" class="role-arrow" />
+          </NuxtLink>
+        </li>
+      </ul>
+      <p v-else class="reading-body">There are no open roles listed right now.</p>
+    </section>
 
-          <div class="apply">
-            <ol class="apply-steps">
-              <li v-for="(step, index) in copy.steps" :key="step" data-rise :style="{ '--i': index }">
-                <span class="t-label text-ink-3">{{ String(index + 1).padStart(2, '0') }}</span>
-                <p>{{ step }}</p>
-              </li>
-            </ol>
-            <p class="t-body text-ink-2" data-rise>
-              {{ copy.open }}
-              <a :href="`mailto:${site.contact.email}`" class="link">{{ site.contact.email }}</a>
-            </p>
-          </div>
-        </div>
-      </section>
-    </template>
-  </OneScreen>
+    <section id="applying" class="application-guide" aria-labelledby="applying-heading">
+      <h2 id="applying-heading">{{ copy.applyTitle }}</h2>
+      <div class="reading-body">
+        <p>{{ copy.applyGuide }}</p>
+        <p>{{ copy.optionalGuide }}</p>
+        <p>{{ copy.open }} <a :href="`mailto:${site.contact.email}`" class="text-link">{{ site.contact.email }}</a></p>
+      </div>
+    </section>
+  </article>
 </template>
 
-<style>
-.roles {
-  border-top: 1.5px solid var(--color-ink);
+<style scoped>
+.careers-page {
+  padding-block: clamp(3rem, 7vw, 7rem);
 }
-
+.careers-hero h1 {
+  max-width: 17ch;
+  margin-block: 0.6rem 1.25rem;
+}
+.careers-hero .lead {
+  max-width: 57ch;
+}
+.careers-hero .actions {
+  margin-top: 1.75rem;
+}
+#roles,
+.application-guide {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  scroll-margin-top: 6rem;
+}
+.careers-page h2 {
+  font: normal clamp(2rem, 3.8vw, 3.5rem)/1.1 var(--serif);
+}
+.roles-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--blue);
+}
+.roles-heading span,
+.role-info p,
+.role-meta {
+  color: var(--muted);
+  font-size: 0.925rem;
+}
+.roles-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .role-row {
   display: grid;
-  grid-template-columns: 2rem 1fr auto;
-  grid-template-areas: "no title arrow" ". meta meta";
-  align-items: baseline;
-  gap: 0.3rem 1rem;
-  padding: 1.1rem 0;
-  border-bottom: 1px solid var(--color-rule-strong);
-  transition: padding 0.3s var(--ease-out), box-shadow 0.2s;
+  grid-template: "info arrow" auto "meta arrow" auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding-block: 1.4rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
 }
-
-.role-row > :first-child {
-  grid-area: no;
+.role-info { grid-area: info; }
+.role-info h3 {
+  margin-bottom: 0.35rem;
+  font: normal clamp(1.4rem, 2.4vw, 2rem)/1.2 var(--serif);
 }
-
-.role-title {
-  grid-area: title;
-  font-size: clamp(1.3rem, 1.1rem + 1vw, 1.9rem);
-  font-weight: 640;
-  font-stretch: 78%;
-  line-height: 1.05;
+.role-meta { grid-area: meta; }
+.role-arrow { grid-area: arrow; color: var(--blue); }
+.role-row:is(:hover, :focus-visible) h3 {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
-
-.role-meta {
-  grid-area: meta;
-  color: var(--color-ink-3);
-}
-
-.role-arrow {
-  grid-area: arrow;
-  align-self: center;
-  font-size: 1.2rem;
-  transition: transform 0.3s var(--ease-out);
-}
-
-.role-row:hover,
-.role-row:focus-visible {
-  padding-left: 0.9rem;
-  box-shadow: inset 3px 0 0 var(--color-orange);
-}
-
-.role-row:hover .role-arrow {
-  transform: translateX(4px);
-}
-
-@media (min-width: 56rem) {
-  .role-row {
-    grid-template-columns: 2rem minmax(0, 1.2fr) minmax(0, 1fr) auto;
-    grid-template-areas: "no title meta arrow";
-  }
-}
-
-.apply {
-  display: grid;
-  gap: 2rem;
-  margin-top: 4rem;
-}
-
-.apply-steps {
+.application-guide {
   display: grid;
   gap: 1.5rem;
+  padding-block: 2rem;
+  border-top: 1px solid var(--line);
 }
-
-.apply-steps li {
-  display: grid;
-  gap: 0.4rem;
-  max-width: 20rem;
+.application-guide .reading-body {
+  max-width: 62ch;
 }
-
-.apply-steps p {
-  font-weight: 520;
-  line-height: 1.35;
-}
-
-@media (min-width: 56rem) {
-  .apply-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem;
-  }
+.application-guide p + p { margin-top: 1rem; }
+@media (min-width: 48rem) {
+  .role-row { grid-template: "info meta arrow" auto / minmax(0, 1fr) minmax(11rem, 0.42fr) auto; }
+  .application-guide { grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr); }
 }
 </style>

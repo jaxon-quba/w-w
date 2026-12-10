@@ -1,105 +1,146 @@
 <script setup lang="ts">
-import { aboutPage as about, site } from '#content'
+import { aboutPage as copy, site } from '#content'
 
-/** About: one question, the answer, and the facts. */
 const config = useRuntimeConfig().public
-const { canonical } = usePageSeo(about.seo)
+const { canonical } = usePageSeo(copy.seo)
 
 useStructuredData({
   '@type': 'AboutPage',
   '@id': `${canonical}#webpage`,
   'url': canonical,
-  'name': about.seo.title,
-  'description': about.seo.description,
+  'name': copy.seo.title,
+  'description': copy.seo.description,
   'isPartOf': { '@id': `${config.siteUrl}/#website` },
   'about': { '@id': `${config.siteUrl}/#organization` },
 })
-
-const { said } = useStation('about')
 </script>
 
 <template>
-  <OneScreen still="about" :label="about.label" :kind="site.name" :ask="about.ask" :because="about.because" :said="said">
-    <p class="actions">
-      <NuxtLink to="/start" class="btn btn-orange">
-        Start a project <Icon name="ph:arrow-right" class="btn-arrow" />
-      </NuxtLink>
-      <NuxtLink to="/careers" class="go">
-        Careers <Icon name="ph:arrow-right" />
-      </NuxtLink>
-    </p>
-
-    <template #below>
-      <section class="below">
-        <div class="wrap about-grid">
-          <dl class="about-facts">
-            <div v-for="fact in about.facts" :key="fact.label" data-rise>
-              <dt class="t-label text-ink-3">
-                {{ fact.label }}
-              </dt>
-              <dd>{{ fact.value }}</dd>
-            </div>
-          </dl>
-          <ol class="about-principles">
-            <li v-for="(line, index) in about.principles" :key="line" data-rise :style="{ '--i': index }">
-              <span class="t-label text-ink-3">{{ String(index + 1).padStart(2, '0') }}</span>
-              <p class="t-ask-2">
-                {{ line }}
-              </p>
-            </li>
-          </ol>
+  <article class="about-page wrap">
+    <header class="about-mast">
+      <div>
+        <p class="eyebrow">{{ copy.label }}</p>
+        <h1 class="display-title">{{ copy.title }}</h1>
+        <p class="lead">{{ copy.lead }}</p>
+        <div class="actions">
+          <NuxtLink to="/start" class="btn">Start a project <Icon name="ph:arrow-right" /></NuxtLink>
+          <NuxtLink to="/careers" class="text-link">Careers at YBX Labs</NuxtLink>
         </div>
-      </section>
-    </template>
-  </OneScreen>
+      </div>
+      <dl class="company-record">
+        <div>
+          <dt>Company</dt>
+          <dd>{{ site.name }}</dd>
+        </div>
+        <div>
+          <dt>Working model</dt>
+          <dd>{{ site.workingModel }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <section class="about-examples" aria-labelledby="about-work">
+      <h2 id="about-work">{{ copy.workTitle }}</h2>
+      <div v-for="example in copy.work" :key="example.href" class="work-example">
+        <h3>
+          <NuxtLink :to="example.href" class="text-link">{{ example.name }} <Icon name="ph:arrow-right" /></NuxtLink>
+        </h3>
+        <p>{{ example.description }}</p>
+      </div>
+    </section>
+
+    <section class="about-practice" aria-labelledby="about-practice">
+      <div>
+        <h2 id="about-practice">{{ copy.practiceTitle }}</h2>
+        <p class="reading-body">{{ copy.practiceLead }}</p>
+      </div>
+      <div class="practice-list">
+        <section v-for="term in copy.terms" :key="term.title">
+          <h3>{{ term.title }}</h3>
+          <p>{{ term.description }}</p>
+          <NuxtLink :to="term.href" class="text-link">{{ term.link }}</NuxtLink>
+        </section>
+      </div>
+    </section>
+  </article>
 </template>
 
-<style>
-.about-grid {
-  display: grid;
-  gap: 3.5rem;
+<style scoped>
+.about-page {
+  padding-block: clamp(3rem, 7vw, 7rem);
 }
-
-@media (min-width: 62rem) {
-  .about-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 6rem;
-  }
-}
-
-.about-facts {
+.about-mast,
+.about-examples,
+.about-practice {
   display: grid;
-  align-content: start;
-  border-top: 1.5px solid var(--color-ink);
+  gap: clamp(1.75rem, 5vw, 5rem);
 }
-
-.about-facts > div {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  gap: 1rem;
+.about-mast h1 {
+  max-width: 15ch;
+  margin-block: 0.6rem 1.25rem;
+}
+.about-mast .lead {
+  max-width: 53ch;
+}
+.about-mast .actions {
+  margin-top: 1.75rem;
+}
+.company-record {
+  align-self: end;
+  border-top: 2px solid var(--blue);
+}
+.company-record div {
+  display: flex;
   align-items: baseline;
-  padding: 0.95rem 0;
-  border-bottom: 1px solid var(--color-rule-strong);
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--line);
 }
-
-.about-facts dd {
-  font-size: 1.1rem;
-  font-weight: 520;
-  line-height: 1.35;
+.company-record dt,
+.work-example p,
+.practice-list p {
+  color: var(--muted);
 }
-
-.about-principles {
-  display: grid;
-  gap: 2.25rem;
-  align-content: start;
+.company-record dd {
+  margin: 0;
+  font-weight: 600;
 }
-
-.about-principles li {
-  display: grid;
-  gap: 0.6rem;
+.about-examples {
+  margin-block: clamp(3rem, 7vw, 7rem);
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  background: var(--surface);
+  border-block: 1px solid var(--line);
 }
-
-.about-principles p {
-  max-width: 22ch;
+.about-page h2 {
+  max-width: 17ch;
+  font: normal clamp(2rem, 3.6vw, 3.5rem)/1.08 var(--serif);
+}
+.about-page h3 {
+  font: normal clamp(1.45rem, 2.4vw, 2rem)/1.2 var(--serif);
+}
+.about-page h3 + p,
+.about-practice .reading-body {
+  margin-top: 0.8rem;
+}
+.work-example p,
+.practice-list p {
+  line-height: 1.65;
+}
+.practice-list section {
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.practice-list section:first-child {
+  border-top-color: var(--blue);
+}
+.practice-list a {
+  display: inline-block;
+  margin-top: 0.8rem;
+}
+@media (min-width: 52rem) {
+  .about-mast { grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.42fr); }
+  .about-examples { grid-template-columns: 0.85fr 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); }
+  .about-practice { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
 }
 </style>

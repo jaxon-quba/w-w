@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { contactPage as copy, site } from '#content'
 
-/** Contact: a person, an address, a form. */
 const config = useRuntimeConfig().public
 const { canonical } = usePageSeo(copy.seo)
 
@@ -14,123 +13,124 @@ useStructuredData({
   'isPartOf': { '@id': `${config.siteUrl}/#website` },
   'about': { '@id': `${config.siteUrl}/#organization` },
 })
-
-const { said } = useStation('contact')
 </script>
 
 <template>
-  <OneScreen still="contact" :label="copy.label" :ask="copy.ask" :because="copy.because" :said="said">
-    <ul class="channels">
-      <li>
-        <span class="t-label text-ink-3">Email</span>
-        <a :href="`mailto:${site.contact.email}`" class="channel">{{ site.contact.email }}</a>
-      </li>
-      <li>
-        <span class="t-label text-ink-3">Telegram</span>
-        <a :href="site.contact.telegram.url" class="channel" target="_blank" rel="noopener">{{ site.contact.telegram.handle }}<span class="sr-only"> (opens in a new tab)</span></a>
-      </li>
-    </ul>
-    <p class="actions">
-      <a href="#write" class="btn btn-orange">
-        Write to us <Icon name="ph:arrow-down" class="btn-arrow" />
-      </a>
-    </p>
-
-    <template #below>
-      <section id="write" class="below">
-        <div class="wrap contact-grid">
-          <ContactForm />
-          <aside class="contact-aside">
-            <dl class="contact-list">
-              <div v-for="(address, name) in site.departments" :key="name">
-                <dt class="t-label text-ink-3">
-                  {{ name }}
-                </dt>
-                <dd><a :href="`mailto:${address}`" class="link">{{ address }}</a></dd>
-              </div>
-            </dl>
-            <!-- Published because payment providers require it. Not a way to reach the team. -->
-            <div id="company" class="contact-office">
-              <p class="t-label text-ink-3">
-                Registered office
-              </p>
-              <p>{{ site.name }}, {{ site.registeredOffice.address }}</p>
-              <p><a :href="site.registeredOffice.phoneHref">{{ site.registeredOffice.phone }}</a></p>
-            </div>
-          </aside>
+  <article class="contact-page wrap">
+    <header class="contact-columns contact-intro">
+      <div>
+        <p class="eyebrow">{{ copy.label }}</p>
+        <h1 class="display-title">{{ copy.title }}</h1>
+        <p class="lead">{{ copy.lead }}</p>
+        <div class="actions">
+          <a href="#write" class="btn">Write to us <Icon name="ph:arrow-down" /></a>
+          <NuxtLink to="/start" class="text-link">Send a project brief</NuxtLink>
         </div>
+      </div>
+      <div class="direct-contact">
+        <dl>
+          <div>
+            <dt>Email</dt>
+            <dd><a :href="`mailto:${site.contact.email}`" class="text-link">{{ site.contact.email }}</a></dd>
+          </div>
+          <div>
+            <dt>Telegram</dt>
+            <dd><a :href="site.contact.telegram.url" class="text-link" target="_blank" rel="noopener">{{ site.contact.telegram.handle }}<span class="sr-only"> (opens in a new tab)</span></a></dd>
+          </div>
+        </dl>
+        <p>{{ site.contact.reply }}</p>
+      </div>
+    </header>
+
+    <div class="contact-columns contact-details">
+      <div id="write">
+        <ContactForm />
+      </div>
+      <section class="directory" aria-labelledby="directory-title">
+        <h2 id="directory-title">{{ copy.directoryTitle }}</h2>
+        <dl>
+          <div v-for="department in copy.departments" :key="department.key">
+            <dt>{{ department.title }}</dt>
+            <dd>
+              <p>{{ department.detail }}</p>
+              <a :href="`mailto:${site.departments[department.key]}`" class="text-link">{{ site.departments[department.key] }}</a>
+            </dd>
+          </div>
+        </dl>
       </section>
-    </template>
-  </OneScreen>
+    </div>
+
+    <section id="company" class="registered-office" aria-labelledby="office-title">
+      <h2 id="office-title" class="eyebrow">Registered office</h2>
+      <address>
+        {{ site.name }}, {{ site.registeredOffice.address }}<br>
+        <a :href="site.registeredOffice.phoneHref" class="text-link">{{ site.registeredOffice.phone }}</a>
+      </address>
+    </section>
+  </article>
 </template>
 
-<style>
-.channels {
+<style scoped>
+.contact-page {
+  padding-block: clamp(3rem, 7vw, 7rem);
+}
+.contact-columns {
   display: grid;
-  max-width: 26rem;
-  border-top: 1.5px solid var(--color-ink);
+  align-items: start;
+  gap: clamp(2.25rem, 6vw, 6rem);
 }
-
-.channels li {
+.contact-intro h1 { margin-block: 0.6rem 1.15rem; }
+.contact-intro .lead { max-width: 53ch; }
+.contact-intro .actions { margin-top: 1.5rem; }
+.direct-contact {
+  align-self: end;
+  padding-top: 1.15rem;
+  border-top: 2px solid var(--blue);
+}
+.direct-contact dl > div {
   display: grid;
-  grid-template-columns: 6rem 1fr;
-  align-items: baseline;
-  gap: 1rem;
-  border-bottom: 1px solid var(--color-rule-strong);
-}
-
-.channel {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  font-size: 1.2rem;
-  font-weight: 620;
-}
-
-.channel:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--color-orange);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.25em;
-}
-
-.contact-grid {
-  display: grid;
-  gap: 3rem;
-}
-
-@media (min-width: 62rem) {
-  .contact-grid {
-    grid-template-columns: minmax(0, 42rem) minmax(0, 1fr);
-    gap: 5rem;
-  }
-}
-
-.contact-aside {
-  display: grid;
-  gap: 2.5rem;
-  align-content: start;
-}
-
-.contact-list {
-  display: grid;
-  border-top: 1.5px solid var(--color-ink);
-}
-
-.contact-list > div {
-  display: grid;
-  grid-template-columns: 6rem 1fr;
+  grid-template-columns: 5rem minmax(0, 1fr);
   gap: 1rem;
   align-items: baseline;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid var(--color-rule-strong);
+  margin-bottom: 0.75rem;
 }
-
-.contact-office {
+.contact-page dd { margin: 0; }
+.direct-contact dd {
+  font: normal clamp(1.3rem, 2.2vw, 1.8rem)/1.2 var(--serif);
+}
+.contact-page a { overflow-wrap: anywhere; }
+.direct-contact dt,
+.direct-contact p,
+.directory p,
+.registered-office {
+  color: var(--muted);
+}
+.direct-contact p { margin-top: 1.1rem; }
+.contact-details { margin-top: clamp(3rem, 6vw, 5rem); }
+#write,
+#company { scroll-margin-top: 6rem; }
+.directory h2 {
+  margin-bottom: 1rem;
+  font: normal clamp(1.8rem, 3vw, 2.6rem)/1.15 var(--serif);
+}
+.directory dl > div {
+  padding-block: 1rem;
+  border-top: 1px solid var(--line);
+}
+.directory dt { font-weight: 600; }
+.directory p { margin-block: 0.25rem 0.5rem; }
+.registered-office {
   display: grid;
-  gap: 0.3rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--color-ink-3);
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.registered-office address { max-width: 62ch; font-style: normal; line-height: 1.65; }
+@media (min-width: 55rem) {
+  .contact-columns { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr); }
+  .registered-office { grid-template-columns: 11rem 1fr; }
 }
 </style>
