@@ -1,8 +1,10 @@
 # YBX Labs website
 
-The website of [YBX Labs](https://ybxlabs.com): four products, seven services, a project brief, careers and the payment pages.
+The website of [YBX Labs](https://ybxlabs.com): four products, four services, a one-sheet project brief, careers and the payment pages.
 
-Built with Nuxt 4, Vue 3, Tailwind CSS 4 and TypeScript, and hosted on Cloudflare Workers. Pages are rendered ahead of time and served as static files; a small Worker runs the API and keeps inquiries in a D1 database. Content is typed files in `content/`, with no CMS.
+Every page asks one question a buyer has and answers "Yes." Behind the pages is one real-time 3D scene: a white studio floor painted as an airfield, where a flock of folded-paper darts flies loose while a question is open and locks into a formation when it is answered. Where that scene cannot or should not run, pages show still frames of it.
+
+Built with Nuxt 4, Vue 3, Tailwind CSS 4, TypeScript and three.js, and hosted on Cloudflare Workers. Pages are rendered ahead of time and served as static files; a small Worker runs the API and keeps inquiries in a D1 database. Content is typed files in `content/`, with no CMS.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/jaxon-quba/w-w)
 
@@ -32,7 +34,10 @@ It can also be run from GitHub (Actions, "Deploy to Cloudflare", Run workflow) o
 ```bash
 npm run check        # lint, types, unit tests, content audit
 npm run test:e2e     # browser tests on a desktop and a phone, with accessibility checks
+npm run stills       # redraws the still frames and share images, after the look of the world changes
 ```
+
+Add `?world=0` to any address to see a page without the 3D scene.
 
 ## Where things are
 
