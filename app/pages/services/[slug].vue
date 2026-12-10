@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { findProduct, findService } from '#content'
+import { findProduct, listServices, site } from '#content'
 
-/** A service, on one screen: its question, the answer, and what the work consists of. */
+definePageMeta({ key: route => route.path })
+
 const route = useRoute()
-const service = findService(String(route.params.slug))
+const services = listServices()
+const position = services.findIndex(item => item.slug === route.params.slug)
+const service = services[position]
 
 if (!service) {
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
@@ -11,7 +14,17 @@ if (!service) {
 
 const config = useRuntimeConfig().public
 const { canonical } = usePageSeo(service.seo)
-const shownBy = service.shownBy ? findProduct(service.shownBy) : undefined
+const indexLabel = [position + 1, services.length].map(n => String(n).padStart(2, '0')).join(' / ')
+const brief = briefHref(service.slug)
+const actions = [{ href: brief, label: 'Start a project' }]
+const related = service.shownBy ? findProduct(service.shownBy) : undefined
+if (related) actions.push({ href: `/products/${related.slug}`, label: `About ${related.name}` })
+
+const passages = [
+  { id: 'scope', ...service.scope },
+  { id: 'decisions', ...service.decisions },
+  { id: 'handover', ...service.handover },
+]
 
 useStructuredData([
   {
@@ -26,74 +39,45 @@ useStructuredData([
   {
     '@type': 'BreadcrumbList',
     'itemListElement': [
-      { '@type': 'ListItem', 'position': 1, 'name': 'YBX Labs', 'item': `${config.siteUrl}/` },
+      { '@type': 'ListItem', 'position': 1, 'name': site.name, 'item': `${config.siteUrl}/` },
       { '@type': 'ListItem', 'position': 2, 'name': service.name, 'item': canonical },
     ],
   },
 ])
-
-const { said } = useStation('build', { variant: service.shape })
 </script>
 
 <template>
-  <OneScreen
+  <ArticleSheet
     v-if="service"
-    :still="`build-${service.shape}`"
-    label="Service"
-    :kind="service.name"
-    :ask="service.ask"
-    :because="service.because"
-    :said="said"
+    section="Services"
+    :title="service.name"
+    :lead="service.lead"
+    :actions="actions"
+    :index="indexLabel"
   >
-    <p class="actions">
-      <NuxtLink :to="briefHref(service.slug)" class="btn btn-orange">
-        Start a project <Icon name="ph:arrow-right" class="btn-arrow" />
-      </NuxtLink>
-      <NuxtLink v-if="shownBy" :to="`/products/${shownBy.slug}`" class="go">
-        See it in {{ shownBy.name }} <Icon name="ph:arrow-right" />
-      </NuxtLink>
-    </p>
-
-    <template #below>
-      <section class="below band" :aria-label="`What ${service.name} work includes`">
-        <div class="wrap">
-          <ol class="does">
-            <li v-for="(line, index) in service.does" :key="line" data-rise :style="{ '--i': index }">
-              <span class="t-label text-ink-3">{{ String(index + 1).padStart(2, '0') }}</span>
-              {{ line }}
-            </li>
-          </ol>
-          <p v-if="service.note" class="does-note t-small text-ink-2">
-            {{ service.note }}
-          </p>
-        </div>
-      </section>
+    <template #figure>
+      <ServiceFigure :example="service.example" />
     </template>
-  </OneScreen>
+
+    <template v-for="passage in passages" :key="passage.id">
+      <h2 :id="passage.id">{{ passage.heading }}</h2>
+      <p v-for="paragraph in passage.paragraphs" :key="paragraph" class="service-paragraph">
+        <RichInline :text="paragraph" />
+      </p>
+    </template>
+
+    <template #aside>
+      <p class="eyebrow">For your project brief</p>
+      <p>{{ service.briefNote }}</p>
+      <NuxtLink :to="brief" class="text-link">Open the project brief</NuxtLink>
+    </template>
+  </ArticleSheet>
 </template>
 
-<style>
-.does {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 0 1.5rem;
-  border-top: 1.5px solid var(--color-ink);
-}
-
-.does li {
-  display: grid;
-  align-content: start;
-  gap: 0.6rem;
-  padding: 1rem 0 1.1rem;
-  border-bottom: 1px solid var(--color-rule-strong);
-  font-weight: 620;
-  font-stretch: 88%;
-  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem);
-  line-height: 1.15;
-}
-
-.does-note {
-  max-width: 34rem;
-  margin-top: 1.1rem;
+<style scoped>
+.service-paragraph :deep(a) {
+  color: #193e80;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 </style>

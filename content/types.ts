@@ -37,12 +37,6 @@ export interface Seo {
   description: string
 }
 
-/** A short fact: a value and what it measures. Each one can be checked. */
-export interface Fact {
-  value: string
-  label: string
-}
-
 /** Where the main button of a page leads. */
 export interface Action {
   label: string
