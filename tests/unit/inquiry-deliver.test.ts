@@ -9,7 +9,7 @@ const record: InquiryRecord = {
   type: 'project',
   createdAt: '2026-12-09T22:30:00.000Z',
   contact: { name: 'Asha <b>Verma</b>', email: 'asha@example.com', company: 'Northwind', phone: undefined },
-  details: { services: ['web3', 'ai-ml'], budget: '$20k to $75k', message: 'Line one\n<script>alert(1)</script>', product: undefined, stage: undefined, timeline: undefined, role: undefined },
+  details: { services: ['web3', 'ai-ml'], engagement: 'A dedicated team', message: 'Line one\n<script>alert(1)</script>', product: undefined, stage: undefined, timeline: undefined, role: undefined },
   source: { page: '/services/web3', referrer: undefined, utm: { source: 'newsletter' } },
 }
 
@@ -41,6 +41,7 @@ describe('the email to the team', () => {
     const email = buildEmail(record)
     expect(email.subject).toBe('[YBX-7F3K2Q] Project brief: Asha <b>Verma</b>, Northwind')
     expect(email.text).toContain('Interested in: web3, ai-ml')
+    expect(email.text).toContain('Engagement: A dedicated team')
     expect(email.text).toContain('Campaign: source=newsletter')
   })
 

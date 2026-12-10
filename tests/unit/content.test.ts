@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
-  aboutPage, careers, homePage, listCaseSnapshots, listLegalDocuments, listPages, listProducts, listQuotes,
-  listRoles, listServices, navigation, pricingPage, scenes, site, trustPage,
+  aboutPage, careers, engagementPage, homePage, listCaseSnapshots, listLegalDocuments, listPages, listProducts, listQuotes,
+  listRoles, listServices, navigation, scenes, site, trustPage,
 } from '#content'
 import { findLegalBody, findRoleBody } from '#content/bodies'
 import { roleBodies } from '#content/role-bodies'
@@ -44,7 +44,7 @@ describe('content', () => {
   })
 
   it('writes titles and descriptions that fit a search result', () => {
-    for (const item of [...products, ...services, homePage, aboutPage, pricingPage, trustPage, ...listLegalDocuments()]) {
+    for (const item of [...products, ...services, homePage, aboutPage, engagementPage, trustPage, ...listLegalDocuments()]) {
       // The page adds " | YBX Labs" to a title that does not already name the company.
       const shown = item.seo.title.includes(site.name) ? item.seo.title : `${item.seo.title} | ${site.name}`
       expect(shown.length, shown).toBeLessThanOrEqual(65)
@@ -64,7 +64,7 @@ describe('content', () => {
   })
 
   it('only links to pages that exist', () => {
-    const everything = [products, services, roles, homePage, aboutPage, pricingPage, trustPage, careers, navigation()]
+    const everything = [products, services, roles, homePage, aboutPage, engagementPage, trustPage, careers, navigation()]
     const internal = strings(everything)
       .flatMap(text => parseInline(text))
       .flatMap(token => (token.type === 'link' && token.href.startsWith('/') ? [token.href.split('#')[0]!] : []))
@@ -118,13 +118,20 @@ describe('content', () => {
 describe('global positioning', () => {
   const { registeredOffice: _office, ...publicSite } = site
   const copy = strings([
-    products, services, roles, roleBodies, homePage, aboutPage, trustPage, careers, scenes,
+    products, services, roles, roleBodies, homePage, aboutPage, engagementPage, trustPage, careers, scenes,
     navigation(), pages, publicSite,
   ])
 
   it('keeps local-market details out of the copy', () => {
     const local = /₹|\bINR\b|rupee|Udyam|MSME|\+91|\bIndia\b|Gujarat|Ahmedabad|\.co\.in\b/i
     expect(copy.filter(text => local.test(text))).toEqual([])
+  })
+
+  it('names no prices', () => {
+    expect(copy.filter(text => /[$₹€£]\s?\d|\b(?:USD|EUR|GBP)\b/.test(text))).toEqual([])
+    for (const product of products) {
+      for (const plan of product.plans?.items ?? []) expect(Object.keys(plan).sort(), `${product.slug}: ${plan.name}`).toEqual(['detail', 'name'])
+    }
   })
 
   it('is written in US spelling', () => {
@@ -153,7 +160,7 @@ describe('sample content', () => {
   })
 
   it('is never mixed into products, services or page copy', () => {
-    expect(JSON.stringify([products, services, homePage, aboutPage, pricingPage, trustPage])).not.toContain('"sample":true')
+    expect(JSON.stringify([products, services, homePage, aboutPage, engagementPage, trustPage])).not.toContain('"sample":true')
   })
 })
 

@@ -10,7 +10,7 @@ const record: InquiryRecord = {
   type: 'contact',
   createdAt: '2026-12-09T22:30:00.000Z',
   contact: { name: 'Asha Verma', email: 'asha@example.com', company: undefined, phone: undefined },
-  details: { message: 'Hello there, we need an audit.', services: undefined, product: undefined, stage: undefined, budget: undefined, timeline: undefined, role: undefined },
+  details: { message: 'Hello there, we need an audit.', services: undefined, product: undefined, stage: undefined, engagement: undefined, timeline: undefined, role: undefined },
   source: { page: '/contact-us', referrer: undefined },
 }
 

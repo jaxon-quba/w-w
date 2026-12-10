@@ -5,7 +5,8 @@
  * here needs no other change.
  */
 export const BRIEF_STAGES = ['Just an idea', 'Planned and specified', 'In development', 'Live and scaling'] as const
-export const BRIEF_BUDGETS = ['Under $5k', '$5k to $20k', '$20k to $75k', '$75k and above', 'Not sure yet'] as const
+/** The shapes an engagement can take. They match the models on the Engagement models page. */
+export const BRIEF_ENGAGEMENTS = ['A fixed-scope project', 'A dedicated team', 'Advisory or an audit', 'A product license', 'Not sure yet'] as const
 export const BRIEF_TIMELINES = ['As soon as possible', 'Within 1 to 3 months', 'Within 3 to 6 months', 'Just exploring'] as const
 
 /** Offered beside the services and products, for visitors who cannot place their need yet. */

@@ -19,7 +19,8 @@ The website of YBX Labs (`ybxlabs.com`): a marketing site for four products (Fla
 4. **The legal texts are word for word.** Edit `content/legal/*.ts` only when the company changes a policy.
 5. **Every colour comes from the surface.** A section sets `data-theme="ink"` or `data-theme="paper"`; everything inside uses the semantic colours (`bg-bg`, `text-fg`, `text-muted`, `border-rule`, `text-accent`). Teal is reserved for the line and the smallest accents. Buttons are the inverse of the surface.
 6. **Motion never hides content.** Everything is visible without scripts and with reduced motion. See section 6.
-7. **Run `npm run check` before you finish**, and the browser tests when you changed anything a visitor can see (section 11).
+7. **The site speaks to a global audience.** It publishes no prices: work is quoted per engagement, and products link to their own sites for plans. It carries no local-market details: the registered office and its phone number appear once, in small print on the Contact page (payment providers require them), and nowhere else. Visible copy uses US spelling. Unit tests and browser tests fail on a price, a local detail or British spelling.
+8. **Run `npm run check` before you finish**, and the browser tests when you changed anything a visitor can see (section 11).
 
 ## 2. Commands
 
@@ -47,10 +48,10 @@ The scripts set environment variables the Unix way (`NAME=value command`). On Wi
 content/                 Everything a visitor reads. Typed data, no logic.
   index.ts               The only door: listProducts(), findService(), listPages(), navigation() ...
   types.ts               The shape of every kind of content.
-  site.ts                Company facts: name, address, registration, contacts, social links.
+  site.ts                Company facts: name, contact address, social links, and the registered office.
   products.ts            The four products.      services.ts   The seven services.
   careers.ts             Roles (summary).         role-bodies.ts  Their full descriptions.
-  pages/                 Copy for the home, about, pricing and trust pages.
+  pages/                 Copy for the home, about, engagement models and trust pages.
   legal/                 The three policies, word for word.
   scenes.ts              Data for the interactive product scenes.
   samples.ts             Placeholder case studies and quotes (all `sample: true`).
@@ -110,7 +111,7 @@ To remove a role that has been filled, delete it from both `careers.ts` and `rol
 
 ### Add a page
 
-1. Create `app/pages/<name>.vue`. Copy the structure of `app/pages/pricing.vue`: `<PageHero>`, then sections, then `<CtaBand>`.
+1. Create `app/pages/<name>.vue`. Copy the structure of `app/pages/engagement-models.vue`: `<PageHero>`, then sections, then `<CtaBand>`.
 2. Call `usePageSeo({ title, description })` at the top.
 3. Put its copy in `content/pages/<name>.ts` (with a `provenance` export) and export it from `content/index.ts`.
 4. Add it to `listPages()` in `content/index.ts` (this puts it in the sitemap, `llms.txt`, the command palette and the browser tests) and, if it belongs in the menus, to `companyLinks` in `content/site.ts`.
@@ -133,9 +134,9 @@ To remove a role that has been filled, delete it from both `careers.ts` and `rol
 | `<SectionHead index label title intro>` | The top of a section: label on the line, headline, introduction. |
 | `<SpineLabel index label>` | Just the label with the node the line passes through. |
 | `<Headline text>` | A headline whose words rise into place. `_word_` is set in the serif italic. |
-| `<Btn brief>` / `<Btn :brief="{ interests: ['web3'] }">` | Opens the project brief (optionally with choices made). `<Btn to="/pricing">` is a link. |
+| `<Btn brief>` / `<Btn :brief="{ interests: ['web3'] }">` | Opens the project brief (optionally with choices made). `<Btn to="/trust">` is a link. |
 | `<CtaBand>` | Closes every page. The line ends here. |
-| `<FeatureGrid>`, `<StepLine>`, `<FaqList>`, `<FactRow>`, `<LinkCards>`, `<PricingPlans>` | Lists of features, steps, questions, numbers, links, plans. `<FaqList>` also writes the FAQ structured data. |
+| `<FeatureGrid>`, `<StepLine>`, `<FaqList>`, `<FactRow>`, `<LinkCards>`, `<PlanList>` | Lists of features, steps, questions, numbers, links, plans. `<FaqList>` also writes the FAQ structured data. |
 | `<Pic>`, `<Icon>`, `<SampleTag>`, `<TrustNotes>` | Pictures, icons, the "Sample" tag, the four trust notes shown beside forms. |
 
 A section is: `<section data-theme="paper" class="section-y"><div class="wrap"> ... </div></section>`. Alternate `ink` and `paper` down the page.
@@ -166,10 +167,10 @@ So: use `<SectionHead>` or `<SpineLabel>` at the top of each section and end the
 
 ## 7. Winning the enquiry
 
-- **The brief** (`BriefForm.vue`): four steps (need, scope, budget and timing, contact). The draft is kept in the visitor's browser (`localStorage`, key `ybx:brief:v1`). It opens as an overlay from any `<Btn brief>` and is a page at `/start`, which is where those buttons link when scripts are off.
+- **The brief** (`BriefForm.vue`): four steps (need, scope, engagement and timing, contact). The draft is kept in the visitor's browser (`localStorage`, key `ybx:brief:v1`). It opens as an overlay from any `<Btn brief>` and is a page at `/start`, which is where those buttons link when scripts are off.
 - **Always within reach:** the header button, the phone action bar (`MobileActionBar.vue`, hidden wherever the page shows its own button or a form), the band that closes every page, and the command palette (Ctrl or Cmd + K). On a service or product page these site-wide buttons open the brief with that service or product already chosen (`usePageBriefPreset()`).
 - **One polite prompt** (`ExitPrompt.vue`): once per visitor, desktop only, after 20 seconds, never on payment, legal, contact or brief pages.
-- **Never lose a lead:** if the server cannot take an inquiry, the form keeps what was typed and offers email, Telegram and phone with the text filled in.
+- **Never lose a lead:** if the server cannot take an inquiry, the form keeps what was typed and offers email and Telegram with the text filled in.
 
 ## 8. Inquiries
 
@@ -178,7 +179,7 @@ Every form posts to `POST /api/inquiries`. The shape is defined once, in `shared
 ```
 type      project | contact | product | career | callback
 contact   { name, email, company?, phone? }
-details   { services?, product?, stage?, budget?, timeline?, message?, role?, links? }
+details   { services?, product?, stage?, engagement?, timeline?, message?, role?, links? }
 source    { page, referrer?, utm? }          added by useInquiry()
 ```
 
@@ -205,8 +206,8 @@ X-YBX-Signature: sha256=<HMAC-SHA256 of the raw body, keyed with BACKEND_WEBHOOK
   "id": "YBX-7F3K2Q",
   "type": "project",
   "createdAt": "2026-12-09T22:30:00.000Z",
-  "contact": { "name": "Asha Verma", "email": "asha@example.com", "company": "Northwind", "phone": "+91 ..." },
-  "details": { "services": ["web3", "ai-ml"], "stage": "...", "budget": "$20k to $75k", "timeline": "...", "message": "..." },
+  "contact": { "name": "Asha Verma", "email": "asha@example.com", "company": "Northwind", "phone": "+1 ..." },
+  "details": { "services": ["web3", "ai-ml"], "stage": "...", "engagement": "A dedicated team", "timeline": "...", "message": "..." },
   "source": { "page": "/services/web3", "referrer": "https://...", "utm": { "source": "newsletter" } }
 }
 ```
@@ -333,7 +334,7 @@ The browser tests run against a real build with a stand-in for the backend. They
 
 - Set the production settings (email, webhook, Turnstile, payments) and confirm with `/api/health`.
 - Replace the sample case studies and quotes, or accept those sections staying hidden.
-- Confirm the three pricing figures in `content/pages/pricing.ts` (the previous site gave no unit for them).
+- Make sure the `hi@ybxlabs.com` mailbox exists and is read: it is the public contact address and the default recipient of form emails.
 - Read the new "AI and Machine Learning" service page and the Trust page.
 
 ## 13. Things that are easy to get wrong

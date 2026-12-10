@@ -17,7 +17,7 @@ const PAGES = [
   '/about-us',
   '/careers',
   '/careers/ai-ml-engineer',
-  '/pricing',
+  '/engagement-models',
   '/trust',
   '/contact-us',
   '/start',

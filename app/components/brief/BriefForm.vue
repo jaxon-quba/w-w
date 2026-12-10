@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { listProducts, listServices, site } from '#content'
 import type { BriefPreset } from '#content'
-import { BRIEF_BUDGETS, BRIEF_STAGES, BRIEF_TIMELINES, BRIEF_UNSURE } from '#shared/brief'
+import { BRIEF_ENGAGEMENTS, BRIEF_STAGES, BRIEF_TIMELINES, BRIEF_UNSURE } from '#shared/brief'
 
 /**
- * The "Start a project" brief: four short steps (need, scope, budget and
+ * The "Start a project" brief: four short steps (need, scope, engagement and
  * timing, contact). The draft is kept in the visitor's own browser until it
  * is sent, so nothing is lost if they leave and come back.
  */
@@ -27,7 +27,7 @@ interface Draft {
   interests: string[]
   stage: string
   message: string
-  budget: string
+  engagement: string
   timeline: string
   name: string
   email: string
@@ -39,7 +39,7 @@ const emptyDraft = (): Draft => ({
   interests: [],
   stage: '',
   message: '',
-  budget: '',
+  engagement: '',
   timeline: '',
   name: '',
   email: '',
@@ -59,7 +59,7 @@ const { status, reference, message: serverMessage, fields, unavailable, send } =
 const STEPS = [
   { title: 'What do you need?', hint: 'Choose everything that applies. You can change it later.' },
   { title: 'Where are you now?', hint: 'A sentence or two is enough to start a useful conversation.' },
-  { title: 'Budget and timing', hint: 'Rough answers are fine. They help us suggest the right shape of engagement.' },
+  { title: 'Engagement and timing', hint: 'Rough answers are fine. They help us propose the right shape of engagement.' },
   { title: 'Where do we reply?', hint: site.contact.responseShort },
 ] as const
 
@@ -170,7 +170,7 @@ async function submit() {
       services: draft.interests,
       product: isProduct ? props.preset?.product : undefined,
       stage: draft.stage || undefined,
-      budget: draft.budget || undefined,
+      engagement: draft.engagement || undefined,
       timeline: draft.timeline || undefined,
       message: draft.message || undefined,
     },
@@ -204,7 +204,7 @@ async function submit() {
 const summary = computed(() => [
   draft.interests.length ? `Needs: ${draft.interests.map(labelOf).join(', ')}` : '',
   draft.stage ? `Stage: ${draft.stage}` : '',
-  draft.budget ? `Budget: ${draft.budget}` : '',
+  draft.engagement ? `Engagement: ${draft.engagement}` : '',
   draft.timeline ? `Timeline: ${draft.timeline}` : '',
   draft.message ? `\n${draft.message}` : '',
   `\n${draft.name}${draft.company ? `, ${draft.company}` : ''}`,
@@ -360,15 +360,15 @@ const headingTag = computed(() => (props.page ? 'h2' : 'h3'))
           </div>
         </div>
 
-        <!-- 3. Budget and timing -->
+        <!-- 3. Engagement and timing -->
         <div v-else-if="step === 2" class="mt-7 grid gap-6">
           <fieldset>
             <legend class="form-label">
-              Budget
+              Engagement
             </legend>
             <div class="brief-options">
-              <label v-for="option in BRIEF_BUDGETS" :key="option" class="brief-option">
-                <input v-model="draft.budget" type="radio" name="budget" :value="option" class="sr-only">
+              <label v-for="option in BRIEF_ENGAGEMENTS" :key="option" class="brief-option">
+                <input v-model="draft.engagement" type="radio" name="engagement" :value="option" class="sr-only">
                 <span>{{ option }}</span>
               </label>
             </div>

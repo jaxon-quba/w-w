@@ -115,7 +115,7 @@ await check('the home page loads with security headers', async () => {
   }
 })
 
-for (const path of ['/products', '/products/sayso', '/services/ai-ml', '/pricing', '/trust', '/careers', '/contact-us', '/start', '/privacy-policy']) {
+for (const path of ['/products', '/products/sayso', '/services/ai-ml', '/engagement-models', '/trust', '/careers', '/contact-us', '/start', '/privacy-policy']) {
   await check(`${path} loads`, async () => {
     const response = await get(path)
     expect(response.status === 200, `HTTP ${response.status}`)
@@ -144,6 +144,7 @@ await check('a script file is served with a long cache life', async () => {
 for (const [from, to, status] of [
   ['/services/flavorai', '/products/flavorai', 301],
   ['/services/web3.0', '/services/web3', 301],
+  ['/pricing', '/engagement-models', 301],
   ['/pay', '/payment', 302],
 ]) {
   await check(`${from} moves to ${to}`, async () => {

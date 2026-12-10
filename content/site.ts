@@ -55,9 +55,9 @@ export const site = {
 /** Pages under "Company" in the menus. Product and service links are built from their own files. */
 export const companyLinks: NavLink[] = [
   { label: 'About', href: '/about-us', description: 'Who we are and how we work' },
-  { label: 'Careers', href: '/careers', description: 'Open roles, remote-first' },
+  { label: 'Engagement models', href: '/engagement-models', description: 'How we scope, staff and contract the work' },
   { label: 'Trust and security', href: '/trust', description: 'How we handle your data and your code' },
-  { label: 'Pricing', href: '/pricing', description: 'How engagements and products are priced' },
+  { label: 'Careers', href: '/careers', description: 'Open roles, remote-first' },
   { label: 'Contact', href: '/contact-us', description: 'Talk to a person' },
 ]
 

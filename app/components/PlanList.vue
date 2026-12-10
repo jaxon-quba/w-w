@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import type { PricingPlan } from '#content'
+import type { Plan } from '#content'
 
-/** Published plans of a product, side by side. */
-defineProps<{ plans: PricingPlan[] }>()
+/** The plans of a product, side by side: a name and who it is for. Prices are on the product's own site. */
+defineProps<{ plans: Plan[] }>()
 </script>
 
 <template>
   <ul class="plans ruled">
     <li v-for="(plan, index) in plans" :key="plan.name" class="plan" data-reveal :style="{ '--reveal-i': index }">
-      <p class="t-label text-muted">
-        {{ plan.name }}
+      <p class="t-label text-accent">
+        0{{ index + 1 }}
       </p>
-      <p class="plan-price">
-        {{ plan.price }}
-        <span v-if="plan.period">{{ plan.period }}</span>
+      <p class="plan-name">
+        {{ plan.name }}
       </p>
       <p class="mt-auto pt-6 text-muted">
         {{ plan.detail }}
@@ -42,23 +41,16 @@ defineProps<{ plans: PricingPlan[] }>()
 .plan {
   display: flex;
   flex-direction: column;
-  min-height: 12rem;
+  min-height: 10rem;
   padding: 1.75rem;
   background: var(--bg);
 }
 
-.plan-price {
-  margin-top: 1.25rem;
-  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.9rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
+.plan-name {
+  margin-top: 1rem;
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   font-weight: 500;
-}
-
-.plan-price span {
-  font-size: 0.95rem;
-  letter-spacing: 0;
-  font-weight: 400;
-  color: var(--muted);
 }
 </style>

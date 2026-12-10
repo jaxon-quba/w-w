@@ -169,6 +169,7 @@ export default defineNuxtConfig({
     '/services/flavorai': redirect('/products/flavorai'),
     '/services/flavorai-api': redirect('/products/flavorai-api'),
     '/services/web3.0': redirect('/services/web3'),
+    '/pricing': redirect('/engagement-models'),
 
     // Addresses people guess.
     '/contact': redirect('/contact-us'),

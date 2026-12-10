@@ -34,8 +34,8 @@ useStructuredData({
         <Btn brief size="lg">
           Start a project
         </Btn>
-        <Btn to="/pricing" variant="secondary" size="lg" :arrow="false">
-          How we price
+        <Btn to="/engagement-models" variant="secondary" size="lg" :arrow="false">
+          How we engage
         </Btn>
       </template>
     </PageHero>

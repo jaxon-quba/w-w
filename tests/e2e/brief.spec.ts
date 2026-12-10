@@ -26,7 +26,8 @@ test.describe('starting a project', () => {
     await brief.getByTestId('brief-next').click()
 
     // Step 3
-    await brief.getByText('$20k to $75k', { exact: true }).click()
+    await expect(brief.getByRole('heading', { name: 'Engagement and timing' })).toBeFocused()
+    await brief.getByText('A dedicated team', { exact: true }).click()
     await brief.getByText('Within 1 to 3 months', { exact: true }).click()
     await brief.getByTestId('brief-next').click()
 
@@ -51,7 +52,7 @@ test.describe('starting a project', () => {
       details: {
         services: ['web3', 'ai-ml'],
         stage: 'Planned and specified',
-        budget: '$20k to $75k',
+        engagement: 'A dedicated team',
         timeline: 'Within 1 to 3 months',
         message: 'A settlement contract with an audit before mainnet.',
       },
@@ -156,7 +157,7 @@ test.describe('starting a project', () => {
   })
 
   test('the overlay closes with Escape and hands focus back', async ({ page, isMobile }) => {
-    await visit(page, '/pricing')
+    await visit(page, '/engagement-models')
     const opener = isMobile
       ? page.locator('main [data-brief-open]').first()
       : page.locator('header').getByRole('link', { name: 'Start a project' })

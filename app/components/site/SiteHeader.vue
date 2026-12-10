@@ -185,7 +185,7 @@ nuxtApp.hook('page:transition:finish', () => {
               <Icon name="ph:caret-down" class="nav-caret" :class="{ 'rotate-180': activeGroup === group.label }" />
             </button>
           </div>
-          <NuxtLink to="/pricing" class="nav-trigger" :class="{ 'is-current': isCurrent('/pricing') }">Pricing</NuxtLink>
+          <NuxtLink to="/contact-us" class="nav-trigger" :class="{ 'is-current': isCurrent('/contact-us') }">Contact</NuxtLink>
         </nav>
 
         <div class="header-actions">

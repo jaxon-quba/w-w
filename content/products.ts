@@ -4,9 +4,9 @@ export const provenance: Provenance = {
   status: 'mixed',
   source: 'https://ybxlabs.com, https://flavor-ai.tech, https://sayso.ybxlabs.com',
   note:
-    'Features, steps, prices and questions are carried from the previous site and from each product\'s own site. Headlines and connecting sentences are new wording. '
+    'Features, steps and questions are carried from the previous site and from each product\'s own site. Headlines and connecting sentences are new wording. '
     + 'Two claims of the previous site were left out because they could not be checked: "billions of requests per second" and "50% less price". Put them back only with evidence. '
-    + 'Sayso prices are copied from sayso.ybxlabs.com as of 9 December 2026; that site stays the source of truth.',
+    + 'No prices are shown: Sayso\'s plans are named by fleet size and link to sayso.ybxlabs.com, which stays the source of truth for them.',
 }
 
 export const products: Product[] = [
@@ -253,8 +253,8 @@ export const products: Product[] = [
     ],
     faq: [
       {
-        q: 'Is there a free tier?',
-        a: 'Yes. A free tier is available and no credit card is required. Current plans are on [flavor-ai.tech](https://flavor-ai.tech/).',
+        q: 'How do we get started?',
+        a: 'Open a workspace at [flavor-ai.tech](https://flavor-ai.tech/). For a team rollout or a white-label deployment, [tell us what you need](/start).',
       },
       {
         q: 'Can we offer it to our own customers?',
@@ -286,14 +286,14 @@ export const products: Product[] = [
     url: 'https://sayso.ybxlabs.com/',
     scene: 'sayso',
     actions: [
-      { label: 'Start Sayso free', href: 'https://sayso.ybxlabs.com/signup', external: true },
+      { label: 'Start using Sayso', href: 'https://sayso.ybxlabs.com/signup', external: true },
       { label: 'Sign a demo agreement', href: 'https://sayso.ybxlabs.com/start?demo=1', external: true },
     ],
     facts: [
       { value: '3 min', label: 'From link to signed agreement' },
       { value: 'No app', label: 'A phone with a camera and a browser' },
       { value: '3', label: 'Languages for customers: English, Vietnamese, Chinese' },
-      { value: '14 days', label: 'Free, with no card' },
+      { value: '7', label: 'Records left behind by one signature' },
     ],
     featuresTitle: 'What _one_ signature leaves behind.',
     features: [
@@ -355,16 +355,16 @@ export const products: Product[] = [
         { title: 'Website and prices', body: 'One price list for your website and your agreements.', icon: 'ph:globe-simple' },
       ],
     },
-    pricing: {
-      title: 'Priced by the size of your _fleet_.',
+    plans: {
+      title: 'Plans by the size of your _fleet_.',
       intro: 'Count your vehicles. That is your plan. Staff accounts are never counted.',
-      plans: [
-        { name: 'Starter', price: '$18', period: 'a month', detail: 'Up to 10 vehicles' },
-        { name: 'Business', price: '$48', period: 'a month', detail: 'Up to 40 vehicles' },
-        { name: 'Fleet', price: '$120', period: 'a month', detail: 'Up to 150 vehicles' },
-        { name: 'Enterprise', price: 'Talk to us', detail: 'More vehicles, or several branches' },
+      items: [
+        { name: 'Starter', detail: 'Up to 10 vehicles' },
+        { name: 'Business', detail: 'Up to 40 vehicles' },
+        { name: 'Fleet', detail: 'Up to 150 vehicles' },
+        { name: 'Enterprise', detail: 'More vehicles, or several branches' },
       ],
-      note: 'Every plan runs the whole desk. The first 14 days are free, with no card.',
+      note: 'Every plan runs the whole desk.',
       href: 'https://sayso.ybxlabs.com/pricing',
     },
     faq: [

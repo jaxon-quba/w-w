@@ -32,19 +32,6 @@ useStructuredData([
     'operatingSystem': 'Web',
     'url': product.url ?? canonical,
     'publisher': { '@type': 'Organization', 'name': site.name, 'url': config.siteUrl },
-    ...(product.pricing
-      ? {
-          offers: product.pricing.plans
-            .filter(plan => plan.price.startsWith('$'))
-            .map(plan => ({
-              '@type': 'Offer',
-              'name': plan.name,
-              'price': plan.price.replace('$', ''),
-              'priceCurrency': 'USD',
-              'description': plan.detail,
-            })),
-        }
-      : {}),
   },
   {
     '@type': 'BreadcrumbList',
@@ -101,14 +88,14 @@ useStructuredData([
       </div>
     </section>
 
-    <section v-if="product.pricing" data-theme="ink" class="section-y">
+    <section v-if="product.plans" data-theme="ink" class="section-y">
       <div class="wrap">
-        <SectionHead label="Pricing" :title="product.pricing.title" :intro="product.pricing.intro" />
-        <PricingPlans :plans="product.pricing.plans" class="mt-[clamp(2.5rem,2rem+3vw,4.5rem)]" />
+        <SectionHead label="Plans" :title="product.plans.title" :intro="product.plans.intro" />
+        <PlanList :plans="product.plans.items" class="mt-[clamp(2.5rem,2rem+3vw,4.5rem)]" />
         <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted" data-reveal>
-          <span>{{ product.pricing.note }}</span>
-          <a :href="product.pricing.href" target="_blank" rel="noopener" class="link">
-            Work out your price on the {{ product.name }} site <Icon name="ph:arrow-up-right" />
+          <span>{{ product.plans.note }}</span>
+          <a :href="product.plans.href" target="_blank" rel="noopener" class="link">
+            See the plans on the {{ product.name }} site <Icon name="ph:arrow-up-right" />
             <span class="sr-only">(opens in a new tab)</span>
           </a>
         </p>

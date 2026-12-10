@@ -114,7 +114,7 @@ const mailtoHref = computed(() =>
           rows="6"
           maxlength="5000"
           required
-          placeholder="Tell us about your project, timeline and budget."
+          placeholder="Tell us about your project, its scope and your timeline."
           :aria-invalid="!!errors.message"
           :aria-describedby="errors.message ? 'contact-message-error' : undefined"
         />

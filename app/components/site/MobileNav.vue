@@ -79,9 +79,9 @@ function toggle(label: string) {
               </ul>
             </div>
           </div>
-          <NuxtLink to="/pricing" class="mobile-group mobile-group-trigger" :style="{ '--i': groups.length }">
+          <NuxtLink to="/contact-us" class="mobile-group mobile-group-trigger" :style="{ '--i': groups.length }">
             <span class="t-label text-faint">0{{ groups.length + 1 }}</span>
-            <span class="mobile-group-title">Pricing</span>
+            <span class="mobile-group-title">Contact</span>
             <Icon name="ph:arrow-right" class="mobile-group-icon" />
           </NuxtLink>
         </nav>
@@ -97,9 +97,9 @@ function toggle(label: string) {
             <a :href="site.contact.telegram.url" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-2">
               <Icon name="ph:telegram-logo" /> Telegram
             </a>
-            <NuxtLink to="/contact-us" class="inline-flex min-h-11 items-center gap-2">
-              <Icon name="ph:chat-circle-text" /> Contact
-            </NuxtLink>
+            <a href="/payment" class="inline-flex min-h-11 items-center gap-2">
+              <Icon name="ph:credit-card" /> Pay an invoice
+            </a>
           </div>
         </div>
       </div>

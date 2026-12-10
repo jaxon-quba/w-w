@@ -137,7 +137,7 @@ test.describe('finding your way', () => {
   })
 
   test('search says so when nothing matches, and Escape closes it', async ({ page }) => {
-    await visit(page, '/pricing')
+    await visit(page, '/engagement-models')
     const opener = page.getByRole('button', { name: 'Search', exact: true })
     await opener.click()
     const palette = page.getByRole('dialog', { name: 'Search the site' })
@@ -164,7 +164,7 @@ test.describe('the header', () => {
   test('is drawn for the surface under it from the first paint, and follows it between pages', async ({ page, request, isMobile }) => {
     // Before any script runs: a policy page opens on paper, the others on ink.
     expect(await (await request.get('/privacy-policy')).text()).toMatch(/<header class="site-header[^"]*" data-surface="paper"/)
-    expect(await (await request.get('/pricing')).text()).toMatch(/<header class="site-header[^"]*" data-surface="ink"/)
+    expect(await (await request.get('/contact-us')).text()).toMatch(/<header class="site-header[^"]*" data-surface="ink"/)
 
     await visit(page, '/privacy-policy')
     const header = page.locator('header.site-header')
@@ -173,12 +173,12 @@ test.describe('the header', () => {
     // Going to a page that opens on ink, without a full page load.
     if (isMobile) {
       await page.getByRole('button', { name: 'Open menu' }).click()
-      await page.getByRole('dialog', { name: 'Menu' }).locator('a.mobile-group-trigger', { hasText: 'Pricing' }).click()
+      await page.getByRole('dialog', { name: 'Menu' }).locator('a.mobile-group-trigger', { hasText: 'Contact' }).click()
     }
     else {
-      await header.getByRole('link', { name: 'Pricing' }).click()
+      await header.getByRole('link', { name: 'Contact', exact: true }).click()
     }
-    await expect(page).toHaveURL(/\/pricing$/)
+    await expect(page).toHaveURL(/\/contact-us$/)
     await expect(header).toHaveAttribute('data-surface', 'ink')
   })
 })
@@ -188,6 +188,7 @@ test.describe('addresses', () => {
     ['/services/flavorai', '/products/flavorai', 301],
     ['/services/flavorai-api', '/products/flavorai-api', 301],
     ['/services/web3.0', '/services/web3', 301],
+    ['/pricing', '/engagement-models', 301],
     ['/contact', '/contact-us', 301],
     ['/about', '/about-us', 301],
     ['/privacy', '/privacy-policy', 301],

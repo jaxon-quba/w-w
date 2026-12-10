@@ -39,7 +39,8 @@ export const inquirySchema = z.object({
     /** For product requests: the product asked about. */
     product: optionalText(60),
     stage: optionalText(80),
-    budget: optionalText(80),
+    /** The kind of engagement the visitor has in mind, for example "A dedicated team". */
+    engagement: optionalText(80),
     timeline: optionalText(80),
     message: optionalText(5000),
     /** For job applications: the role applied for, and links to the applicant's work. */

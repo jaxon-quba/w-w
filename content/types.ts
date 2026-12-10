@@ -80,10 +80,9 @@ export interface Question {
 
 export type SceneName = 'router' | 'verify' | 'workspace' | 'sayso'
 
-export interface PricingPlan {
+/** A plan of a product, named and described. The site shows no prices; the product's own site does. */
+export interface Plan {
   name: string
-  price: string
-  period?: string
   detail: string
 }
 
@@ -107,7 +106,8 @@ export interface Product {
   featuresTitle: Inline
   steps?: { title: Inline, items: Step[] }
   extras?: { title: Inline, intro?: string, items: Feature[] }
-  pricing?: { title: Inline, intro: string, plans: PricingPlan[], note: string, href: string }
+  /** The product's plans, with a link to where they are published in full. */
+  plans?: { title: Inline, intro: string, items: Plan[], note: string, href: string }
   faq?: Question[]
   /** Slugs of services that go with this product. */
   related: string[]

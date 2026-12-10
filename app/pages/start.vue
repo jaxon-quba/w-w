@@ -16,7 +16,7 @@ const process = homePage.process
 const noScriptNote = [
   '<div class="prose-ybx mb-8"><p>',
   'The brief needs scripts to run. With scripts switched off, write to us directly and tell us what you need, ',
-  'where your project stands, and your budget and timing: ',
+  'where your project stands, and when you need it: ',
   `<a href="mailto:${site.contact.email}?subject=Project%20brief">${site.contact.email}</a>.`,
   '</p></div>',
 ].join('')

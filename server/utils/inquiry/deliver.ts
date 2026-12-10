@@ -86,7 +86,7 @@ export function inquiryRows(record: InquiryRecord): [label: string, value: strin
     ['Product', details.product],
     ['Interested in', details.services?.join(', ')],
     ['Stage', details.stage],
-    ['Budget', details.budget],
+    ['Engagement', details.engagement],
     ['Timeline', details.timeline],
     ...Object.entries(details.links ?? {}).map(([name, url]): [string, string | undefined] => [`Link: ${name}`, url]),
     ['Message', details.message],

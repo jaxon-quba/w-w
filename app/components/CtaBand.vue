@@ -62,7 +62,7 @@ withDefaults(defineProps<{
         </li>
         <li>
           <Icon name="ph:signature" />
-          Scope and terms in writing before work starts
+          <NuxtLink to="/engagement-models" class="underline decoration-rule-strong underline-offset-4 hover:text-fg">Scope and terms in writing before work starts</NuxtLink>
         </li>
         <li>
           <Icon name="ph:lock-key" />
