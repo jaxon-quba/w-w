@@ -70,8 +70,14 @@ const board = useBoard()
   gap: 0.5rem;
 }
 
+/* On a narrow screen the button shows "Start"; it still says "Start a project" to a screen reader. */
 .top-start-more {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .top-menu {
@@ -120,7 +126,11 @@ const board = useBoard()
   }
 
   .top-start-more {
-    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
 
   .top-actions {
